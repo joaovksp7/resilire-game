@@ -37,6 +37,8 @@ Deixar o jogo mais interativo: **cada parada tem um tipo de atividade diferente*
 
 ### 2.2 A ordem da lista e o texto das cenas
 
+> **Atualizado em 28/11/2026:** o `Tabuleiro Digital.docx` novo tirou a lista do início e ficou só com o roteiro. A ordem das paradas passou a ser a do roteiro: 1 Casa (Alerta), 2 Loja (Preparação), 3 Rádio, 4 Bombeiros, 5 Defesa Civil e 6 Abrigo (Durante), 7 Posto de Saúde, 8 Abrigo de animais, 9 Hospital e 10 Escola pós-enchente (Depois). Ficam 1 parada no Alerta, 1 na Preparação, 4 em Durante e 4 em Depois. O resto desta seção e a numeração da tabela da seção 3 descrevem a ordem antiga. Com a ordem nova, o único ajuste de texto foi a Defesa Civil: em vez de lembrar o caminho do abrigo, ela manda procurar o abrigo. A atividade de cada parada não mudou.
+
 A ordem é a da lista do início, mas o texto das cenas foi escrito para a ordem do roteiro. Onde as duas não batem, o diálogo se adapta:
 
 - **Defesa Civil (5)** manda procurar abrigo, mas o Abrigo é a parada 3. O diálogo lembra que o jogador já conhece o caminho do abrigo.

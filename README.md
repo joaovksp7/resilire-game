@@ -81,16 +81,18 @@ São 10 missões, uma em cada instituição, entregues nesta ordem:
 |---|---|---|---|
 | 1 | Estou preparado? | Alerta | Casa (atividade "O alerta e o plano da família": perguntas sobre o plano de emergência) |
 | 2 | Compras conscientes | Preparação | Mercado (atividade da mochila) |
-| 3 | Um lugar seguro | Preparação | Abrigo (atividade "Verdadeiro ou falso?": frases sobre o abrigo comunitário) |
-| 4 | Conhecimento que protege | Preparação | Escola (atividade "Seguro ou perigoso?": separar atitudes em colunas) |
+| 3 | Informação salva vidas | Durante o evento | Rádio (atividade "Relacione o chamado certo": ligar os pontos, cada acontecimento numerado com o canal de socorro ou de informação, numa letra sorteada) |
+| 4 | Segurança em primeiro lugar | Durante o evento | Bombeiros, no local do acidente (atividade "Ligação para o 193": escolher o número, responder ao atendente: endereço, o que aconteceu, vítimas, nome e telefone, e o que fazer enquanto a equipe não chega) |
 | 5 | Informação e prevenção | Durante o evento | Defesa Civil (pergunta "Caça ao intruso": o que não ajuda nas chuvas fortes) |
-| 6 | Segurança em primeiro lugar | Durante o evento | Bombeiros, no local do acidente (atividade "Ligação para o 193": escolher o número, responder ao atendente: endereço, o que aconteceu, vítimas, nome e telefone, e o que fazer enquanto a equipe não chega) |
-| 7 | Informação salva vidas | Durante o evento | Rádio (atividade "Relacione o chamado certo": ligar os pontos, cada acontecimento numerado com o canal de socorro ou de informação, numa letra sorteada) |
-| 8 | Cuidar também é prevenir | Depois do evento | UBS (atividade "Jogo da memória": formar pares de situação e cuidado) |
-| 9 | Animal perdido | Depois do evento | Abrigo de animais (atividade "Caça-palavras": achar as palavras dos cuidados com os animais) |
-| 10 | Primeiros socorros | Depois do evento | Hospital (atividade "Caça-palavras": achar as palavras dos primeiros socorros) |
+| 6 | Um lugar seguro | Durante o evento | Abrigo (atividade "Verdadeiro ou falso?": frases sobre o abrigo comunitário) |
+| 7 | Cuidar também é prevenir | Depois do evento | UBS (atividade "Jogo da memória": formar pares de situação e cuidado) |
+| 8 | Animal perdido | Depois do evento | Abrigo de animais (atividade "Caça-palavras": achar as palavras dos cuidados com os animais) |
+| 9 | Primeiros socorros | Depois do evento | Hospital (atividade "Caça-palavras": achar as palavras dos primeiros socorros) |
+| 10 | Conhecimento que protege | Depois do evento | Escola (atividade "Seguro ou perigoso?": separar atitudes em colunas) |
 
-Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: o banner da missão (só nas que têm: Casa, Mercado, Abrigo, Escola, Defesa Civil, Bombeiros, Rádio e Abrigo de animais), a carta do local (o que aquele lugar faz pela cidade, com o endereço), a conversa com o personagem, a pergunta ou a atividade e o pin.
+A ordem é a do roteiro do `Tabuleiro Digital.docx`: uma cena puxa a outra (saindo da rádio, o poste caído; a Defesa Civil manda procurar o abrigo; no abrigo, uma pessoa precisa ir à UBS; saindo da UBS, o animal perdido; a Escola fecha o jogo, depois da enchente). Os `id` das missões não mudaram com a ordem (por isso `m03-abrigo` é a 6ª).
+
+Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: o banner da missão (só nas que têm: Casa, Mercado, Rádio, Bombeiros, Defesa Civil, Abrigo, Abrigo de animais e Escola), a carta do local (o que aquele lugar faz pela cidade, com o endereço), a conversa com o personagem, a pergunta ou a atividade e o pin.
 
 **A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Rua das Araucárias, onde um poste caiu em cima de um carro (o desenho só aparece enquanto a missão está em andamento). Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que ele lê no nome escrito no chão da rua e na placa com o número do lugar; depois o bombeiro chega com a equipe e conversa.
 
