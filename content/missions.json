@@ -9,7 +9,7 @@
     {
       "id": "preparacao",
       "nome": "Preparação",
-      "descricao": "A chuva aumentou e o rio está subindo um pouco. É hora de montar a mochila de emergência, conhecer o abrigo e aprender o que é seguro e o que é perigoso numa inundação.",
+      "descricao": "A chuva aumentou e o rio está subindo um pouco. É hora de passar na loja e montar a mochila de emergência só com o que é útil de verdade.",
       "todoValidar": "Texto do eixo é rascunho."
     },
     {
@@ -59,50 +59,18 @@
       "todoValidar": "As orientações escritas na imagem do banner precisam de validação da Defesa Civil. As etiquetas das prateleiras na imagem estão com palavras sem sentido e em inglês (ex.: \"Non-perishable food\", \"Flasshbas\"): corrigir no Canva."
     },
     {
-      "id": "m03-abrigo",
-      "eixo": "preparacao",
-      "titulo": "Um lugar seguro",
-      "descricao": "Algumas famílias já precisaram sair de casa. Vá até o abrigo e conheça como ele funciona.",
-      "instituicao": "abrigo",
-      "dialogo": "d03-abrigo",
-      "atividade": "a03-chegada-abrigo",
-      "aprendizado": "O abrigo comunitário acolhe quem precisou sair de casa: oferece proteção, acolhimento, descanso, alimentação e higiene, convivência e atividades para reorganizar a rotina. Ele também ajuda as famílias a recomeçar depois do desastre.",
-      "banner": {
-        "arquivo": "m03-abrigo.jpg",
-        "titulo": "O que o Abrigo Comunitário oferece?",
-        "descricao": "Quadrinho sobre o abrigo comunitário. Quando acontecem desastres, como enchentes, deslizamentos ou outros eventos climáticos extremos, muitas famílias precisam deixar suas casas, e é nesse momento que o Abrigo Comunitário faz toda a diferença. Ele serve para acolher e proteger pessoas e famílias que precisam deixar suas casas durante uma situação de desastre e, além do espaço físico seguro, oferece serviços e cuidados para que todos se sintam protegidos e acolhidos. O que o abrigo comunitário oferece: proteção (local seguro para permanecer enquanto durar a situação de risco); acolhimento (apoio emocional, escuta e atenção às necessidades das famílias); descanso (espaço para dormir, repousar e recuperar as energias); alimentação e higiene (acesso a refeições, água potável e condições básicas de higiene); convivência (integração, solidariedade e apoio entre as pessoas acolhidas); reorganização da rotina (atividades educativas e recreativas para crianças e adultos, contribuindo para a adaptação e a reconstrução da vida comunitária). Em resumo: o Abrigo Comunitário é um espaço de proteção, acolhimento e solidariedade, onde as pessoas encontram segurança, apoio e condições para recomeçar após um desastre. Acolher também é reconstruir vidas!"
-      },
-      "todoValidar": "As orientações escritas na imagem do banner precisam de validação da Defesa Civil. Confirmar como funciona o abrigo no município."
-    },
-    {
-      "id": "m04-escola",
-      "eixo": "preparacao",
-      "titulo": "Conhecimento que protege",
-      "descricao": "Vá até a escola e aprenda a separar o que é seguro do que é perigoso numa inundação.",
-      "instituicao": "escola",
-      "dialogo": "d04-escola",
-      "atividade": "a04-seguro-ou-perigoso",
-      "aprendizado": "Seguir os alertas da Defesa Civil, avisar um adulto responsável e treinar as rotas seguras nos simulados protegem. Brincar na água da inundação, atravessar ponte ou rua coberta pela água e voltar para casa antes da orientação das autoridades colocam em perigo.",
-      "banner": {
-        "arquivo": "m04-escola.jpg",
-        "titulo": "Escola preparada, comunidade protegida!",
-        "descricao": "Infográfico sobre o papel da escola na prevenção de riscos e desastres: informação, planejamento e participação salvam vidas. 1. Qual é o papel da escola na prevenção? A escola é um espaço estratégico para promover conhecimentos, atitudes e práticas que reduzem os riscos de desastres. Sua atuação envolve: educar para a prevenção (ensinar sobre mudanças climáticas, reconhecer sinais de perigo, valorizar os alertas da Defesa Civil, estimular atitudes responsáveis); identificar e conhecer os riscos (mapear ameaças no entorno, conhecer áreas de alagamento e deslizamento, saber as rotas de evacuação); planejar ações de emergência (criar ou atualizar o plano de contingência, definir rotas e pontos de encontro); preparar e capacitar a comunidade escolar (realizar simulados, promover palestras, orientar estudantes, famílias e equipe); fortalecer a resiliência comunitária (incentivar a participação das famílias, cuidar do meio ambiente, aprender com as experiências). 2. Como a escola deve se preparar? A preparação deve acontecer antes da ocorrência de um evento climático severo. Antes, prevenir e planejar: conhecer os riscos do território, acompanhar os alertas meteorológicos, elaborar o plano de contingência, identificar rotas e locais seguros, realizar simulados e atividades, manter contatos atualizados. Durante, proteger e orientar: seguir as orientações oficiais, manter todos sob supervisão, evitar áreas de risco, não fazer evacuações improvisadas, comunicar a situação aos responsáveis. Depois, acolher e aprender: retornar às atividades com segurança, verificar a estrutura, acolher a comunidade escolar, dialogar sobre os impactos, atualizar o planejamento. 3. A prevenção é uma responsabilidade coletiva! Todos têm um papel importante: gestores e equipes escolares, professores, estudantes, famílias, Defesa Civil e serviços de emergência. 4. Lembre-se! Conheça os riscos do território. Não ignore os alertas. Respeite as rotas de evacuação. Nunca atravesse áreas alagadas. Compartilhe informações confiáveis. Conhecimento protege vidas! Prevenir é responsabilidade de todos!"
-      },
-      "todoValidar": "As orientações escritas na imagem do banner precisam de validação da Defesa Civil."
-    },
-    {
-      "id": "m05-mapa-risco",
+      "id": "m07-confiavel",
       "eixo": "durante",
-      "titulo": "Informação e prevenção",
-      "descricao": "O rio está subindo rápido. Vá até a Defesa Civil e descubra o que ajuda e o que atrapalha a cidade nas chuvas fortes.",
-      "instituicao": "defesa-civil",
-      "dialogo": "d05-mapa-risco",
-      "pergunta": "q12-intruso",
-      "aprendizado": "A Defesa Civil mapeia as áreas de risco, aciona as sirenes de aviso e indica as rotas seguras até o abrigo. Lixo jogado no lugar errado entope os bueiros, a água tem menos espaço para escoar e o alagamento piora.",
+      "titulo": "Informação salva vidas",
+      "descricao": "Os temporais derrubaram a energia e a internet em parte da cidade. Vá até a rádio comunitária e descubra como ela mantém todo mundo informado.",
+      "instituicao": "radio",
+      "dialogo": "d07-confiavel",
+      "atividade": "a07-confiavel-ou-boato",
+      "aprendizado": "Quando a energia e a internet caem, o rádio a pilha e a rádio comunitária trazem os boletins e alertas oficiais. Para cada emergência, um número: 192 (SAMU), 193 (Bombeiros) e 190 (Polícia).",
       "banner": {
-        "arquivo": "m05-defesa-civil.jpg",
-        "titulo": "Defesa Civil: conhecer os riscos para proteger",
-        "descricao": "Ilustração da sala da Defesa Civil num dia de chuva. A equipe analisa o mapa da cidade, com a zona de risco e a rota de evacuação segura marcadas; na parede, uma sirene de alerta e uma tela que acompanha a chuva e a subida do rio. Uma família segue a rota até o abrigo. Lá fora, o rio está cheio, e tem lixo na rua perto de um bueiro."
+        "arquivo": "m07-radio.jpg",
+        "titulo": "Rádio comunitária no ar",
+        "descricao": "Ilustração de um radialista falando ao microfone no estúdio da rádio comunitária, com chuva forte na janela e um rádio a pilha na mesa. Na parede, uma placa com os telefones de emergência: SAMU 192, Bombeiros 193, Polícia 190."
       },
       "todoValidar": "O banner não tem título escrito: o título é sugestão e precisa de confirmação. As orientações escritas na imagem do banner precisam de validação da Defesa Civil."
     },
@@ -128,20 +96,36 @@
       "todoValidar": "As orientações escritas na imagem do banner precisam de validação da Defesa Civil."
     },
     {
-      "id": "m07-confiavel",
+      "id": "m05-mapa-risco",
       "eixo": "durante",
-      "titulo": "Informação salva vidas",
-      "descricao": "Os temporais derrubaram a energia e a internet em parte da cidade. Vá até a rádio comunitária e descubra como ela mantém todo mundo informado.",
-      "instituicao": "radio",
-      "dialogo": "d07-confiavel",
-      "atividade": "a07-confiavel-ou-boato",
-      "aprendizado": "Quando a energia e a internet caem, o rádio a pilha e a rádio comunitária trazem os boletins e alertas oficiais. Para cada emergência, um número: 192 (SAMU), 193 (Bombeiros) e 190 (Polícia).",
+      "titulo": "Informação e prevenção",
+      "descricao": "O rio está subindo rápido. Vá até a Defesa Civil e descubra o que ajuda e o que atrapalha a cidade nas chuvas fortes.",
+      "instituicao": "defesa-civil",
+      "dialogo": "d05-mapa-risco",
+      "pergunta": "q12-intruso",
+      "aprendizado": "A Defesa Civil mapeia as áreas de risco, aciona as sirenes de aviso e indica as rotas seguras até o abrigo. Lixo jogado no lugar errado entope os bueiros, a água tem menos espaço para escoar e o alagamento piora.",
       "banner": {
-        "arquivo": "m07-radio.jpg",
-        "titulo": "Rádio comunitária no ar",
-        "descricao": "Ilustração de um radialista falando ao microfone no estúdio da rádio comunitária, com chuva forte na janela e um rádio a pilha na mesa. Na parede, uma placa com os telefones de emergência: SAMU 192, Bombeiros 193, Polícia 190."
+        "arquivo": "m05-defesa-civil.jpg",
+        "titulo": "Defesa Civil: conhecer os riscos para proteger",
+        "descricao": "Ilustração da sala da Defesa Civil num dia de chuva. A equipe analisa o mapa da cidade, com a zona de risco e a rota de evacuação segura marcadas; na parede, uma sirene de alerta e uma tela que acompanha a chuva e a subida do rio. Uma família segue a rota até o abrigo. Lá fora, o rio está cheio, e tem lixo na rua perto de um bueiro."
       },
       "todoValidar": "O banner não tem título escrito: o título é sugestão e precisa de confirmação. As orientações escritas na imagem do banner precisam de validação da Defesa Civil."
+    },
+    {
+      "id": "m03-abrigo",
+      "eixo": "durante",
+      "titulo": "Um lugar seguro",
+      "descricao": "Algumas famílias já precisaram sair de casa. Vá até o abrigo e conheça como ele funciona.",
+      "instituicao": "abrigo",
+      "dialogo": "d03-abrigo",
+      "atividade": "a03-chegada-abrigo",
+      "aprendizado": "O abrigo comunitário acolhe quem precisou sair de casa: oferece proteção, acolhimento, descanso, alimentação e higiene, convivência e atividades para reorganizar a rotina. Ele também ajuda as famílias a recomeçar depois do desastre.",
+      "banner": {
+        "arquivo": "m03-abrigo.jpg",
+        "titulo": "O que o Abrigo Comunitário oferece?",
+        "descricao": "Quadrinho sobre o abrigo comunitário. Quando acontecem desastres, como enchentes, deslizamentos ou outros eventos climáticos extremos, muitas famílias precisam deixar suas casas, e é nesse momento que o Abrigo Comunitário faz toda a diferença. Ele serve para acolher e proteger pessoas e famílias que precisam deixar suas casas durante uma situação de desastre e, além do espaço físico seguro, oferece serviços e cuidados para que todos se sintam protegidos e acolhidos. O que o abrigo comunitário oferece: proteção (local seguro para permanecer enquanto durar a situação de risco); acolhimento (apoio emocional, escuta e atenção às necessidades das famílias); descanso (espaço para dormir, repousar e recuperar as energias); alimentação e higiene (acesso a refeições, água potável e condições básicas de higiene); convivência (integração, solidariedade e apoio entre as pessoas acolhidas); reorganização da rotina (atividades educativas e recreativas para crianças e adultos, contribuindo para a adaptação e a reconstrução da vida comunitária). Em resumo: o Abrigo Comunitário é um espaço de proteção, acolhimento e solidariedade, onde as pessoas encontram segurança, apoio e condições para recomeçar após um desastre. Acolher também é reconstruir vidas!"
+      },
+      "todoValidar": "As orientações escritas na imagem do banner precisam de validação da Defesa Civil. Confirmar como funciona o abrigo no município."
     },
     {
       "id": "m08-posto-saude",
@@ -180,6 +164,22 @@
       "atividade": "a10-caca-palavras",
       "aprendizado": "Quando alguém se machuca com gravidade, ligue para o SAMU no 192. Até o socorro chegar, os primeiros socorros fazem diferença, e eles se aprendem num curso, com quem sabe ensinar.",
       "todoValidar": "Aprendizado a partir do diálogo d10. As orientações de primeiros socorros são da equipe (plano-parte-3, seção 4.3) e precisam de revisão da área da saúde."
+    },
+    {
+      "id": "m04-escola",
+      "eixo": "depois",
+      "titulo": "Conhecimento que protege",
+      "descricao": "Vá até a escola e aprenda a separar o que é seguro do que é perigoso numa inundação.",
+      "instituicao": "escola",
+      "dialogo": "d04-escola",
+      "atividade": "a04-seguro-ou-perigoso",
+      "aprendizado": "Seguir os alertas da Defesa Civil, avisar um adulto responsável e treinar as rotas seguras nos simulados protegem. Brincar na água da inundação, atravessar ponte ou rua coberta pela água e voltar para casa antes da orientação das autoridades colocam em perigo.",
+      "banner": {
+        "arquivo": "m04-escola.jpg",
+        "titulo": "Escola preparada, comunidade protegida!",
+        "descricao": "Infográfico sobre o papel da escola na prevenção de riscos e desastres: informação, planejamento e participação salvam vidas. 1. Qual é o papel da escola na prevenção? A escola é um espaço estratégico para promover conhecimentos, atitudes e práticas que reduzem os riscos de desastres. Sua atuação envolve: educar para a prevenção (ensinar sobre mudanças climáticas, reconhecer sinais de perigo, valorizar os alertas da Defesa Civil, estimular atitudes responsáveis); identificar e conhecer os riscos (mapear ameaças no entorno, conhecer áreas de alagamento e deslizamento, saber as rotas de evacuação); planejar ações de emergência (criar ou atualizar o plano de contingência, definir rotas e pontos de encontro); preparar e capacitar a comunidade escolar (realizar simulados, promover palestras, orientar estudantes, famílias e equipe); fortalecer a resiliência comunitária (incentivar a participação das famílias, cuidar do meio ambiente, aprender com as experiências). 2. Como a escola deve se preparar? A preparação deve acontecer antes da ocorrência de um evento climático severo. Antes, prevenir e planejar: conhecer os riscos do território, acompanhar os alertas meteorológicos, elaborar o plano de contingência, identificar rotas e locais seguros, realizar simulados e atividades, manter contatos atualizados. Durante, proteger e orientar: seguir as orientações oficiais, manter todos sob supervisão, evitar áreas de risco, não fazer evacuações improvisadas, comunicar a situação aos responsáveis. Depois, acolher e aprender: retornar às atividades com segurança, verificar a estrutura, acolher a comunidade escolar, dialogar sobre os impactos, atualizar o planejamento. 3. A prevenção é uma responsabilidade coletiva! Todos têm um papel importante: gestores e equipes escolares, professores, estudantes, famílias, Defesa Civil e serviços de emergência. 4. Lembre-se! Conheça os riscos do território. Não ignore os alertas. Respeite as rotas de evacuação. Nunca atravesse áreas alagadas. Compartilhe informações confiáveis. Conhecimento protege vidas! Prevenir é responsabilidade de todos!"
+      },
+      "todoValidar": "As orientações escritas na imagem do banner precisam de validação da Defesa Civil."
     }
   ]
 }
