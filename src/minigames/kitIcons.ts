@@ -9,7 +9,7 @@ function circle(cx: number, cy: number, r: number): string {
   return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 }
 
-const KIT_ICONS: Readonly<Record<string, string>> = {
+export const KIT_ICONS: Readonly<Record<string, string>> = {
   // Mochila (título da área da mochila)
   mochila:
     'M9 6V4.5a3 3 0 0 1 6 0V6H13.5V4.5a1.5 1.5 0 0 0-3 0V6Z M5 9a3 3 0 0 1 3-3H16a3 3 0 0 1 3 3V21H5Z M8 13H16V18.5H8Z M11 14.5H13V15.7H11Z',

@@ -10,18 +10,22 @@
         "alternativas": [
           {
             "texto": "Esperar a água entrar na casa",
+            "icone": "ampulheta",
             "explicacao": "Se a família esperar a água chegar, pode não dar mais tempo. O certo é começar o plano de emergência antes."
           },
           {
             "texto": "Começar o plano de emergência da casa",
+            "icone": "prancheta",
             "explicacao": "Isso! Com o aviso de temporal, a família já começa o plano de emergência da casa."
           },
           {
             "texto": "Deixar os preparativos para os vizinhos",
+            "icone": "vizinhos",
             "explicacao": "Cada família cuida do seu plano. Comece o plano de emergência da sua casa."
           },
           {
             "texto": "Juntar só roupas e comida",
+            "icone": "roupa-extra",
             "explicacao": "Roupas e comida ajudam, mas não bastam. A primeira atitude é começar o plano de emergência da casa."
           }
         ],
@@ -32,18 +36,22 @@
         "alternativas": [
           {
             "texto": "Deixados em cima dos móveis",
+            "icone": "movel",
             "explicacao": "Em cima dos móveis, a água ainda pode alcançar os documentos. Guarde em sacos plásticos fechados."
           },
           {
             "texto": "Guardados em caixas de papelão",
+            "icone": "caixa",
             "explicacao": "O papelão molha e desmancha. Guarde os documentos em sacos plásticos fechados."
           },
           {
             "texto": "Colocados em sacos plásticos fechados",
+            "icone": "documentos",
             "explicacao": "Isso! Fechados no saco plástico, os documentos ficam protegidos da água."
           },
           {
             "texto": "Guardados junto com a comida",
+            "icone": "comida",
             "explicacao": "Junto com a comida, os documentos podem molhar ou sujar. Guarde em sacos plásticos fechados."
           }
         ],
@@ -54,18 +62,22 @@
         "alternativas": [
           {
             "texto": "Os registros de saúde da família",
+            "icone": "ficha",
             "explicacao": "Os registros de saúde também vão, protegidos no saco plástico. Mas, para o tratamento não parar, o mais importante são os remédios que a família toma todo dia."
           },
           {
             "texto": "Os remédios do animal, como o veterinário orientou",
+            "icone": "pata",
             "explicacao": "Os remédios do animal também vão, como o veterinário orientou. Mas, para os cuidados da família não pararem, o mais importante são os remédios que cada pessoa toma todo dia."
           },
           {
             "texto": "Os remédios que a família toma todo dia",
+            "icone": "remedios",
             "explicacao": "Isso! Quem toma remédio todo dia não pode ficar sem ele, mesmo longe de casa."
           },
           {
             "texto": "Só os produtos de higiene",
+            "icone": "higiene",
             "explicacao": "Higiene é importante, mas não basta. Quem toma remédio todo dia não pode ficar sem ele."
           }
         ],
@@ -76,18 +88,22 @@
         "alternativas": [
           {
             "texto": "Para o animal não se perder e ser achado mais fácil",
+            "icone": "lupa",
             "explicacao": "Isso! Com a plaquinha de nome e telefone, o animal que se perder volta mais fácil para a família."
           },
           {
             "texto": "Para não precisar da caixa de transporte",
+            "icone": "caixa-transporte",
             "explicacao": "A coleira não substitui a caixa de transporte: o animal precisa das duas. A plaquinha serve para ele ser achado se se perder."
           },
           {
             "texto": "Para não precisar cuidar dele no caminho",
+            "icone": "caminho",
             "explicacao": "Com coleira ou sem, o animal precisa de cuidado no caminho. A plaquinha serve para ele ser achado se se perder."
           },
           {
             "texto": "Para ficar mais fácil dar comida para ele",
+            "icone": "tigela",
             "explicacao": "A coleira não tem a ver com comida. A plaquinha de nome e telefone serve para o animal ser achado se se perder."
           }
         ],
@@ -98,10 +114,12 @@
         "alternativas": [
           {
             "texto": "Verdadeiro",
+            "icone": "verdadeiro",
             "explicacao": "Isso! Com calma e numa caixa que ele já conhece, o animal fica menos assustado."
           },
           {
             "texto": "Falso",
+            "icone": "falso",
             "explicacao": "É verdadeiro: com calma e numa caixa que ele já conhece do treino, o animal fica menos assustado."
           }
         ],
@@ -112,18 +130,22 @@
         "alternativas": [
           {
             "texto": "Para ele ficar sempre dentro da caixa",
+            "icone": "caixa-transporte",
             "explicacao": "O treino não é para o animal ficar sempre preso. É para a caixa já ser conhecida na hora de sair."
           },
           {
             "texto": "Para ele não precisar de água e comida",
+            "icone": "tigela",
             "explicacao": "Na caixa ou fora dela, o animal precisa de água e comida. O treino serve para facilitar o transporte."
           },
           {
             "texto": "Para não precisar da coleira com identificação",
+            "icone": "coleira",
             "explicacao": "A plaquinha na coleira continua necessária. O treino com a caixa serve para facilitar o transporte."
           },
           {
             "texto": "Para facilitar o transporte e diminuir o estresse na emergência",
+            "icone": "coracao",
             "explicacao": "Isso! Acostumado com a caixa, o animal viaja com menos estresse na hora da emergência."
           }
         ],
@@ -147,10 +169,12 @@
         "alternativas": [
           {
             "texto": "Verdadeiro",
+            "icone": "verdadeiro",
             "explicacao": "Isso! O abrigo comunitário acolhe e protege as pessoas e famílias que precisaram sair de casa."
           },
           {
             "texto": "Falso",
+            "icone": "falso",
             "explicacao": "É verdadeiro: o abrigo comunitário é um lugar seguro para quem precisou sair de casa durante o desastre."
           }
         ],
@@ -161,10 +185,12 @@
         "alternativas": [
           {
             "texto": "Verdadeiro",
+            "icone": "verdadeiro",
             "explicacao": "É falso: além do lugar para dormir, o abrigo oferece acolhimento, escuta e atenção às necessidades das famílias."
           },
           {
             "texto": "Falso",
+            "icone": "falso",
             "explicacao": "Isso! O abrigo também oferece acolhimento, escuta e atenção às necessidades das famílias."
           }
         ],
@@ -175,10 +201,12 @@
         "alternativas": [
           {
             "texto": "Verdadeiro",
+            "icone": "verdadeiro",
             "explicacao": "Isso! Brincar e aprender juntos ajuda as crianças a se adaptar e a reorganizar a rotina."
           },
           {
             "texto": "Falso",
+            "icone": "falso",
             "explicacao": "É verdadeiro: as atividades educativas e recreativas ajudam as crianças a se adaptar e a reorganizar a rotina."
           }
         ],
@@ -189,10 +217,12 @@
         "alternativas": [
           {
             "texto": "Verdadeiro",
+            "icone": "verdadeiro",
             "explicacao": "Isso! No abrigo, a convivência é feita de respeito, solidariedade e apoio entre todos."
           },
           {
             "texto": "Falso",
+            "icone": "falso",
             "explicacao": "É verdadeiro: no abrigo, a convivência é feita de respeito, solidariedade e apoio entre todos."
           }
         ],
@@ -203,10 +233,12 @@
         "alternativas": [
           {
             "texto": "Verdadeiro",
+            "icone": "verdadeiro",
             "explicacao": "É falso: o abrigo também ajuda as famílias a reorganizar a rotina e a ter condições de recomeçar depois do desastre."
           },
           {
             "texto": "Falso",
+            "icone": "falso",
             "explicacao": "Isso! O abrigo também ajuda as famílias a reorganizar a rotina e a ter condições de recomeçar depois do desastre."
           }
         ],
@@ -219,7 +251,7 @@
     "id": "a04-seguro-ou-perigoso",
     "tipo": "classificar",
     "titulo": "Seguro ou perigoso?",
-    "instrucao": "Toque num cartão e depois na coluna: essa atitude é um comportamento seguro ou perigoso?",
+    "instrucao": "Arraste cada legenda até a pasta certa (ou toque nela e depois na pasta): essa atitude é segura ou perigosa?",
     "grupos": ["Seguro", "Perigoso"],
     "cartoes": [
       {

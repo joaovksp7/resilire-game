@@ -67,7 +67,7 @@ interface RawMission {
   pergunta?: string;
   atividade?: string;
   aprendizado: string;
-  /** Imagem que abre a visita, antes da carta do local (opcional). */
+  /** Imagem que aparece na visita depois da carta do local, antes do diálogo (opcional). */
   banner?: RawBanner;
   /** Parada fora da instituição (opcional), como o lugar do acidente. */
   local?: RawLocal;
@@ -129,7 +129,7 @@ interface RawActivity {
 /** Um momento da `historia` ou da `chamada`: a situação, as alternativas e o índice da certa. */
 interface RawMoment {
   situacao: string;
-  alternativas: { texto: string; explicacao: string }[];
+  alternativas: { texto: string; explicacao: string; icone?: string }[];
   correta: number;
 }
 interface RawDialogue {
@@ -237,10 +237,14 @@ export interface ClassificarActivity {
   readonly grupos: readonly string[];
   readonly cartoes: readonly SortCard[];
 }
+/** Uma alternativa de um momento. `icone`: o desenho dela na `historia` (src/minigames/storyIcons.ts). */
+export interface StoryOption extends OrderStep {
+  readonly icone?: string;
+}
 /** Um momento de "O que você faz?". `correta` é a posição da alternativa certa (a primeira é 0). */
 export interface StoryMoment {
   readonly situacao: string;
-  readonly alternativas: readonly OrderStep[];
+  readonly alternativas: readonly StoryOption[];
   readonly correta: number;
 }
 /** História curta: de 2 a 6 momentos seguidos, cada um com alternativas. */
@@ -444,6 +448,8 @@ function checkMoment(where: string, field: string, m: RawMoment | undefined): St
   alts.forEach((alt, i) => {
     requireText('atividades.json', where, `${field}.alternativas[${i}].texto`, alt.texto);
     requireText('atividades.json', where, `${field}.alternativas[${i}].explicacao`, alt.explicacao);
+    // Opcional: nome desconhecido não quebra o jogo (aparece o desenho padrão).
+    if (alt.icone !== undefined) requireText('atividades.json', where, `${field}.alternativas[${i}].icone`, alt.icone);
   });
   if (!Number.isInteger(m.correta) || m.correta < 0 || m.correta >= alts.length) {
     fail(

@@ -1,7 +1,7 @@
 {
   "mochila": {
     "titulo": "Monte sua mochila de emergência",
-    "instrucao": "Toque nos itens da prateleira para colocar na mochila. O espaço é limitado: leve só o que ajuda numa emergência.",
+    "instrucao": "Toque nos itens da prateleira ou arraste até a mochila para colocar. O espaço é limitado: leve só o que ajuda numa emergência.",
     "todoValidar": "Lista de itens, espaço de cada um e explicações em rascunho: validar com a Defesa Civil."
   },
   "itens": [

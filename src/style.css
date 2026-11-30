@@ -620,7 +620,7 @@ body {
   margin-top: 0;
 }
 
-/* ---------- Banner da missão (abre a visita, antes da carta do local) ---------- */
+/* ---------- Banner da missão (depois da carta do local, antes do diálogo) ---------- */
 
 /* Só a imagem, sobre o fundo escurecido, e o botão Continuar embaixo. Ocupa a altura da tela:
    a imagem fica com o espaço que sobra do botão. */
@@ -1494,6 +1494,128 @@ body {
 
 .kit__mochila {
   border: 3px dashed var(--cor-inst, var(--cor-linha));
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.kit__mochila .kit__secao-titulo .icone {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--cor-inst, var(--cor-texto));
+  transition: transform 0.15s ease;
+}
+
+/* O item arrastado está em cima da mochila: soltar aqui põe ele dentro. */
+.kit__mochila--alvo {
+  border-style: solid;
+  background: var(--cor-superficie);
+  box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.kit__mochila--alvo .kit__secao-titulo .icone {
+  transform: scale(1.3) rotate(-6deg);
+}
+
+/* Um item chegou: a mochila dá um pulinho. */
+.kit__mochila--recebeu {
+  animation: kit-recebe 0.45s ease;
+}
+
+.kit__mochila--recebeu .kit__secao-titulo .icone {
+  animation: kit-balanca 0.45s ease;
+}
+
+/* Não coube: a mochila balança junto com a barra. */
+.kit__mochila--cheia {
+  animation: kit-cheia 0.35s ease;
+}
+
+@keyframes kit-recebe {
+  30% {
+    transform: scale(1.03);
+  }
+  60% {
+    transform: scale(0.99);
+  }
+}
+
+@keyframes kit-balanca {
+  25% {
+    transform: scale(1.35) rotate(-10deg);
+  }
+  60% {
+    transform: scale(1.1) rotate(8deg);
+  }
+}
+
+@keyframes kit-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes kit-entra {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.kit--arrastando,
+.kit--arrastando .kit__item {
+  cursor: grabbing;
+}
+
+/* A cópia do item que acompanha o dedo (ou voa até a mochila). Fica por cima de tudo e não recebe toque. */
+.kit__fantasma {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  padding: 0.55rem 0.4rem;
+  border: 3px solid var(--cor-inst, var(--cor-borda));
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  text-align: center;
+  box-shadow: 0 0.6rem 1.4rem rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.kit__fantasma .icone {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Pegou o item: ele cresce e inclina um pouco, como se saísse da prateleira. */
+.kit__fantasma--arrastando {
+  scale: 1.06;
+  rotate: -4deg;
+  animation: kit-pega 0.15s ease both;
+}
+
+@keyframes kit-pega {
+  from {
+    scale: 1;
+    rotate: 0deg;
+  }
 }
 
 .kit__secao-titulo {
@@ -1529,6 +1651,11 @@ body {
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+/* Item que acabou de entrar na mochila. */
+.kit__chip--novo {
+  animation: kit-pop 0.35s ease;
 }
 
 /* "×": tocar tira da mochila. */
@@ -1569,8 +1696,43 @@ body {
   color: var(--cor-texto);
   font: inherit;
   text-align: center;
-  cursor: pointer;
+  cursor: grab;
   touch-action: manipulation;
+  /* Segurar o dedo no item arrasta: sem seleção de texto nem menu do navegador. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* Os itens entram na prateleira um depois do outro. */
+.kit__itens > li {
+  animation: kit-entra 0.35s ease both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+@media (hover: hover) {
+  .kit__item[aria-pressed='false']:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.35rem 0.8rem rgba(0, 0, 0, 0.15);
+  }
+}
+
+.kit__item[aria-pressed='true'] {
+  cursor: pointer;
+}
+
+/* O item que está sendo arrastado fica apagado na prateleira, esperando. */
+.kit__item--arrastado {
+  border-style: dashed;
+  opacity: 0.45;
+}
+
+/* Item escolhido: um "pop" rápido. */
+.kit__item--pop {
+  animation: kit-pop 0.3s ease;
 }
 
 .kit__item .icone {
@@ -1700,48 +1862,6 @@ body {
 
 .kit__aviso--alerta {
   color: var(--cor-errado);
-}
-
-.kit__grupo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.kit__lista {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.kit__lista li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
-  border-left: 6px solid var(--cor-linha);
-  border-radius: var(--raio);
-  background: var(--cor-fundo-suave);
-}
-
-.kit__lista--faltou li,
-.kit__lista--sobrou li {
-  border-left-color: var(--cor-errado);
-}
-
-.kit__lista--bom li {
-  border-left-color: var(--cor-certo);
-}
-
-.kit__lista .icone {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-.kit__lista-nome {
-  font-weight: 800;
 }
 
 /* Celular: margens menores e prateleira sempre em duas colunas. */
@@ -1893,38 +2013,250 @@ body {
   font-size: 0.9rem;
 }
 
-.atividade__colunas {
-  display: grid;
-  grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.atividade__coluna {
-  padding: 0.5rem;
-}
-
-/* Botões das colunas, no rodapé fixo (aparecem quando há um cartão escolhido). */
-.atividade__destinos {
-  flex-basis: 100%;
-  display: grid;
-  grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.atividade__por {
-  width: 100%;
-  padding: 0.3rem 0.5rem;
-}
-
 .atividade__rodape-dica {
   flex-basis: 100%;
   font-size: 0.95rem;
 }
 
-.atividade__pilha--coluna .atividade__cartao {
+/*
+ * Classificar: a mesa de legendas e as pastas. Na tela larga, todas as legendas em grade de 2 colunas;
+ * no celular (ou tela baixa), um monte com só a de cima à vista. As legendas arrastam (touch-action: none
+ * para o dedo levar a legenda em vez de rolar) e também funcionam por toque e teclado.
+ */
+.classificar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.classificar__legendas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.classificar__legendas > li {
+  display: flex;
+}
+
+.classificar__legenda,
+.classificar__guardada {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.classificar__legenda {
+  border-color: var(--cor-borda);
+  box-shadow: 0 3px 0 var(--cor-linha);
+}
+
+/* A legenda que está sendo arrastada fica apagada no lugar dela. */
+.classificar__arrastada {
+  opacity: 0.35;
+}
+
+.classificar__restam {
+  display: none;
+}
+
+/* A cópia da legenda que acompanha o dedo (fica no body, por cima de tudo). */
+.classificar__fantasma {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+  padding: 0.6rem 0.8rem;
+  border: 3px solid var(--cor-inst, var(--cor-borda));
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  line-height: 1.3;
+  box-shadow: var(--sombra);
+  rotate: -3deg;
+  pointer-events: none;
+}
+
+.classificar__pastas {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas, 2), minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.classificar__pasta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* A aba da pasta: o nome, quantas legendas tem e o botão para guardar a legenda escolhida. */
+.classificar__aba {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
   min-height: 2.75rem;
-  padding: 0.5rem;
+  margin-bottom: -3px;
+  padding: 0.3rem 0.5rem 0.3rem 0.9rem;
+  border: 3px solid var(--cor-inst, var(--cor-borda));
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--cor-inst, var(--cor-destaque));
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.classificar__aba-nome {
+  overflow-wrap: anywhere;
+}
+
+.classificar__contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--cor-texto);
   font-size: 0.9rem;
+}
+
+.classificar__dentro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 5.5rem;
+  padding: 0.6rem 0.5rem 0.5rem;
+  border: 3px solid var(--cor-inst, var(--cor-borda));
+  border-radius: 0 var(--raio) var(--raio) var(--raio);
+  background: var(--cor-fundo-suave);
+}
+
+/* Com uma legenda escolhida (ou sendo arrastada), as pastas mostram que esperam por ela. */
+.classificar--escolhida .classificar__dentro,
+.classificar--arrastando .classificar__dentro {
+  border-style: dashed;
+  background: var(--cor-superficie);
+  cursor: pointer;
+}
+
+/* A legenda está em cima desta pasta: soltar guarda aqui. */
+.classificar__pasta--alvo .classificar__dentro {
+  border-style: solid;
+  box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+/* Uma legenda chegou: a pasta dá um pulinho. */
+.classificar__pasta--recebeu .classificar__dentro {
+  animation: kit-recebe 0.45s ease;
+}
+
+.classificar__guardadas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * Legenda já guardada: compacta, no máximo 2 linhas (o texto inteiro fica no nome do botão para o
+ * leitor de tela, e tocar tira a legenda da pasta, inteira). Tela larga e alta: texto inteiro.
+ */
+.classificar__guardada {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+@media (min-width: 40rem) and (min-height: 52rem) {
+  .classificar__guardada {
+    display: flex;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+}
+
+/* Tela larga: janela mais larga, para as legendas em 2 colunas caberem sem rolar. */
+@media (min-width: 40rem) and (min-height: 40rem) {
+  .atividade:has(.classificar) {
+    max-width: 60rem;
+  }
+}
+
+/* Celular (ou tela baixa): as legendas num monte. Só a de cima aparece; as outras são camadas por baixo. */
+@media (max-width: 40rem), (max-height: 40rem) {
+  .classificar__legendas {
+    display: block;
+  }
+
+  .classificar__legendas > li:not(:first-child) {
+    display: none;
+  }
+
+  .classificar__legenda {
+    min-height: 5.5rem;
+    font-size: 1.05rem;
+  }
+
+  .classificar__mesa[data-camadas='1'] .classificar__legenda {
+    box-shadow:
+      0 6px 0 -2px var(--cor-superficie),
+      0 6px 0 0 var(--cor-linha);
+  }
+
+  .classificar__mesa[data-camadas='2'] .classificar__legenda {
+    box-shadow:
+      0 6px 0 -2px var(--cor-superficie),
+      0 6px 0 0 var(--cor-linha),
+      0 12px 0 -2px var(--cor-superficie),
+      0 12px 0 0 var(--cor-linha);
+  }
+
+  .classificar__restam {
+    display: block;
+    margin-top: 0.85rem;
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .classificar__aba {
+    font-size: 1rem;
+  }
+
+  .classificar__dentro {
+    min-height: 4.5rem;
+  }
+}
+
+/* Rodapé sem botão (ainda há cartão na pilha): não ocupa espaço, só guarda o aviso do leitor de tela. */
+.atividade__rodape.atividade__rodape--vazio {
+  padding: 0 0 0.4rem;
+  border-top: 0;
 }
 
 /* Rodapé fixo: o botão fica sempre à vista enquanto a lista rola. */
@@ -1966,66 +2298,313 @@ body {
   color: var(--cor-errado);
 }
 
+/* Resumo do fim da atividade: marca grande (✓ ou !) ao lado do título. */
+.atividade__resumo {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem;
+}
+
+.atividade__resumo-marca {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--cor-certo);
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.dialogo__retorno--errado .atividade__resumo-marca {
+  background: var(--cor-errado);
+}
+
+.atividade__resumo-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.atividade__resumo .dialogo__retorno-titulo {
+  font-size: 1.25rem;
+}
+
+/* A lista: um cartão por item (o que foi pedido, a resposta em destaque, a explicação). */
 .atividade__resultado {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
   padding: 0;
   list-style: none;
 }
 
-.atividade__resultado li {
+.atividade__resultado-cartao {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--cor-fundo-suave);
   border-left: 6px solid var(--cor-linha);
   border-radius: var(--raio);
-  background: var(--cor-fundo-suave);
+  background: var(--cor-superficie);
+  box-shadow: 0 2px 6px rgba(27, 42, 53, 0.12);
 }
 
-.atividade__resultado li.atividade__resultado--certo {
+.atividade__resultado-cartao.atividade__resultado--certo {
   border-left-color: var(--cor-certo);
 }
 
-.atividade__resultado li.atividade__resultado--errado {
+.atividade__resultado-cartao.atividade__resultado--errado {
   border-left-color: var(--cor-errado);
 }
 
+.atividade__resultado-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
 .atividade__resultado-marca {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 999px;
   background: var(--cor-certo);
   color: #ffffff;
+  font-size: 0.95rem;
   font-weight: 800;
+  line-height: 1;
 }
 
 .atividade__resultado--errado .atividade__resultado-marca {
   background: var(--cor-errado);
 }
 
-.atividade__resultado-texto {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
 .atividade__resultado-nome {
-  font-weight: 800;
+  min-width: 0;
+  padding-top: 0.2rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .atividade__resultado-nota {
-  font-weight: 700;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: var(--cor-certo-fundo);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.atividade__resultado-nota::before {
+  content: '\2713';
+  flex: none;
+  color: var(--cor-certo);
 }
 
 .atividade__resultado--errado .atividade__resultado-nota {
+  background: var(--cor-errado-fundo);
   color: var(--cor-errado);
+}
+
+.atividade__resultado--errado .atividade__resultado-nota::before {
+  content: '!';
+  color: var(--cor-errado);
+}
+
+.atividade__resultado-explicacao {
+  color: var(--cor-texto-suave);
+  line-height: 1.5;
+}
+
+/* Resultado em tela larga: grade de itens à esquerda, o escolhido completo à direita (sem rolar). */
+.atividade.atividade--revisao,
+.kit.kit--revisao {
+  width: 100%;
+  max-width: 64rem;
+}
+
+.atividade--revisao .atividade__resumo,
+.kit--revisao .atividade__resumo {
+  padding: 0.6rem 0.9rem;
+}
+
+.atividade--revisao .atividade__resumo-marca,
+.kit--revisao .atividade__resumo-marca {
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.3rem;
+}
+
+.atividade--revisao .atividade__resumo .dialogo__retorno-titulo,
+.kit--revisao .atividade__resumo .dialogo__retorno-titulo {
+  font-size: 1.15rem;
+}
+
+.atividade__revisao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.atividade__revisao-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Mesma altura da linha das setas, à direita: a grade e o cartão começam alinhados. */
+.atividade__revisao-dica {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.atividade__revisao-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.atividade__revisao-grade li {
+  display: flex;
+}
+
+.atividade__revisao--muitos {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+.atividade__revisao--muitos .atividade__revisao-grade {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.atividade__revisao--muitos .atividade__revisao-item {
+  gap: 0.4rem;
+  min-height: 2.9rem;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.8rem;
+}
+
+.atividade__revisao--muitos .atividade__resultado-marca {
+  width: 1.45rem;
+  height: 1.45rem;
+  font-size: 0.8rem;
+}
+
+.atividade__revisao-item {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  min-height: 3.6rem;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid var(--cor-linha);
+  border-left-width: 6px;
+  border-radius: var(--raio);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.atividade__revisao-item.atividade__resultado--certo {
+  border-left-color: var(--cor-certo);
+}
+
+.atividade__revisao-item.atividade__resultado--errado {
+  border-left-color: var(--cor-errado);
+}
+
+.atividade__revisao-item-texto {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+@media (hover: hover) {
+  .atividade__revisao-item:hover {
+    border-top-color: var(--cor-inst, var(--cor-borda));
+    border-right-color: var(--cor-inst, var(--cor-borda));
+    border-bottom-color: var(--cor-inst, var(--cor-borda));
+  }
+}
+
+/* O item aberto ao lado. */
+.atividade__revisao-item[aria-pressed='true'] {
+  border-top-color: var(--cor-inst, var(--cor-borda));
+  border-right-color: var(--cor-inst, var(--cor-borda));
+  border-bottom-color: var(--cor-inst, var(--cor-borda));
+  background: var(--cor-fundo-suave);
+  box-shadow: 0 0 0 2px var(--cor-inst, var(--cor-borda));
+}
+
+.atividade__revisao-detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.atividade__revisao-detalhe .atividade__resultado-nome {
+  font-size: 1.05rem;
+}
+
+.atividade__revisao-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.atividade__revisao-posicao {
+  min-width: 3.5rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.atividade__revisao-seta {
+  width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border-width: 2px;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.atividade__revisao-seta:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+/* Cabeçalho do resumo numa linha só: sobra altura para a grade. */
+.atividade--revisao .atividade__resumo-texto,
+.kit--revisao .atividade__resumo-texto {
+  flex-flow: row wrap;
+  align-items: baseline;
+  column-gap: 0.6rem;
 }
 
 /* História e ligação: a situação de cada momento. */
@@ -2033,6 +2612,195 @@ body {
   font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.45;
+}
+
+/* História: progresso em bolinhas, a pergunta em cartão e as alternativas em grade com ícone. */
+.atividade__progresso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.atividade__bolinhas {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.atividade__bolinha {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--cor-linha);
+  transition: width 0.25s ease;
+}
+
+.atividade__bolinha--feita {
+  background: var(--cor-inst, var(--cor-destaque));
+}
+
+.atividade__bolinha--agora {
+  width: 1.6rem;
+  background: var(--cor-inst, var(--cor-destaque));
+}
+
+.atividade__pergunta {
+  padding: 0.85rem 1rem;
+  border-left: 6px solid var(--cor-inst, var(--cor-destaque));
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  box-shadow: 0 2px 6px rgba(27, 42, 53, 0.12);
+}
+
+.atividade__grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.6rem;
+}
+
+.atividade__opcao {
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 7rem;
+  padding: 0.85rem 0.6rem;
+  border: 2px solid var(--cor-linha);
+  border-radius: var(--raio);
+  box-shadow: 0 4px 0 var(--cor-linha);
+  line-height: 1.3;
+  text-align: center;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.atividade__opcao-icone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--cor-inst, var(--cor-destaque));
+  color: #ffffff;
+}
+
+.atividade__opcao-icone .icone {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.atividade__opcao-texto {
+  max-width: 100%;
+  font-weight: 700;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Celular: cartões estreitos, letra um pouco menor para palavra longa caber. */
+@media (max-width: 30rem) {
+  .atividade__opcao {
+    padding: 0.75rem 0.4rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (hover: hover) {
+  .atividade__opcao:not(:disabled):hover {
+    border-color: var(--cor-inst, var(--cor-borda));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--cor-inst, var(--cor-linha));
+  }
+}
+
+.atividade__opcao:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--cor-linha);
+}
+
+.atividade__opcao:disabled {
+  cursor: default;
+}
+
+.atividade__opcao:disabled:not(.botao--certa):not(.botao--errada) {
+  opacity: 0.55;
+}
+
+/* Respondida: o ícone ganha a cor e a marca de certo (✓) ou de errado (✗). */
+.atividade__opcao.botao--certa,
+.atividade__opcao.botao--errada {
+  box-shadow: none;
+}
+
+.atividade__opcao.botao--certa::before,
+.atividade__opcao.botao--errada::before {
+  content: none;
+}
+
+.atividade__opcao.botao--certa .atividade__opcao-icone {
+  background: var(--cor-certo);
+}
+
+.atividade__opcao.botao--errada .atividade__opcao-icone {
+  background: var(--cor-errado);
+}
+
+.atividade__opcao.botao--certa .atividade__opcao-icone::after,
+.atividade__opcao.botao--errada .atividade__opcao-icone::after {
+  position: absolute;
+  right: -0.35rem;
+  bottom: -0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.atividade__opcao.botao--certa .atividade__opcao-icone::after {
+  content: '\2713';
+  background: var(--cor-certo);
+}
+
+.atividade__opcao.botao--errada .atividade__opcao-icone::after {
+  content: '\2717';
+  background: var(--cor-errado);
+}
+
+/* Tela larga: ícone ao lado do texto. */
+@media (min-width: 40rem) {
+  .atividade__opcao {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 5.5rem;
+    padding: 0.75rem 0.9rem;
+    text-align: left;
+  }
+}
+
+/* Tela muito estreita: uma coluna, para o texto não espremer. */
+@media (max-width: 21.24rem) {
+  .atividade__grade {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .atividade__opcao {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 4.5rem;
+    text-align: left;
+  }
 }
 
 /* A explicação, ao rolar até ela, para acima do rodapé fixo. */
@@ -2727,10 +3495,6 @@ body {
     padding: 0.6rem;
   }
 
-  .atividade__coluna {
-    padding: 0.4rem;
-  }
-
   .atividade__rodape {
     margin: 0 -1rem;
     padding: 0.6rem 1rem max(1rem, env(safe-area-inset-bottom));
@@ -2738,6 +3502,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .kit__mochila--recebeu,
+  .kit__mochila--recebeu .kit__secao-titulo .icone,
+  .kit__mochila--cheia,
+  .kit__chip--novo,
+  .kit__itens > li,
+  .kit__item--pop,
+  .kit__fantasma--arrastando,
+  .classificar__pasta--recebeu .classificar__dentro,
   .kit__barra--cheia,
   .botao-pins--novo,
   .cartao--pin .selo--grande,
@@ -2753,7 +3525,25 @@ body {
     animation: none;
   }
 
-  .kit__barra-cheio {
+  .kit__barra-cheio,
+  .kit__mochila,
+  .kit__mochila .kit__secao-titulo .icone,
+  .kit__item,
+  .atividade__bolinha,
+  .atividade__opcao {
     transition: none;
+  }
+
+  .atividade__opcao:not(:disabled):hover,
+  .atividade__opcao:not(:disabled):active,
+  .kit__item[aria-pressed='false']:hover,
+  .kit__mochila--alvo .kit__secao-titulo .icone {
+    transform: none;
+  }
+
+  .kit__fantasma--arrastando,
+  .classificar__fantasma {
+    scale: none;
+    rotate: none;
   }
 }

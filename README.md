@@ -90,7 +90,7 @@ São 10 missões, uma em cada instituição, entregues nesta ordem:
 | 9 | Animal perdido | Depois do evento | Abrigo de animais (atividade "Caça-palavras": achar as palavras dos cuidados com os animais) |
 | 10 | Primeiros socorros | Depois do evento | Hospital (atividade "Caça-palavras": achar as palavras dos primeiros socorros) |
 
-Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: o banner da missão (só nas que têm: Casa, Mercado, Abrigo, Escola, Defesa Civil, Bombeiros, Rádio e Abrigo de animais), a carta do local (o que aquele lugar faz pela cidade, com o endereço), a conversa com o personagem, a pergunta ou a atividade e o pin.
+Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: a carta do local (o que aquele lugar faz pela cidade, com o endereço), o banner da missão (só nas que têm: Casa, Mercado, Abrigo, Escola, Defesa Civil, Bombeiros, Rádio e Abrigo de animais), a conversa com o personagem, a pergunta ou a atividade e o pin.
 
 **A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Rua das Araucárias, onde um poste caiu em cima de um carro (o desenho só aparece enquanto a missão está em andamento). Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que ele lê no nome escrito no chão da rua e na placa com o número do lugar; depois o bombeiro chega com a equipe e conversa.
 
@@ -236,14 +236,14 @@ Tem duas listas:
 | `pergunta` | `id` da pergunta (de `questions.json`) |
 | `atividade` | No lugar da `pergunta`: `id` da atividade (de `atividades.json`), por exemplo `"a02-mochila"`. Cada missão tem **ou** `pergunta` **ou** `atividade`, nunca as duas. (Este campo se chamava `minijogo`, com o valor `"kit"`.) |
 | `aprendizado` | Um tópico curto com o que foi aprendido, para o resumo da tela final |
-| `banner` | Opcional. Uma imagem que abre a visita, logo ao chegar, antes da carta do local. Veja "Banners" logo abaixo |
+| `banner` | Opcional. Uma imagem que aparece na visita logo depois da carta do local, antes da conversa. Veja "Banners" logo abaixo |
 | `local` | Opcional. Faz a missão acontecer num lugar do mapa que não é a instituição (hoje, só o `acidente`). Tem `id` (o lugar no mapa), `nome` (aparece em "Destino:") e `nomeComPreposicao` (ex.: `"no local do acidente"`). A carta, o personagem e o pin continuam sendo da `instituicao`. Com `local` e `atividade`, a atividade vem antes da conversa |
 
 **Atenção no eixo `durante`:** a parte baixa da cidade fica alagada, então as missões desse eixo precisam ir para instituições da parte alta. Hoje, a Casa e o Mercado ficam na parte alagada. Se uma missão de `durante` apontar para uma delas, o jogo avisa qual missão corrigir. No eixo `depois` a água baixa, e a cidade toda volta a ficar seca.
 
 #### Banners
 
-Uma missão pode ter um **banner**: uma imagem (cartaz, infográfico, quadrinho) que aparece numa tela própria assim que o peão chega ao local, antes da carta do local. A tela mostra só a imagem inteira, sobre o jogo escurecido, e o botão **Continuar** embaixo (o `titulo` não aparece escrito: é o nome da tela para leitor de tela). Hoje têm banner a Casa (`m01`), a Escola (`m04`) e o Abrigo de animais (`m09`).
+Uma missão pode ter um **banner**: uma imagem (cartaz, infográfico, quadrinho) que aparece numa tela própria logo depois da carta do local (ao tocar em **Continuar**), antes da conversa. A tela mostra só a imagem inteira, sobre o jogo escurecido, e o botão **Continuar** embaixo (o `titulo` não aparece escrito: é o nome da tela para leitor de tela). Hoje têm banner a Casa (`m01`), a Escola (`m04`) e o Abrigo de animais (`m09`).
 
 ```json
 "banner": {
@@ -320,7 +320,7 @@ Os outros campos dependem do tipo. Em todos, errar não reprova: o jogo mostra a
 }
 ```
 
-**`classificar`** — separar cartões em colunas. O aluno toca num cartão e depois na coluna (não precisa arrastar). Ao conferir, cada cartão na coluna errada mostra a sua `explicacao` e volta para a pilha.
+**`classificar`** — separar cartões em pastas (uma por item de `grupos`). Os cartões ficam numa mesa (no celular, num monte com só o de cima à vista) e o aluno arrasta cada um até a pasta certa. Arrastar não é obrigatório: tocar no cartão e depois na pasta faz o mesmo, e pelo teclado também. Tocar num cartão já guardado tira ele da pasta. Ao conferir, cada cartão na coluna errada mostra a sua `explicacao` e volta para a pilha.
 
 | Campo | O que é |
 |---|---|
@@ -350,6 +350,9 @@ Os outros campos dependem do tipo. Em todos, errar não reprova: o jogo mostra a
 |---|---|
 | `momentos` | De 2 a 6 momentos, na ordem da história. Cada um tem `situacao` (o que está acontecendo), `alternativas` (de 2 a 4, cada uma com `texto` e `explicacao`) e `correta` |
 | `correta` | **O número da alternativa certa, contando a partir de 0**, como nas perguntas |
+| `icone` | Opcional, em cada alternativa: o nome do desenho que aparece no cartão da alternativa. Sem `icone`, ou com um nome que não existe, aparece um círculo. Os desenhos ficam no código (`src/minigames/storyIcons.ts`) |
+
+As alternativas aparecem em cartões, em duas colunas. Os nomes de `icone` que existem: `ampulheta`, `prancheta`, `vizinhos`, `movel`, `caixa`, `ficha`, `higiene`, `lupa`, `caixa-transporte`, `caminho`, `tigela`, `coleira`, `coracao`, `verdadeiro` (joinha), `falso` (polegar para baixo) e `pata`, além do `id` de qualquer item da mochila que tenha desenho (`documentos`, `comida`, `remedios`, `roupa-extra`, `agua`, `lanterna`, `radio`…). Use o mesmo estilo de desenho em todas as alternativas de um momento, para o ícone não entregar qual é a certa.
 
 ```json
 {
@@ -361,8 +364,8 @@ Os outros campos dependem do tipo. Em todos, errar não reprova: o jogo mostra a
     {
       "situacao": "O que está acontecendo neste momento.",
       "alternativas": [
-        { "texto": "A atitude certa", "explicacao": "Por que ela é a certa." },
-        { "texto": "Outra atitude", "explicacao": "Por que não é a melhor escolha." }
+        { "texto": "A atitude certa", "icone": "prancheta", "explicacao": "Por que ela é a certa." },
+        { "texto": "Outra atitude", "icone": "ampulheta", "explicacao": "Por que não é a melhor escolha." }
       ],
       "correta": 0
     }
@@ -611,7 +614,7 @@ src/
   missions/
     content.ts        lê content/*.json (e os créditos) e confere as ligações por id
     missionManager.ts missões em andamento e de quem é cada uma, pins e acertos de primeira
-    missionFlow.ts    o loop: missão → porta (da instituição ou do local) → banner (se tiver) → carta do local → diálogo → pergunta (ou atividade) → pin → próxima
+    missionFlow.ts    o loop: missão → porta (da instituição ou do local) → carta do local → banner (se tiver) → diálogo → pergunta (ou atividade) → pin → próxima
   minigames/
     activities.ts     abre a atividade da missão (de content/atividades.json) pelo tipo
     activityPanel.ts  o que as telas das atividades dividem (janela, rodapé, aviso e resultado)
@@ -626,6 +629,7 @@ src/
     wordSearchMinigame.ts atividade "caca-palavras" (monta a grade e confere as palavras achadas)
     matchMinigame.ts  atividade "ligar" (ligar os pontos: números e letras sorteadas, com linhas)
     kitIcons.ts       desenhos dos itens da mochila
+    storyIcons.ts     desenhos das alternativas da "historia" (campo "icone")
   player/
     character.ts      personagem low-poly e animação de andar
     player.ts         movimento casa por casa (com pulinho), altura do chão e da ponte

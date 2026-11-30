@@ -64,7 +64,7 @@ interface Drag {
 }
 
 /** O ancestral que rola (a janela da atividade), para rolar sozinho durante o arraste. */
-function scrollParent(node: HTMLElement): HTMLElement | null {
+export function scrollParent(node: HTMLElement): HTMLElement | null {
   for (let p = node.parentElement; p; p = p.parentElement) {
     const { overflowY } = getComputedStyle(p);
     if ((overflowY === 'auto' || overflowY === 'scroll') && p.scrollHeight > p.clientHeight) return p;

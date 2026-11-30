@@ -3,6 +3,7 @@ import { shuffled } from '../ui/dialogue';
 import { textEl } from '../ui/cards';
 import type { ActivityResult, ActivityTheme } from './activities';
 import { button, el, openActivityPanel, PANEL_TEXT, resultList } from './activityPanel';
+import { storyIconSvg } from './storyIcons';
 
 // Textos da interface (não são conteúdo educativo: esse fica em content/atividades.json).
 const TEXT = {
@@ -21,6 +22,16 @@ const TEXT = {
   storyDone: 'Você passou por todos os momentos da história.',
   callDone: 'Você terminou a ligação.',
 } as const;
+
+/** Alternativa da história: um cartão com o desenho (o `icone` do conteúdo) e o texto. */
+function optionCard(texto: string, icone: string | undefined): HTMLButtonElement {
+  const b = el('button', 'botao atividade__opcao');
+  b.type = 'button';
+  const icon = el('span', 'atividade__opcao-icone');
+  icon.innerHTML = storyIconSvg(icone);
+  b.append(icon, textEl('span', 'atividade__opcao-texto', texto));
+  return b;
+}
 
 /** Um passo da atividade: um momento, e se as alternativas aparecem embaralhadas. */
 interface Step {
@@ -65,17 +76,22 @@ export class StoryMinigame {
       let onAction: () => void = () => {};
       action.addEventListener('click', () => onAction());
 
-      // Onde aparecem as alternativas e a explicação (nas duas caras).
-      const options = el('div', 'dialogo__alternativas');
+      // Onde aparecem as alternativas e a explicação (nas duas caras). Na história, em grade de cartões com ícone.
+      const options = el('div', isCall ? 'dialogo__alternativas' : 'atividade__grade');
       const feedback = el('div', 'dialogo__retorno');
       feedback.hidden = true;
 
       // História: um cartão por momento. Ligação: a tela do celular, que fica a mesma do começo ao fim.
       // As alternativas e a explicação entram só na tela que a atividade usa.
       const kicker = textEl('p', 'dialogo__kicker', '');
-      const situation = textEl('p', 'atividade__situacao', '');
-      const storyStage = el('section', 'atividade__secao');
-      if (!isCall) storyStage.append(kicker, situation, options, feedback);
+      // Bolinhas do progresso: só visuais (o "Momento X de Y" já diz o mesmo ao leitor de tela).
+      const dots = el('ol', 'atividade__bolinhas');
+      dots.setAttribute('aria-hidden', 'true');
+      const progress = el('div', 'atividade__progresso');
+      progress.append(kicker, dots);
+      const situation = textEl('p', 'atividade__situacao atividade__pergunta', '');
+      const storyStage = el('section', 'atividade__secao atividade__historia');
+      if (!isCall) storyStage.append(progress, situation, options, feedback);
 
       const phone = el('section', 'atividade__celular');
       phone.setAttribute('aria-label', TEXT.phoneLabel);
@@ -105,6 +121,11 @@ export class StoryMinigame {
 
         if (!call) {
           kicker.textContent = TEXT.moment(current + 1, steps.length);
+          dots.replaceChildren(
+            ...steps.map((_, i) =>
+              el('li', i < current ? 'atividade__bolinha atividade__bolinha--feita' : i === current ? 'atividade__bolinha atividade__bolinha--agora' : 'atividade__bolinha'),
+            ),
+          );
           situation.textContent = moment.situacao;
           // Cada momento da história começa no alto da janela.
           panel.show(panel.instruction, storyStage, footer);
@@ -122,7 +143,7 @@ export class StoryMinigame {
         const list = moment.alternativas.map((alt, index) => ({ alt, index }));
         const buttons: HTMLButtonElement[] = [];
         for (const { alt, index } of shuffle ? shuffled(list) : list) {
-          const b = button(alt.texto, dial ? 'botao atividade__tecla' : 'botao botao--alternativa');
+          const b = call ? button(alt.texto, dial ? 'botao atividade__tecla' : 'botao botao--alternativa') : optionCard(alt.texto, alt.icone);
           buttons.push(b);
           b.addEventListener('click', () => {
             attempts += 1;

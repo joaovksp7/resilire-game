@@ -79,7 +79,8 @@ export interface MissionFlowDeps {
 const sameCell = (a: Cell | null, b: Cell): boolean => !!a && a.col === b.col && a.row === b.row;
 
 /**
- * O loop das missões: cartão da missão → jogar o dado até a porta → carta do local → diálogo →
+ * O loop das missões: cartão da missão → jogar o dado até a porta → carta do local → banner (se a
+ * missão tiver) → diálogo →
  * pergunta ou atividade → pin → (troca de eixo) → próxima missão. Salva o progresso a cada passo.
  * A porta é a da instituição ou, se a missão tiver `local`, a do lugar (o acidente). Num `local`
  * com atividade, a atividade vem antes do diálogo: primeiro a ligação, depois quem chega para ajudar.
@@ -253,17 +254,7 @@ export class MissionFlow {
       const site = map.siteFor(mission);
       if (site) pawns.active.placeAt(site.door.col, site.door.row, faceYawFor(map, site));
 
-      // Se a missão tiver banner, ele abre a visita, logo ao chegar.
-      if (mission.banner) {
-        await showBanner(uiRoot, {
-          title: mission.banner.titulo,
-          url: mission.banner.url,
-          alt: mission.banner.descricao,
-          button: TEXT.next,
-        });
-      }
-
-      // A carta do local vem em seguida: o que esse lugar faz pela cidade. Na porta da instituição,
+      // A carta do local abre a visita: o que esse lugar faz pela cidade. Na porta da instituição,
       // com o endereço dela (fora dela, como no acidente, o endereço está nas placas da rua).
       const address = mission.local ? null : this.addressLine(site);
       await showCard(uiRoot, {
@@ -275,6 +266,16 @@ export class MissionFlow {
         color: style.color,
         button: TEXT.next,
       });
+
+      // Se a missão tiver banner, ele vem em seguida, antes da conversa.
+      if (mission.banner) {
+        await showBanner(uiRoot, {
+          title: mission.banner.titulo,
+          url: mission.banner.url,
+          alt: mission.banner.descricao,
+          button: TEXT.next,
+        });
+      }
 
       // Conversa (com a pergunta, se houver) e a atividade, se a missão tiver. Num `local`, a
       // atividade vem primeiro (a ligação) e a conversa depois (quem chega para ajudar).
