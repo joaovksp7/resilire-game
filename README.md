@@ -80,9 +80,9 @@ São 10 missões, uma em cada instituição, entregues nesta ordem:
 | Ordem | Missão | Eixo | Instituição |
 |---|---|---|---|
 | 1 | Estou preparado? | Alerta | Casa (atividade "O alerta e o plano da família": perguntas sobre o plano de emergência) |
-| 2 | Compras conscientes | Preparação | Mercado (atividade da mochila) |
+| 2 | Compras conscientes | Preparação | Loja (atividade da mochila) |
 | 3 | Informação salva vidas | Durante o evento | Rádio (atividade "Relacione o chamado certo": ligar os pontos, cada acontecimento numerado com o canal de socorro ou de informação, numa letra sorteada) |
-| 4 | Segurança em primeiro lugar | Durante o evento | Bombeiros, no local do acidente (atividade "Ligação para o 193": escolher o número, responder ao atendente: endereço, o que aconteceu, vítimas, nome e telefone, e o que fazer enquanto a equipe não chega) |
+| 4 | Segurança em primeiro lugar | Durante o evento | Bombeiros, no local do acidente (atividade "Chame o socorro": escolher o número, responder ao atendente: endereço, o que aconteceu, vítimas, nome e telefone, e o que fazer enquanto a equipe não chega) |
 | 5 | Informação e prevenção | Durante o evento | Defesa Civil (pergunta "Caça ao intruso": o que não ajuda nas chuvas fortes) |
 | 6 | Um lugar seguro | Durante o evento | Abrigo (atividade "Verdadeiro ou falso?": frases sobre o abrigo comunitário) |
 | 7 | Cuidar também é prevenir | Depois do evento | UBS (atividade "Jogo da memória": formar pares de situação e cuidado) |
@@ -92,9 +92,9 @@ São 10 missões, uma em cada instituição, entregues nesta ordem:
 
 A ordem é a do roteiro do `Tabuleiro Digital.docx`: uma cena puxa a outra (saindo da rádio, o poste caído; a Defesa Civil manda procurar o abrigo; no abrigo, uma pessoa precisa ir à UBS; saindo da UBS, o animal perdido; a Escola fecha o jogo, depois da enchente). Os `id` das missões não mudaram com a ordem (por isso `m03-abrigo` é a 6ª).
 
-Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: a carta do local (o que aquele lugar faz pela cidade, com o endereço), o banner da missão (só nas que têm: Casa, Mercado, Rádio, Bombeiros, Defesa Civil, Abrigo, Abrigo de animais e Escola), a conversa com o personagem, a pergunta ou a atividade e o pin.
+Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: a carta do local (o que aquele lugar faz pela cidade, com o endereço), o banner da missão (só nas que têm: Casa, Loja, Rádio, Bombeiros, Defesa Civil, Abrigo, Abrigo de animais e Escola), a conversa com o personagem, a pergunta ou a atividade e o pin.
 
-**A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Rua das Araucárias, onde um poste caiu em cima de um carro (o desenho só aparece enquanto a missão está em andamento). Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que ele lê no nome escrito no chão da rua e na placa com o número do lugar; depois o bombeiro chega com a equipe e conversa.
+**A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Rua das Araucárias, onde um poste caiu em cima de um carro (o desenho só aparece enquanto a missão está em andamento). Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que aparece na explicação antes do celular e também no nome escrito no chão da rua e na placa com o número do lugar; depois o bombeiro chega com a equipe e conversa.
 
 ### Ruas e endereços
 
@@ -241,7 +241,7 @@ Tem duas listas:
 | `banner` | Opcional. Uma imagem que aparece na visita logo depois da carta do local, antes da conversa. Veja "Banners" logo abaixo |
 | `local` | Opcional. Faz a missão acontecer num lugar do mapa que não é a instituição (hoje, só o `acidente`). Tem `id` (o lugar no mapa), `nome` (aparece em "Destino:") e `nomeComPreposicao` (ex.: `"no local do acidente"`). A carta, o personagem e o pin continuam sendo da `instituicao`. Com `local` e `atividade`, a atividade vem antes da conversa |
 
-**Atenção no eixo `durante`:** a parte baixa da cidade fica alagada, então as missões desse eixo precisam ir para instituições da parte alta. Hoje, a Casa e o Mercado ficam na parte alagada. Se uma missão de `durante` apontar para uma delas, o jogo avisa qual missão corrigir. No eixo `depois` a água baixa, e a cidade toda volta a ficar seca.
+**Atenção no eixo `durante`:** a parte baixa da cidade fica alagada, então as missões desse eixo precisam ir para instituições da parte alta. Hoje, a Casa e a Loja ficam na parte alagada. Se uma missão de `durante` apontar para uma delas, o jogo avisa qual missão corrigir. No eixo `depois` a água baixa, e a cidade toda volta a ficar seca.
 
 #### Banners
 
@@ -375,7 +375,7 @@ As alternativas aparecem em cartões, em duas colunas. Os nomes de `icone` que e
 }
 ```
 
-**`chamada`** — uma ligação, com cara de tela de celular. Primeiro o aluno escolhe o número (`discagem`); depois o atendente fala, um momento por vez, e o aluno escolhe a resposta. As falas do atendente e as respostas certas aparecem em balões, como numa conversa. Erro e acerto de primeira funcionam como na `historia`.
+**`chamada`** — uma ligação, com cara de tela de celular. Antes do celular, uma tela mostra a `instrucao` (com o endereço) e o botão "Pegar o celular". A `instrucao` aparece só nessa tela: durante a ligação, ela não fica à vista. Depois o aluno escolhe o número (`discagem`) e o atendente fala, um momento por vez, e o aluno escolhe a resposta. As falas do atendente e as respostas certas aparecem em balões, como numa conversa, que rola dentro do celular. Erro e acerto de primeira funcionam como na `historia`.
 
 | Campo | O que é |
 |---|---|
@@ -387,8 +387,8 @@ As alternativas aparecem em cartões, em duas colunas. Os nomes de `icone` que e
 {
   "id": "a06-ligacao-193",
   "tipo": "chamada",
-  "titulo": "Ligação para o 193",
-  "instrucao": "Ligue para pedir ajuda e responda ao atendente.",
+  "titulo": "Chame o socorro",
+  "instrucao": "O que aconteceu e o endereço. Ligue para pedir ajuda e responda ao atendente.",
   "atendente": "Atendente do 193",
   "discagem": {
     "situacao": "Para qual número você liga?",
@@ -560,7 +560,7 @@ Não é conteúdo educativo, mas fica aqui para a equipe trocar os nomes sem pro
 ```
 
 - O `id` liga o nome ao trecho de rua no mapa (`STREETS`, em [`src/world/layout.ts`](src/world/layout.ts)). Não mude o `id`, só o `nome`. Se faltar o nome de uma rua do mapa, ou sobrar um nome que não está no mapa, o jogo avisa ao abrir.
-- **Atenção:** a ligação para o 193 (`a06-ligacao-193`, em `atividades.json`) pede o endereço do acidente, "Rua das Araucárias, 241". Se mudar o nome dessa rua, mude também a resposta certa da atividade. O jogo confere e avisa ao abrir se o endereço da resposta certa não for o que está escrito na cidade.
+- **Atenção:** a ligação para o 193 (`a06-ligacao-193`, em `atividades.json`) pede o endereço do acidente, "Rua das Araucárias, 241". Se mudar o nome dessa rua, mude também a instrução e a resposta certa da atividade. O jogo confere e avisa ao abrir se o endereço da resposta certa não for o que está escrito na cidade.
 
 ### `creditos.json` — tela de créditos
 
@@ -590,7 +590,7 @@ A cidade é fixa (não muda a cada partida), para o professor saber onde fica ca
 
 - **`LAYOUT_TYPES`**: o que tem em cada quadradinho. Cada letra ou símbolo tem um significado, listado no começo do arquivo: rua, casa, árvore, rio e assim por diante. Cada instituição é um retângulo de letras iguais, por exemplo `A` para o Abrigo, e precisa de exatamente um `*` encostado nele. O `*` marca a rua em frente à porta. O `X` é o local do acidente (missão dos Bombeiros), com o seu `*` também.
 - **`STREETS`**: os trechos retos de rua, cada um com o `id` do nome (de `content/ruas.json`), a linha ou coluna, de onde até onde, e onde o nome aparece escrito no chão (`signs`: o ponto preferido; o nome anda até 4 casas para cada lado, para onde prédios e casas menos o tapam na tela). Toda rua e ponte do mapa precisa estar em algum trecho. O número de cada lugar sai da posição na rua (regra no próprio arquivo).
-- **`LAYOUT_LEVELS`**: a altura do terreno em cada quadradinho, de `0` (fundo do rio) a `9` (topo do morro). O nível `1` é a parte baixa (onde ficam a casa do jogador e o Mercado), que alaga na fase "Durante o evento". A ponte fica na altura das ruas das pontas, então também alaga. Rua de nível `2` ou mais fica seca.
+- **`LAYOUT_LEVELS`**: a altura do terreno em cada quadradinho, de `0` (fundo do rio) a `9` (topo do morro). O nível `1` é a parte baixa (onde ficam a casa do jogador e a Loja), que alaga na fase "Durante o evento". A ponte fica na altura das ruas das pontas, então também alaga. Rua de nível `2` ou mais fica seca.
 
 Regras:
 - Todas as linhas precisam ter o mesmo número de caracteres.

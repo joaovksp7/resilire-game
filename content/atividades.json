@@ -341,8 +341,8 @@
   {
     "id": "a06-ligacao-193",
     "tipo": "chamada",
-    "titulo": "Ligação para o 193",
-    "instrucao": "Um poste caiu em cima de um carro, e tem uma pessoa presa. Ligue para os Bombeiros e responda ao atendente.",
+    "titulo": "Chame o socorro",
+    "instrucao": "Um poste caiu em cima de um carro, e tem uma pessoa presa. O acidente é na Rua das Araucárias, 241. Ligue para os Bombeiros e responda ao atendente.",
     "atendente": "Atendente do 193",
     "discagem": {
       "situacao": "Para qual número você liga para pedir o resgate dos Bombeiros?",
@@ -454,7 +454,7 @@
         "correta": 0
       }
     ],
-    "todoValidar": "Perguntas do atendente na ordem do chat do Canva (cena 4, Bombeiros), e o que fazer enquanto a equipe não chega (\"mantenha a calma, não se aproxime dos fios e aguarde em local seguro\") também vem de lá. O endereço é o do jogo, não o do Canva (Rua das Laranjeiras, 19), porque tem que bater com as placas do lugar do acidente: se o nome da rua mudar em ruas.json, mudar aqui também (o jogo avisa ao abrir). As respostas erradas e as explicações são rascunho."
+    "todoValidar": "Perguntas do atendente na ordem do chat do Canva (cena 4, Bombeiros), e o que fazer enquanto a equipe não chega (\"mantenha a calma, não se aproxime dos fios e aguarde em local seguro\") também vem de lá. O endereço é o do jogo, não o do Canva (Rua das Laranjeiras, 19), porque tem que bater com as placas do lugar do acidente: se o nome da rua mudar em ruas.json, mudar aqui também, na instrução e nas respostas (o jogo só confere a resposta certa e avisa ao abrir). As respostas erradas e as explicações são rascunho."
   },
   {
     "id": "a07-confiavel-ou-boato",

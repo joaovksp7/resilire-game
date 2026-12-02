@@ -46,7 +46,7 @@
       "id": "m02-mochila",
       "eixo": "preparacao",
       "titulo": "Compras conscientes",
-      "descricao": "Passe no mercado e escolha só o que é útil para a mochila de emergência.",
+      "descricao": "Passe na loja e escolha só o que é útil para a mochila de emergência.",
       "instituicao": "mercado",
       "dialogo": "d02-mochila",
       "atividade": "a02-mochila",

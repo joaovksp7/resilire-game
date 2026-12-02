@@ -49,11 +49,11 @@
   },
   {
     "id": "mercado",
-    "nome": "Mercado",
-    "nomeComPreposicao": "no mercado",
-    "personagem": { "nome": "Seu Valdir", "funcao": "dono do mercado" },
-    "carta": "No mercado do bairro dá para buscar o que vai na mochila de emergência: lanterna, pilhas, rádio a pilha, água em garrafa lacrada e comida que não estraga.",
-    "todoValidar": "Nome do personagem e texto da carta são rascunho. O nome que aparece no jogo (Mercado ou Loja) é escolha da equipe."
+    "nome": "Loja",
+    "nomeComPreposicao": "na loja",
+    "personagem": { "nome": "Seu Valdir", "funcao": "dono da loja" },
+    "carta": "Na loja do bairro dá para buscar o que vai na mochila de emergência: lanterna, pilhas, rádio a pilha, água em garrafa lacrada e comida que não estraga.",
+    "todoValidar": "Nome do personagem e texto da carta são rascunho."
   },
   {
     "id": "hospital",
