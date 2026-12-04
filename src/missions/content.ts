@@ -90,6 +90,18 @@ interface RawBanner {
   arquivo: string;
   titulo: string;
   descricao: string;
+  /** Texto que explica o lugar, escrito ao lado da imagem (opcional). */
+  texto?: BannerText;
+}
+/**
+ * O texto do banner, nesta ordem: os parágrafos, o título da lista, a lista (cada item com um
+ * rótulo em negrito) e a frase de fecho. Só `paragrafos` é obrigatório.
+ */
+export interface BannerText {
+  paragrafos: string[];
+  listaTitulo?: string;
+  lista?: { rotulo: string; texto: string }[];
+  fecho?: string;
 }
 /** Uma atividade como está no arquivo: os campos além de `id` e `tipo` dependem do tipo. */
 interface RawActivity {
@@ -772,6 +784,27 @@ export function loadContent(
       for (const field of ['arquivo', 'titulo', 'descricao'] as const) requireText('missions.json', where, `banner.${field}`, m.banner[field]);
       if (!BANNER_URLS.has(m.banner.arquivo)) {
         fail('missions.json', `${where}: a imagem "${m.banner.arquivo}" do banner não está em content/banners/.`);
+      }
+      const texto = m.banner.texto;
+      if (texto !== undefined) {
+        if (!Array.isArray(texto.paragrafos) || texto.paragrafos.length === 0) {
+          fail('missions.json', `${where}: o texto do banner precisa de pelo menos um parágrafo em "banner.texto.paragrafos".`);
+        }
+        texto.paragrafos.forEach((p, i) => requireText('missions.json', where, `banner.texto.paragrafos[${i}]`, p));
+        if (texto.lista !== undefined) {
+          if (!Array.isArray(texto.lista) || texto.lista.length === 0) {
+            fail('missions.json', `${where}: "banner.texto.lista" está vazia. Tire o campo ou ponha itens nela.`);
+          }
+          texto.lista.forEach((item, i) => {
+            requireText('missions.json', where, `banner.texto.lista[${i}].rotulo`, item.rotulo);
+            requireText('missions.json', where, `banner.texto.lista[${i}].texto`, item.texto);
+          });
+        }
+        if (texto.listaTitulo !== undefined) {
+          requireText('missions.json', where, 'banner.texto.listaTitulo', texto.listaTitulo);
+          if (texto.lista === undefined) fail('missions.json', `${where}: "banner.texto.listaTitulo" sem "banner.texto.lista".`);
+        }
+        if (texto.fecho !== undefined) requireText('missions.json', where, 'banner.texto.fecho', texto.fecho);
       }
     }
     if (m.local !== undefined) {

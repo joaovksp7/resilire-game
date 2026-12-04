@@ -92,7 +92,7 @@ São 10 missões, uma em cada instituição, entregues nesta ordem:
 
 A ordem é a do roteiro do `Tabuleiro Digital.docx`: uma cena puxa a outra (saindo da rádio, o poste caído; a Defesa Civil manda procurar o abrigo; no abrigo, uma pessoa precisa ir à UBS; saindo da UBS, o animal perdido; a Escola fecha o jogo, depois da enchente). Os `id` das missões não mudaram com a ordem (por isso `m03-abrigo` é a 6ª).
 
-Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: a carta do local (o que aquele lugar faz pela cidade, com o endereço), o banner da missão (só nas que têm: Casa, Loja, Rádio, Bombeiros, Defesa Civil, Abrigo, Abrigo de animais e Escola), a conversa com o personagem, a pergunta ou a atividade e o pin.
+Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: a carta do local (o que aquele lugar faz pela cidade, com o endereço), o banner da missão (hoje, todas as 10 têm; em algumas, com o texto que explica o lugar ao lado da imagem), a conversa com o personagem, a pergunta ou a atividade e o pin.
 
 **A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Rua das Araucárias, onde um poste caiu em cima de um carro (o desenho só aparece enquanto a missão está em andamento). Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que aparece na explicação antes do celular e também no nome escrito no chão da rua e na placa com o número do lugar; depois o bombeiro chega com a equipe e conversa.
 
@@ -245,25 +245,36 @@ Tem duas listas:
 
 #### Banners
 
-Uma missão pode ter um **banner**: uma imagem (cartaz, infográfico, quadrinho) que aparece numa tela própria logo depois da carta do local (ao tocar em **Continuar**), antes da conversa. A tela mostra só a imagem inteira, sobre o jogo escurecido, e o botão **Continuar** embaixo (o `titulo` não aparece escrito: é o nome da tela para leitor de tela). Hoje têm banner a Casa (`m01`), a Escola (`m04`) e o Abrigo de animais (`m09`).
+Uma missão pode ter um **banner**: uma imagem (cartaz, infográfico, quadrinho) que aparece numa tela própria logo depois da carta do local (ao tocar em **Continuar**), antes da conversa. A tela mostra a imagem inteira, sobre o jogo escurecido, e o botão **Continuar** embaixo (o `titulo` não aparece escrito: é o nome da tela para leitor de tela). Hoje todas as 10 missões têm banner.
+
+O banner pode ter também um **texto** que explica o lugar (campo `texto`, opcional). Ele aparece escrito numa caixa ao lado da imagem (no celular, embaixo dela), com rolagem se for comprido. Hoje têm texto a Rádio (`m07`), a Defesa Civil (`m05`), o Abrigo (`m03`), a UBS (`m08`), o Abrigo de animais (`m09`) e o Hospital (`m10`).
 
 ```json
 "banner": {
-  "arquivo": "m01-casa.jpg",
-  "titulo": "Nossa casa também se prepara!",
-  "descricao": "O que a imagem mostra e tudo o que está escrito nela."
+  "arquivo": "m07-radio.jpg",
+  "titulo": "Rádio comunitária no ar",
+  "descricao": "O que a imagem mostra e tudo o que está escrito nela.",
+  "texto": {
+    "paragrafos": ["Primeiro parágrafo.", "Segundo parágrafo."],
+    "listaTitulo": "Qual é a função da estação durante a emergência?",
+    "lista": [
+      { "rotulo": "Boletins oficiais", "texto": "Os radialistas transmitem alertas..." }
+    ],
+    "fecho": "“Uma frase para fechar.”"
+  }
 }
 ```
 
 | Campo do banner | O que é |
 |---|---|
 | `arquivo` | Nome do arquivo da imagem, que fica na pasta [`content/banners/`](content/banners/) (`.jpg`, `.jpeg`, `.png` ou `.webp`). Se o arquivo não estiver lá, o jogo avisa ao abrir |
-| `titulo` | O título que aparece em cima da imagem |
+| `titulo` | O nome da tela, lido pelo leitor de tela (não aparece escrito: o título já está na imagem) |
 | `descricao` | O texto lido pelo leitor de tela no lugar da imagem: o que ela mostra e tudo o que está escrito nela. Também aparece no lugar da imagem se ela não carregar |
+| `texto` | Opcional. O texto que explica o lugar, escrito ao lado da imagem, nesta ordem: `paragrafos` (obrigatório, um ou mais), `listaTitulo` (opcional, só com `lista`), `lista` (opcional: cada item tem `rotulo`, que aparece em negrito seguido de dois-pontos, e `texto`) e `fecho` (opcional, uma frase final em itálico) |
 
 - **Para trocar um banner**, ponha a imagem nova em `content/banners/`, ajuste `arquivo`, `titulo` e `descricao`, e rode `npm run build`.
 - **Prefira JPEG**, com até uns 500 KB e cerca de 1500 pixels de largura: a imagem só carrega quando a visita abre, mas pesa no celular e na rede da escola. Os banners de hoje foram convertidos dos PNGs originais (que ficam na raiz do projeto) para JPEG com qualidade 82.
-- **O que está escrito na imagem também é conteúdo de segurança** e precisa da mesma validação da Defesa Civil que o resto do texto. Anote no `todoValidar` da missão o que falta confirmar.
+- **O que está escrito na imagem e no `texto` também é conteúdo de segurança** e precisa da mesma validação da Defesa Civil que o resto do texto. Anote no `todoValidar` da missão o que falta confirmar.
 
 ### `dialogues.json` — falas dos personagens
 

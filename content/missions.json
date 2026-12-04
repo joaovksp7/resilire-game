@@ -70,9 +70,30 @@
       "banner": {
         "arquivo": "m07-radio.jpg",
         "titulo": "Rádio comunitária no ar",
-        "descricao": "Ilustração de um radialista falando ao microfone no estúdio da rádio comunitária, com chuva forte na janela e um rádio a pilha na mesa. Na parede, uma placa com os telefones de emergência: SAMU 192, Bombeiros 193, Polícia 190."
+        "descricao": "Ilustração de um radialista falando ao microfone no estúdio da rádio comunitária, com chuva forte na janela e um rádio a pilha na mesa. Na parede, uma placa com os telefones de emergência: SAMU 192, Bombeiros 193, Polícia 190.",
+        "texto": {
+          "paragrafos": [
+            "Quando temporais e enchentes derrubam a energia elétrica e a internet, o rádio a pilha e a rádio comunitária tornam-se canais essenciais para manter a população informada e em segurança."
+          ],
+          "listaTitulo": "Qual é a função da estação durante a emergência?",
+          "lista": [
+            {
+              "rotulo": "Boletins oficiais",
+              "texto": "Os radialistas transmitem alertas e orientações confiáveis para a comunidade."
+            },
+            {
+              "rotulo": "Telefones cruciais",
+              "texto": "Divulgam continuamente os números de emergência: 192 (SAMU), 193 (Bombeiros) e 190 (Polícia)."
+            },
+            {
+              "rotulo": "Informação clara",
+              "texto": "Ajudam a evitar boatos e orientam como agir com responsabilidade e calma diante dos riscos."
+            }
+          ],
+          "fecho": "“Informação clara e segura ajuda toda a comunidade a se proteger em momentos de crise.”"
+        }
       },
-      "todoValidar": "O banner não tem título escrito: o título é sugestão e precisa de confirmação. As orientações escritas na imagem do banner precisam de validação da Defesa Civil."
+      "todoValidar": "O banner não tem título escrito: o título é sugestão e precisa de confirmação. As orientações escritas na imagem do banner precisam de validação da Defesa Civil. O texto ao lado do banner é do Canva (cena 3, Rádio) e também precisa de validação da Defesa Civil."
     },
     {
       "id": "m06-ligacao-193",
@@ -107,9 +128,30 @@
       "banner": {
         "arquivo": "m05-defesa-civil.jpg",
         "titulo": "Defesa Civil: conhecer os riscos para proteger",
-        "descricao": "Ilustração da sala da Defesa Civil num dia de chuva. A equipe analisa o mapa da cidade, com a zona de risco e a rota de evacuação segura marcadas; na parede, uma sirene de alerta e uma tela que acompanha a chuva e a subida do rio. Uma família segue a rota até o abrigo. Lá fora, o rio está cheio, e tem lixo na rua perto de um bueiro."
+        "descricao": "Ilustração da sala da Defesa Civil num dia de chuva. A equipe analisa o mapa da cidade, com a zona de risco e a rota de evacuação segura marcadas; na parede, uma sirene de alerta e uma tela que acompanha a chuva e a subida do rio. Uma família segue a rota até o abrigo. Lá fora, o rio está cheio, e tem lixo na rua perto de um bueiro.",
+        "texto": {
+          "paragrafos": [
+            "A equipe monitora o cenário e analisa o mapeamento de riscos para agir antes, durante e depois dos eventos climáticos. Quando a chuva forte se soma a áreas ocupadas, lixo acumulado ou bueiros entupidos, a água tem menos espaço para escoar e o risco de alagamentos e transtornos aumenta."
+          ],
+          "listaTitulo": "O que a equipe faz quando o risco aparece:",
+          "lista": [
+            {
+              "rotulo": "Mapeia e alerta",
+              "texto": "Acompanha áreas vulneráveis e a subida rápida do rio, acionando sirenes de aviso prévio."
+            },
+            {
+              "rotulo": "Indica rotas seguras",
+              "texto": "Aponta caminhos desimpedidos para evacuação."
+            },
+            {
+              "rotulo": "Integra ações",
+              "texto": "Trabalha junto com saúde, escolas, comunidades e governo para reduzir riscos e proteger a população."
+            }
+          ],
+          "fecho": "“Conhecer os riscos do território e agir com responsabilidade ajuda a construir comunidades mais seguras.”"
+        }
       },
-      "todoValidar": "O banner não tem título escrito: o título é sugestão e precisa de confirmação. As orientações escritas na imagem do banner precisam de validação da Defesa Civil."
+      "todoValidar": "O banner não tem título escrito: o título é sugestão e precisa de confirmação. As orientações escritas na imagem do banner precisam de validação da Defesa Civil. O texto ao lado do banner é do Canva (cena 5, Defesa Civil) e também precisa de validação; confirmar se a cidade tem sirenes de aviso (pendente também no d05)."
     },
     {
       "id": "m03-abrigo",
@@ -122,10 +164,27 @@
       "aprendizado": "O abrigo comunitário acolhe quem precisou sair de casa: oferece proteção, acolhimento, descanso, alimentação e higiene, convivência e atividades para reorganizar a rotina. Ele também ajuda as famílias a recomeçar depois do desastre.",
       "banner": {
         "arquivo": "m03-abrigo.jpg",
-        "titulo": "O que o Abrigo Comunitário oferece?",
-        "descricao": "Quadrinho sobre o abrigo comunitário. Quando acontecem desastres, como enchentes, deslizamentos ou outros eventos climáticos extremos, muitas famílias precisam deixar suas casas, e é nesse momento que o Abrigo Comunitário faz toda a diferença. Ele serve para acolher e proteger pessoas e famílias que precisam deixar suas casas durante uma situação de desastre e, além do espaço físico seguro, oferece serviços e cuidados para que todos se sintam protegidos e acolhidos. O que o abrigo comunitário oferece: proteção (local seguro para permanecer enquanto durar a situação de risco); acolhimento (apoio emocional, escuta e atenção às necessidades das famílias); descanso (espaço para dormir, repousar e recuperar as energias); alimentação e higiene (acesso a refeições, água potável e condições básicas de higiene); convivência (integração, solidariedade e apoio entre as pessoas acolhidas); reorganização da rotina (atividades educativas e recreativas para crianças e adultos, contribuindo para a adaptação e a reconstrução da vida comunitária). Em resumo: o Abrigo Comunitário é um espaço de proteção, acolhimento e solidariedade, onde as pessoas encontram segurança, apoio e condições para recomeçar após um desastre. Acolher também é reconstruir vidas!"
+        "titulo": "Abrigo Comunitário",
+        "descricao": "Ilustração de um abrigo comunitário: uma voluntária recebe uma mãe e duas crianças no balcão; ao fundo, camas montadas, prateleiras com água e mantimentos e um cartaz que diz: juntos somos mais fortes. Texto: o Abrigo Comunitário é um espaço seguro e temporário destinado a acolher pessoas e famílias que precisam deixar suas casas durante situações de desastres naturais. O que o abrigo oferece: acolhimento, alimentação e água, descanso, higiene, assistência e convivência. Em momentos de desastre, o abrigo comunitário é um lugar de proteção, cuidado e esperança.",
+        "texto": {
+          "paragrafos": [
+            "O Abrigo Comunitário é um espaço seguro e temporário destinado a acolher pessoas e famílias que precisam deixar suas casas durante situações de desastres naturais, como enchentes, deslizamentos de terra, vendavais ou outros eventos climáticos extremos.",
+            "Além de oferecer proteção, o abrigo proporciona acolhimento, apoio emocional e condições básicas para que as pessoas possam permanecer em segurança até que seja possível retornar às suas casas."
+          ],
+          "listaTitulo": "O que as pessoas encontram no abrigo?",
+          "lista": [
+            { "rotulo": "Segurança", "texto": "espaço protegido, longe das áreas de risco." },
+            { "rotulo": "Acolhimento", "texto": "atendimento humanizado e apoio emocional." },
+            { "rotulo": "Alimentação e água", "texto": "recursos essenciais para a sobrevivência." },
+            { "rotulo": "Descanso", "texto": "colchões, cobertores e espaço para dormir." },
+            { "rotulo": "Higiene", "texto": "banheiros, chuveiros e produtos de higiene pessoal." },
+            { "rotulo": "Assistência", "texto": "orientação e apoio das equipes responsáveis." },
+            { "rotulo": "Convivência", "texto": "respeito, solidariedade e apoio entre as famílias." }
+          ],
+          "fecho": "Esses serviços devem ser organizados para garantir dignidade, proteção e segurança às pessoas atingidas."
+        }
       },
-      "todoValidar": "As orientações escritas na imagem do banner precisam de validação da Defesa Civil. Confirmar como funciona o abrigo no município."
+      "todoValidar": "As orientações escritas na imagem do banner e o texto ao lado dele (Canva, cena 6) precisam de validação da Defesa Civil. A imagem do banner veio do Canva com a nota \"fazer ajuste de fonte e texto\": trocar pela versão final quando ficar pronta. Confirmar como funciona o abrigo no município."
     },
     {
       "id": "m08-posto-saude",
@@ -136,7 +195,17 @@
       "dialogo": "d08-posto-saude",
       "atividade": "a08-memoria-saude",
       "aprendizado": "Depois da enchente: evitar a água contaminada, cuidar da higiene e buscar atendimento se não estiver bem. Remédios de uso contínuo e cópias das receitas ficam separados para levar.",
-      "todoValidar": "Precisa de revisão da área da saúde."
+      "banner": {
+        "arquivo": "m08-ubs.jpg",
+        "titulo": "Posto de Saúde (UBS): cuidado e prevenção após as enchentes",
+        "descricao": "Quadrinho do posto de saúde (UBS): cuidado e prevenção após as enchentes. Após uma enchente, o contato com a água e a lama pode trazer riscos à saúde. Fique atento a sintomas como febre, dor de cabeça e dores musculares. Procure a Unidade Básica de Saúde (UBS) e informe que teve contato com a água da enchente. Na UBS, você recebe orientação, avaliação de possíveis doenças, como a leptospirose, e cuidados necessários. A UBS também realiza a atualização da vacinação e ações de prevenção para proteger a comunidade.",
+        "texto": {
+          "paragrafos": [
+            "A Unidade Básica de Saúde (UBS) é um local de acolhimento e cuidado com a população. Após uma enchente, os profissionais de saúde recebem moradores que tiveram contato com a água ou a lama, avaliam possíveis sintomas de doenças, como a leptospirose, e orientam sobre os cuidados necessários. Também realizam ações de vacinação e prevenção para proteger a comunidade."
+          ]
+        }
+      },
+      "todoValidar": "Precisa de revisão da área da saúde. As orientações escritas na imagem do banner e o texto ao lado dele (Canva, cena 7) também precisam de revisão da área da saúde."
     },
     {
       "id": "m09-animal-perdido",
@@ -149,10 +218,26 @@
       "aprendizado": "Animal perdido sem identificação vai para o abrigo de animais. Animal silvestre na cidade é caso para os órgãos ambientais, como o IBAMA e a SEMA.",
       "banner": {
         "arquivo": "m09-abrigo-animais.jpg",
-        "titulo": "Missão proteção animal",
-        "descricao": "Quadrinho sobre o abrigo para animais. Quando acontecem desastres ambientais, como enchentes, deslizamentos e incêndios, muitos animais também são afetados e precisam de ajuda. Eles também sentem medo, fome e frio, e merecem proteção. O abrigo para animais é um espaço temporário e seguro destinado a acolher pets que foram afetados por desastres, garantindo proteção, cuidado e bem-estar. É um espaço acolhedor, com estrutura adequada para que cada animal se sinta seguro e bem cuidado: aqui eles têm um novo começo. Para que serve? Proteger: oferecer segurança contra os perigos do ambiente. Acolher: disponibilizar um local adequado e protegido, onde os animais são tratados com carinho e respeito. Garantir cuidados: fornecer água, alimentação e higiene. Preservar a saúde: oferecer atendimento veterinário quando necessário, com vacinação, tratamento e acompanhamento. Facilitar o reencontro: identificar e cadastrar os animais para que possam retornar aos seus responsáveis; com identificação e cadastro, as chances de reencontro aumentam. Em momentos difíceis, o que faz a diferença é a solidariedade. Juntos, protegemos vidas! Animais também importam!"
+        "titulo": "Abrigo para animais durante uma enchente",
+        "descricao": "Ilustração de um abrigo para animais durante uma enchente: voluntários cuidam de cães e gatos, com caminhas, cercados e sacos de ração; lá fora, a rua está alagada e uma equipe de resgate passa de barco. Cartazes: abrigo para animais; juntos por eles. Texto: local onde os animais desabrigados, perdidos ou separados de seus tutores ficam durante as inundações. Objetivos: salvar vidas, garantir proteção, fornecer alimentação e água, oferecer cuidados veterinários, evitar a separação definitiva, prevenir doenças e promover o bem-estar animal.",
+        "texto": {
+          "paragrafos": [
+            "O abrigo para animais durante uma enchente serve para acolher, proteger e garantir a segurança dos animais domésticos e, quando possível, de outros animais que estejam em situação de risco devido à elevação das águas.",
+            "Ele é importante porque muitos animais ficam desabrigados, perdidos ou separados de seus tutores durante as inundações."
+          ],
+          "listaTitulo": "Principais objetivos de um abrigo para animais em enchentes:",
+          "lista": [
+            { "rotulo": "Salvar vidas", "texto": "retirar animais de áreas alagadas e evitar afogamentos." },
+            { "rotulo": "Garantir proteção", "texto": "oferecer um local seguro, seco e protegido da chuva e do frio." },
+            { "rotulo": "Fornecer alimentação e água", "texto": "garantir condições básicas de sobrevivência." },
+            { "rotulo": "Oferecer cuidados veterinários", "texto": "tratar ferimentos, doenças, desidratação e outros problemas de saúde." },
+            { "rotulo": "Evitar a separação definitiva", "texto": "identificar os animais e facilitar o reencontro com seus tutores." },
+            { "rotulo": "Prevenir doenças", "texto": "manter os animais em condições adequadas de higiene e vacinação." },
+            { "rotulo": "Promover o bem-estar animal", "texto": "oferecer espaço apropriado, segurança e cuidados durante o período." }
+          ]
+        }
       },
-      "todoValidar": "Título é rascunho (o roteiro não dá título a esta parada). O título do banner vem do nome do arquivo (o banner não tem título escrito). As orientações escritas na imagem do banner precisam de validação da Defesa Civil."
+      "todoValidar": "Título é rascunho (o roteiro não dá título a esta parada). As orientações escritas na imagem do banner e o texto ao lado dele (Canva, cena 8) precisam de validação da Defesa Civil. O último item da lista do texto (\"Promover o bem-estar animal\") está cortado no Canva (\"...cuidados durante o período\"): completar com a equipe. A frase \"Local onde os animais desabrigados, perdidos ou separados de seus tutores ficam durante as inundações\", que repete o subtítulo do banner, ficou fora do texto."
     },
     {
       "id": "m10-primeiros-socorros",
@@ -163,7 +248,18 @@
       "dialogo": "d10-primeiros-socorros",
       "atividade": "a10-caca-palavras",
       "aprendizado": "Quando alguém se machuca com gravidade, ligue para o SAMU no 192. Até o socorro chegar, os primeiros socorros fazem diferença, e eles se aprendem num curso, com quem sabe ensinar.",
-      "todoValidar": "Aprendizado a partir do diálogo d10. As orientações de primeiros socorros são da equipe (plano-parte-3, seção 4.3) e precisam de revisão da área da saúde."
+      "banner": {
+        "arquivo": "m10-hospital.jpg",
+        "titulo": "Hospital – SAMU 192: primeiros socorros",
+        "descricao": "Quadrinho do hospital e do SAMU 192, sobre primeiros socorros. Durante o temporal, uma pessoa se machucou e pode ter fraturado a perna. A primeira atitude é manter a calma, proteger a vítima e ligar para o SAMU, no número 192. O SAMU é um serviço gratuito que atende situações de urgência e emergência, como acidentes, quedas graves e dificuldades para respirar. Enquanto a equipe chega, é importante não movimentar a pessoa, proteger o local e seguir as orientações do profissional pelo telefone. Lembre-se: mantenha a calma; proteja a vítima; ligue para o SAMU 192; não movimente em caso de suspeita de fratura.",
+        "texto": {
+          "paragrafos": [
+            "O SAMU 192 é um serviço gratuito que atende pessoas em situações de urgência e emergência, como acidentes, quedas graves, desmaios e dificuldades para respirar. Ao receber uma ligação, a equipe orienta quem está no local e, quando necessário, envia uma ambulância para prestar atendimento.",
+            "Em situações de emergência, é importante manter a calma, proteger o local, chamar um adulto e ligar para o 192. Enquanto a equipe não chega, siga as orientações recebidas pelo telefone e não tente realizar procedimentos para os quais não tenha preparo."
+          ]
+        }
+      },
+      "todoValidar": "Aprendizado a partir do diálogo d10. As orientações de primeiros socorros são da equipe (plano-parte-3, seção 4.3) e precisam de revisão da área da saúde. As orientações escritas na imagem do banner e o texto ao lado dele (Canva, cena 9) também precisam de revisão da área da saúde. A faixa de baixo da imagem original (o caça-palavras com as palavras da missão) foi cortada, para não entregar as respostas antes da atividade."
     },
     {
       "id": "m04-escola",

@@ -1,3 +1,4 @@
+import type { BannerText } from '../missions/content';
 import { cssColor, type IconId, iconSvg } from '../world/icons';
 
 // Janelas sobre o jogo (cartões, diálogo, painel de pins).
@@ -173,25 +174,64 @@ export function showCard(root: HTMLElement, opts: CardOptions): Promise<void> {
 export interface BannerOptions {
   /** Título da tela, só para leitor de tela (o título já está escrito na imagem). */
   title: string;
+  /** Nome, ícone e cor do local, no cabeçalho do cartão. */
+  place: string;
+  icon: IconId;
+  color: number;
   /** Endereço da imagem e o texto dela para leitor de tela. */
   url: string;
   alt: string;
+  /** Texto que explica o lugar, escrito ao lado da imagem (opcional). */
+  text?: BannerText;
+  /** Rótulo da caixa do texto, para leitor de tela. */
+  textLabel: string;
   /** Texto do botão que segue para a carta do local. */
   button: string;
 }
 
+/** A caixa com o texto do banner: parágrafos, lista com rótulo em negrito e frase de fecho. */
+function bannerTextBox(text: BannerText, label: string): HTMLElement {
+  const box = document.createElement('div');
+  box.className = 'banner__explicacao';
+  // Com rolagem: o teclado também precisa conseguir rolar a caixa.
+  box.tabIndex = 0;
+  box.setAttribute('role', 'region');
+  box.setAttribute('aria-label', label);
+  for (const p of text.paragrafos) box.append(textEl('p', 'banner__paragrafo', p));
+  if (text.lista) {
+    if (text.listaTitulo) box.append(textEl('p', 'banner__lista-titulo', text.listaTitulo));
+    const list = document.createElement('ul');
+    list.className = 'banner__lista';
+    for (const item of text.lista) {
+      const li = document.createElement('li');
+      li.append(textEl('strong', '', `${item.rotulo}:`), ` ${item.texto}`);
+      list.append(li);
+    }
+    box.append(list);
+  }
+  if (text.fecho) box.append(textEl('p', 'banner__fecho', text.fecho));
+  return box;
+}
+
 /**
- * Tela do banner de uma missão: só a imagem inteira, sobre o fundo escurecido, e o botão Continuar.
- * Se a imagem não carregar, mostra o texto dela. Resolve quando o botão Continuar é apertado.
+ * Tela do banner de uma missão: um cartão na cor do local, com o selo e o nome no cabeçalho,
+ * a imagem inteira e o botão Continuar no rodapé. Com texto, ele fica ao lado da imagem (embaixo
+ * dela, no celular). Se a imagem não carregar, mostra o texto dela. Resolve quando o botão
+ * Continuar é apertado.
  */
 export function showBanner(root: HTMLElement, opts: BannerOptions): Promise<void> {
   return new Promise((resolve) => {
     const screen = document.createElement('div');
     screen.className = 'banner';
+    screen.style.setProperty('--cor-inst', cssColor(opts.color));
 
     const titleId = uid('banner-titulo');
     const title = textEl('h2', 'so-leitor', opts.title);
     title.id = titleId;
+
+    const header = document.createElement('div');
+    header.className = 'banner__cabecalho';
+    header.append(badge(opts.icon, opts.color), textEl('p', 'banner__local', opts.place));
 
     const frame = document.createElement('div');
     frame.className = 'banner__moldura';
@@ -202,15 +242,34 @@ export function showBanner(root: HTMLElement, opts: BannerOptions): Promise<void
     image.decoding = 'async';
     frame.append(image);
 
+    const body = document.createElement('div');
+    body.className = 'banner__corpo';
+    body.append(frame);
+    if (opts.text) {
+      screen.classList.add('banner--com-texto');
+      body.append(bannerTextBox(opts.text, opts.textLabel));
+    }
+
+    const footer = document.createElement('div');
+    footer.className = 'banner__rodape';
     const next = uiButton(opts.button, 'botao botao--primario');
     next.dataset.autofocus = '';
+    footer.append(next);
 
-    screen.append(title, frame, next);
+    screen.append(title, header, body, footer);
+
+    // A moldura toma a proporção da imagem, para não sobrar faixa vazia em volta dela.
+    image.addEventListener('load', () => {
+      if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+        frame.style.aspectRatio = `${image.naturalWidth} / ${image.naturalHeight}`;
+      }
+    });
 
     // Sem a imagem (rede caiu), o texto dela fica no lugar e o jogo segue.
     image.addEventListener('error', () => {
       frame.replaceChildren(textEl('p', 'cartao__texto banner__texto', opts.alt));
       frame.classList.add('banner__moldura--texto');
+      frame.style.aspectRatio = '';
     });
 
     const modal = openModal(root, screen, { labelledBy: titleId, variant: 'tela' });

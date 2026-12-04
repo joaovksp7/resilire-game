@@ -37,6 +37,7 @@ const TEXT = {
   address: (text: string) => `Endereço: ${text}`,
   go: 'Vamos lá',
   placeKicker: 'Conheça o local',
+  bannerTextLabel: (name: string) => `Sobre: ${name}`,
   pinKicker: 'Pin conquistado',
   firstTry: 'Você acertou de primeira!',
   teamFirstTry: 'Acerto de primeira da equipe!',
@@ -271,8 +272,13 @@ export class MissionFlow {
       if (mission.banner) {
         await showBanner(uiRoot, {
           title: mission.banner.titulo,
+          place: inst.nome,
+          icon: style.icon,
+          color: style.color,
           url: mission.banner.url,
           alt: mission.banner.descricao,
+          text: mission.banner.texto,
+          textLabel: TEXT.bannerTextLabel(inst.nome),
           button: TEXT.next,
         });
       }
