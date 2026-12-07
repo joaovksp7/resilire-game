@@ -139,6 +139,22 @@ export class CityMap {
     return { street: segment.street, number: 101 + index * 20 + (left ? 0 : 1) };
   }
 
+  /**
+   * Chão de praça: a própria praça, a fonte e um lugar (como o do acidente) encostado na praça,
+   * para a esquina ficar igual ao resto da praça quando a missão não está em andamento.
+   */
+  plazaGround(tile: Tile): boolean {
+    if (tile.kind === 'plaza' || tile.kind === 'fountain') return true;
+    if (tile.kind !== 'place') return false;
+    const { col, row } = tile;
+    return [
+      [col + 1, row],
+      [col - 1, row],
+      [col, row + 1],
+      [col, row - 1],
+    ].some(([c, r]) => this.tile(c, r)?.kind === 'plaza');
+  }
+
   /** Metade do lado maior do mapa (unidades do mundo). */
   get halfSize(): number {
     return (Math.max(this.cols, this.rows) * this.tileSize) / 2;

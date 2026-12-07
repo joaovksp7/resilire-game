@@ -1,5 +1,5 @@
-import { Color, MathUtils, type Scene } from 'three';
-import { CLIMATE, WORLD } from '../config';
+import { CanvasTexture, Color, MathUtils, type Scene, SRGBColorSpace } from 'three';
+import { CLIMATE, RENDER, WORLD } from '../config';
 import { destinationOf, type EixoId, type GameContent } from '../missions/content';
 import { prefersReducedMotion } from '../player/character';
 import type { CityMap } from './cityMap';
@@ -82,6 +82,44 @@ export function floodedDoorProblem(map: CityMap, content: GameContent): string |
   return null;
 }
 
+/** Altura do desenho do degradê do céu (px). Uma coluna basta: a tela estica. */
+const SKY_HEIGHT = 128;
+
+/**
+ * Céu em degradê atrás da cidade: mais escuro no topo e claro no pé da tela, a partir da cor do eixo.
+ * Redesenhado só quando o céu muda (na troca de eixo).
+ */
+class SkyGradient {
+  readonly texture: CanvasTexture | null;
+  private readonly ctx: CanvasRenderingContext2D | null;
+  private readonly top = new Color();
+  private readonly bottom = new Color();
+  private readonly white = new Color(0xffffff);
+
+  constructor() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = SKY_HEIGHT;
+    this.ctx = canvas.getContext('2d');
+    this.texture = this.ctx ? new CanvasTexture(canvas) : null;
+    if (this.texture) this.texture.colorSpace = SRGBColorSpace;
+  }
+
+  draw(sky: Color): void {
+    const { ctx, texture } = this;
+    if (!ctx || !texture) return;
+    this.top.copy(sky).multiplyScalar(RENDER.skyTopShade);
+    this.bottom.copy(sky).lerp(this.white, RENDER.skyBottomTint);
+    const gradient = ctx.createLinearGradient(0, 0, 0, SKY_HEIGHT);
+    gradient.addColorStop(0, this.top.getStyle());
+    gradient.addColorStop(0.55, sky.getStyle());
+    gradient.addColorStop(1, this.bottom.getStyle());
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 1, SKY_HEIGHT);
+    texture.needsUpdate = true;
+  }
+}
+
 export interface ClimateDeps {
   scene: Scene;
   lights: SceneLights;
@@ -103,11 +141,12 @@ export class Climate {
   private progress = 1;
   private currentEixo: EixoId;
   private flooded: Uint8Array;
+  private readonly skyGradient = new SkyGradient();
 
   constructor(deps: ClimateDeps, eixo: EixoId) {
     this.d = deps;
-    // O céu da cena é a mesma cor que a transição vai mudando.
-    deps.scene.background = this.now.sky;
+    // O céu da cena é o degradê (ou, sem ele, a mesma cor que a transição vai mudando).
+    deps.scene.background = this.skyGradient.texture ?? this.now.sky;
     this.currentEixo = eixo;
     this.flooded = floodedTiles(deps.map, eixo);
     setFromPreset(this.to, CLIMATE.eixos[eixo]);
@@ -139,6 +178,7 @@ export class Climate {
   }
 
   update(dt: number): void {
+    this.d.water.update(dt);
     if (this.progress >= 1) return;
     this.progress = Math.min(1, this.progress + dt / CLIMATE.transitionSeconds);
     this.applyProgress();
@@ -158,6 +198,7 @@ export class Climate {
       now.waterColor.lerpColors(from.waterColor, to.waterColor, t);
       now.rain = MathUtils.lerp(from.rain, to.rain, t);
     }
+    this.skyGradient.draw(now.sky);
     lights.hemi.intensity = now.ambient;
     lights.sun.intensity = now.sun;
     water.setLevel(now.waterLevel);

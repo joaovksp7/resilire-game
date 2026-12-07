@@ -1,4 +1,4 @@
-import type { Object3D, Vector3 } from 'three';
+import type { Vector3 } from 'three';
 import type { GameSound } from '../audio/sound';
 import type { SaveStore } from '../core/save';
 import type { Activities } from '../minigames/activities';
@@ -14,6 +14,7 @@ import type { EdgeArrow } from '../ui/edgeArrow';
 import type { MissionHud } from '../ui/missionHud';
 import type { CityMap, Site } from '../world/cityMap';
 import type { Climate } from '../world/climate';
+import type { PlaceScene } from '../world/decor';
 import type { InstitutionId } from '../world/institutions';
 import { INSTITUTION_STYLES } from '../world/institutions';
 import type { PlaceId } from '../world/layout';
@@ -38,9 +39,10 @@ const TEXT = {
   go: 'Vamos lá',
   placeKicker: 'Conheça o local',
   bannerTextLabel: (name: string) => `Sobre: ${name}`,
-  pinKicker: 'Pin conquistado',
+  pinKicker: 'Pin conquistado!',
   firstTry: 'Você acertou de primeira!',
   teamFirstTry: 'Acerto de primeira da equipe!',
+  pins: (n: number, total: number) => `Pins: ${n} de ${total}`,
   foundBy: (name: string) => `Buscado por ${name}`,
   next: 'Continuar',
   eixoKicker: 'Novo eixo',
@@ -60,8 +62,8 @@ export interface MissionFlowDeps {
   markerAnchors: ReadonlyMap<InstitutionId, Vector3>;
   /** Ponto acima de cada lugar que não é instituição (o acidente). */
   placeAnchors: ReadonlyMap<PlaceId, Vector3>;
-  /** O desenho de cada lugar: só aparece enquanto a missão dele está em andamento. */
-  placeScenes: ReadonlyMap<PlaceId, Object3D>;
+  /** O desenho de cada lugar: a cena da missão só aparece enquanto ela está em andamento. */
+  placeScenes: ReadonlyMap<PlaceId, PlaceScene>;
   climate: Climate;
   dialogue: DialogueBox;
   /** Abre a atividade das missões que têm "atividade" no lugar da pergunta. */
@@ -307,16 +309,19 @@ export class MissionFlow {
       this.persist();
       this.d.sound.pin();
       const inTeam = pawns.team.length > 1;
-      const lines = inTeam
-        ? [TEXT.foundBy(visitor.name), ...(firstTry ? [TEXT.teamFirstTry] : [])]
-        : firstTry
-          ? [TEXT.firstTry]
-          : [];
+      // O acerto de primeira vira um carimbo com estrela, e a barra mostra os pins da equipe enchendo.
+      const firstTryText = inTeam ? TEXT.teamFirstTry : TEXT.firstTry;
       await showCard(uiRoot, {
         kicker: TEXT.pinKicker,
         title: inst.nome,
         text: mission.titulo,
-        lines,
+        lines: inTeam ? [TEXT.foundBy(visitor.name)] : [],
+        stamp: firstTry ? firstTryText : undefined,
+        progress: {
+          done: manager.completedCount,
+          total: manager.total,
+          label: TEXT.pins(manager.completedCount, manager.total),
+        },
         icon: style.icon,
         color: style.color,
         button: TEXT.next,
@@ -386,8 +391,8 @@ export class MissionFlow {
   /** Atualiza as setas das missões, a barra do topo, a seta da borda e o "Ir rumo ao objetivo". */
   private refreshTarget(): void {
     const { manager, map, markers, placeScenes, edgeArrow, diceHud, missionHud, pawns } = this.d;
-    // O acidente só aparece enquanto a missão dele está em andamento.
-    for (const [id, scene] of placeScenes) scene.visible = manager.active.some(({ mission }) => mission.local?.id === id);
+    // O acidente só aparece enquanto a missão dele está em andamento; fora dela, o poste fica em pé.
+    for (const [id, scene] of placeScenes) scene.setActive(manager.active.some(({ mission }) => mission.local?.id === id));
     markers.setTargets(
       manager.active.flatMap(({ mission }) => {
         const door = this.doorOf(mission);

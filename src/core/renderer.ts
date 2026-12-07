@@ -33,6 +33,11 @@ export class GameRenderer {
       powerPreference: 'high-performance',
     });
     this.renderer.setClearColor(RENDER.skyColor);
+    // Sombra do sol (src/world/scene.ts). A cidade não se mexe e o sol não anda: a sombra é
+    // desenhada no primeiro quadro e reaproveitada nos outros, sem custo a cada quadro.
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
     this.renderer.domElement.tabIndex = 0;
     container.appendChild(this.renderer.domElement);
 

@@ -1,7 +1,18 @@
-import { Group, MathUtils, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
+import {
+  BackSide,
+  Color,
+  ConeGeometry,
+  Group,
+  MathUtils,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  RingGeometry,
+  Vector3,
+} from 'three';
 import { CAMERA, TEAM } from '../config';
 import type { CityMap } from '../world/cityMap';
-import { Character } from './character';
+import { Character, prefersReducedMotion } from './character';
 import { type ArriveListener, Player } from './player';
 import type { Team, TeamPlayer } from './team';
 
@@ -14,10 +25,19 @@ const RING_LIFT = 0.05;
 /** Distância usada para medir a inclinação do chão embaixo do anel. */
 const SLOPE_SAMPLE = 0.25;
 const UP = new Vector3(0, 1, 0);
+const ARROW_GLOW = new Color();
 // O anel é desenhado depois da cidade, para um prédio na frente não esconder de quem é a vez,
 // e antes dos peões, para não passar por cima das pernas.
 const RING_RENDER_ORDER = 1;
 const PAWN_RENDER_ORDER = 2;
+// A seta fica por cima de tudo (até dos prédios), para achar o peão da vez em qualquer lugar.
+const ARROW_RENDER_ORDER = 10;
+/** Seta: raio, altura e a espessura do contorno escuro. Gira devagar (voltas por segundo). */
+const ARROW_RADIUS = 0.36;
+const ARROW_LENGTH = 0.62;
+const ARROW_OUTLINE = 0.07;
+const ARROW_SPIN = 0.35;
+const ARROW_OUTLINE_COLOR = 0x1b2a35;
 
 /** Direção da direita da tela no chão: peões da mesma casa ficam em fila nela e um não esconde o outro. */
 const SCREEN_RIGHT = (() => {
@@ -37,6 +57,9 @@ export class Pawns {
   private readonly pool: readonly Player[];
   private readonly ring: Mesh;
   private readonly ringMaterial = new MeshBasicMaterial({ depthTest: false, depthWrite: false });
+  private readonly arrow = new Group();
+  private readonly arrowMaterial = new MeshLambertMaterial({ depthTest: false, depthWrite: false });
+  private arrowTime = 0;
   private readonly slopeNormal = new Vector3();
   private readonly arriveListeners: ArriveListener[] = [];
   private readonly turnListeners: TurnChangeListener[] = [];
@@ -64,6 +87,24 @@ export class Pawns {
     this.ring.name = 'anel-da-vez';
     this.ring.renderOrder = RING_RENDER_ORDER;
     this.object.add(this.ring);
+
+    // Seta de ponta para baixo na cor do jogador da vez, com contorno escuro (um cone maior por trás).
+    const cone = new ConeGeometry(ARROW_RADIUS, ARROW_LENGTH, 4);
+    cone.rotateX(Math.PI);
+    cone.translate(0, ARROW_LENGTH / 2, 0);
+    const fill = new Mesh(cone, this.arrowMaterial);
+    fill.renderOrder = ARROW_RENDER_ORDER + 1;
+    const outlineGeometry = new ConeGeometry(ARROW_RADIUS + ARROW_OUTLINE, ARROW_LENGTH + ARROW_OUTLINE * 2.2, 4);
+    outlineGeometry.rotateX(Math.PI);
+    outlineGeometry.translate(0, ARROW_LENGTH / 2, 0);
+    const outline = new Mesh(
+      outlineGeometry,
+      new MeshBasicMaterial({ color: ARROW_OUTLINE_COLOR, side: BackSide, depthTest: false, depthWrite: false }),
+    );
+    outline.renderOrder = ARROW_RENDER_ORDER;
+    this.arrow.name = 'seta-da-vez';
+    this.arrow.add(outline, fill);
+    this.object.add(this.arrow);
 
     this.setTeam(team);
   }
@@ -150,10 +191,14 @@ export class Pawns {
     this.spreadOut();
     for (const pawn of this.members) pawn.update(dt);
     this.placeRing();
+    this.placeArrow(dt);
   }
 
   private emitTurn(): void {
     this.ringMaterial.color.setHex(this.activeMember.color);
+    // A cor do jogador, com um pouco de brilho próprio: a seta não escurece na sombra nem na chuva.
+    this.arrowMaterial.color.setHex(this.activeMember.color);
+    this.arrowMaterial.emissive.copy(ARROW_GLOW.setHex(this.activeMember.color)).multiplyScalar(0.45);
     for (const listener of this.turnListeners) listener(this.active);
   }
 
@@ -170,6 +215,16 @@ export class Pawns {
       const distance = slot * TEAM.pawnSpacing;
       pawn.setSpread(SCREEN_RIGHT.x * distance, SCREEN_RIGHT.z * distance);
     }
+  }
+
+  /** A seta flutua em cima do peão da vez, subindo, descendo e girando devagar (parada com movimento reduzido). */
+  private placeArrow(dt: number): void {
+    const { x, y, z } = this.active.object.position;
+    const calm = prefersReducedMotion();
+    if (!calm) this.arrowTime += dt;
+    const bob = calm ? 0 : (Math.sin(this.arrowTime * TEAM.arrowRate * Math.PI * 2) * 0.5 + 0.5) * TEAM.arrowBob;
+    this.arrow.position.set(x, y + TEAM.arrowHeight + bob, z);
+    this.arrow.rotation.y = calm ? Math.PI / 4 : this.arrowTime * ARROW_SPIN * Math.PI * 2;
   }
 
   /** O anel fica embaixo do peão da vez e acompanha a inclinação da ladeira, para não entrar no chão. */

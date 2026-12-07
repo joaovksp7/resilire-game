@@ -69,6 +69,27 @@ Eixos como na recomendação da decisão 1, com o eixo novo "Depois":
 - As missões continuam sendo distribuídas como na Parte 2: cada jogador pega a próxima livre de `missions.json`, mesmo que seja do eixo seguinte, e quem sobra ajuda a equipe.
 - Saem do plano anterior o "Carrinho consciente" (a Loja fica com a mochila, como pede o roteiro) e o "Núcleo comunitário" (o Abrigo de animais fica no lugar dele).
 
+### 3.2 Nova divisão dos eixos
+
+Mudança pedida depois da Fase 21. A ordem das paradas é a de `missions.json`, e cada eixo mudou de tamanho: o Alerta termina depois da Rádio, as ruas alagam (eixo "Durante") a partir do Abrigo, depois da Defesa Civil, e o eixo "Depois" fica só com a Escola. A tabela acima segue a numeração do roteiro; vale esta para os eixos.
+
+| Ordem | Eixo | Parada (id no código) |
+|---|---|---|
+| 1 | Alerta | Casa (`casa`) |
+| 2 | Alerta | Loja (`mercado`) |
+| 3 | Alerta | Rádio comunitária (`radio`) |
+| 4 | Preparação | Bombeiros (`bombeiros`) |
+| 5 | Preparação | Defesa Civil (`defesa-civil`) |
+| 6 | Durante | Abrigo (`abrigo`) |
+| 7 | Durante | Posto de Saúde (`ubs`) |
+| 8 | Durante | Abrigo de animais (`abrigo-animais`) |
+| 9 | Durante | Hospital (`hospital`) |
+| 10 | Depois | Escola (`escola`) |
+
+- Ficam 3 paradas no Alerta, 2 na Preparação, 4 em Durante e 1 em Depois.
+- O texto de cada eixo (o cartão de "Novo eixo") ainda é o da divisão anterior e está marcado com `todoValidar` no `missions.json`, esperando o texto novo da equipe.
+- Continua valendo: nenhuma porta de missão fica embaixo d'água no eixo dela (o jogo confere ao abrir).
+
 ### 3.1 Como funciona cada atividade
 
 - **Plano da família (`ordenar`):** os passos aparecem embaralhados, e o aluno toca neles na ordem certa. Ao conferir, mostra o que ficou fora do lugar e a explicação.

@@ -17,6 +17,12 @@ const RAIN_SMOOTHING = 0.25;
 const PIN_NOTES = [523.25, 659.25, 783.99, 1046.5] as const;
 /** Som de acerto: sol e dó (Hz). */
 const RIGHT_NOTES = [783.99, 1046.5] as const;
+/** Fanfarra da tela final: sol, dó, mi e sol subindo, depois o acorde de dó e um brilho (Hz). */
+const FANFARE_NOTES = [392, 523.25, 659.25, 783.99] as const;
+const FANFARE_CHORD = [523.25, 659.25, 783.99, 1046.5] as const;
+const FANFARE_SPARKLE = [2093, 2637.02] as const;
+/** Notas dos pins carimbados no caminho da tela final: escala de dó (pentatônica), subindo (Hz). */
+const CHIME_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760] as const;
 
 function audioContextClass(): typeof AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -65,7 +71,8 @@ function pinkNoise(ctx: BaseAudioContext, seconds: number): AudioBuffer {
 
 /**
  * Som do jogo, todo gerado por código com a Web Audio API (nenhum arquivo de som):
- * a chuva, que acompanha a chuva de cada eixo, e efeitos curtos (pin, dado, acerto).
+ * a chuva, que acompanha a chuva de cada eixo, e efeitos curtos (pin, dado, acerto, a fanfarra
+ * e as notas do caminho da tela final).
  * O navegador só deixa tocar som depois de um gesto (clique, toque ou tecla), então o áudio
  * é criado no primeiro gesto. Sem Web Audio, o jogo segue normal, só sem som.
  */
@@ -130,6 +137,25 @@ export class GameSound {
     const t = ctx.currentTime + 0.02;
     PIN_NOTES.forEach((freq, i) => this.tone(freq, t + i * 0.09, 0.5, 0.4));
     this.tone(PIN_NOTES[PIN_NOTES.length - 1] * 2, t + 0.27, 0.7, 0.1, 'sine');
+  }
+
+  /** Tela final: fanfarra de quatro notas subindo, um acorde e um brilho no fim. */
+  finale(): void {
+    const ctx = this.ready();
+    if (!ctx) return;
+    const t = ctx.currentTime + 0.02;
+    FANFARE_NOTES.forEach((freq, i) => this.tone(freq, t + i * 0.11, 0.35, 0.3));
+    const chord = t + FANFARE_NOTES.length * 0.11 + 0.05;
+    FANFARE_CHORD.forEach((freq) => this.tone(freq, chord, 1.4, 0.15));
+    FANFARE_SPARKLE.forEach((freq, i) => this.tone(freq, chord + 0.25 + i * 0.15, 0.8, 0.05, 'sine'));
+  }
+
+  /** Um pin carimbado no caminho da tela final: uma nota curta, mais aguda a cada passo (0 = primeiro). */
+  chime(step: number): void {
+    const ctx = this.ready();
+    if (!ctx) return;
+    const freq = CHIME_NOTES[Math.max(0, Math.min(step, CHIME_NOTES.length - 1))];
+    this.tone(freq, ctx.currentTime + 0.01, 0.3, 0.18, 'sine');
   }
 
   /** Resposta certa (pergunta ou mochila): duas notas curtas subindo. Errar não tem som. */

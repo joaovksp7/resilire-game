@@ -1,8 +1,11 @@
 import {
   BoxGeometry,
   CanvasTexture,
+  CircleGeometry,
   MathUtils,
+  Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshLambertMaterial,
   Quaternion,
   SRGBColorSpace,
@@ -92,15 +95,30 @@ interface RollAnimation {
  */
 export class Dice3D {
   readonly mesh: Mesh;
+  /** Sombra redonda no chão, embaixo do dado (diminui quando ele está alto). Fica dentro do dado. */
+  private readonly shadow: Mesh;
   private anim: RollAnimation | null = null;
   private vanish = 0;
   private readonly tmpQ = new Quaternion();
+  private readonly shadowMatrix = new Matrix4();
+  private readonly inverse = new Matrix4();
+  private readonly shadowPos = new Vector3();
+  private readonly shadowScale = new Vector3();
 
   constructor() {
     const materials = FACE_VALUES.map((v) => new MeshLambertMaterial({ map: faceTexture(v) }));
     this.mesh = new Mesh(new BoxGeometry(DICE.size, DICE.size, DICE.size), materials);
     this.mesh.name = 'dado';
     this.mesh.visible = false;
+    const shadowGeometry = new CircleGeometry(DICE.size * 0.62, 16);
+    shadowGeometry.rotateX(-Math.PI / 2);
+    this.shadow = new Mesh(
+      shadowGeometry,
+      new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.24, depthWrite: false }),
+    );
+    this.shadow.name = 'sombra-do-dado';
+    this.shadow.matrixAutoUpdate = false;
+    this.mesh.add(this.shadow);
   }
 
   /** Sorteia um número de 1 a DICE.sides. */
@@ -173,10 +191,27 @@ export class Dice3D {
       y = Math.sin(Math.PI * u) * 0.3 * (1 - u) * Math.min(1, r.height);
     }
     this.mesh.position.set(r.ground.x, r.ground.y + y, r.ground.z);
+    this.placeShadow(r.ground, y, r.height);
 
     // Gira em volta de um eixo sorteado; o giro some até chegar exatamente na orientação final.
     const ease = 1 - (1 - t) * (1 - t);
     this.tmpQ.setFromAxisAngle(r.axis, r.spin * (1 - ease));
     this.mesh.quaternion.copy(r.final).multiply(this.tmpQ);
+    this.placeShadow(r.ground, y, r.height);
+  }
+
+  /**
+   * A sombra fica deitada no chão embaixo do dado, qualquer que seja o giro dele (por isso a conta
+   * desfaz a posição e o giro do dado). Quanto mais alto o dado, menor a sombra.
+   */
+  private placeShadow(ground: Vector3, lift: number, height: number): void {
+    this.mesh.updateMatrix();
+    this.inverse.copy(this.mesh.matrix).invert();
+    const size = 1 - Math.min(1, lift / Math.max(height, 0.01)) * 0.5;
+    this.shadowPos.set(ground.x, ground.y - DICE.size / 2 + 0.04, ground.z);
+    this.shadowMatrix.compose(this.shadowPos, IDENTITY, this.shadowScale.set(size, 1, size));
+    this.shadow.matrix.multiplyMatrices(this.inverse, this.shadowMatrix);
   }
 }
+
+const IDENTITY = new Quaternion();

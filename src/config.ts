@@ -8,6 +8,26 @@ export const RENDER = {
   maxPixelRatio: 2,
   /** Cor de fundo da cena (céu). */
   skyColor: 0xbfe3f5,
+  /**
+   * Degradê do céu, feito a partir da cor do céu de cada eixo (CLIMATE): quanto o topo escurece
+   * (1 = igual) e quanto o pé da tela clareia em direção ao branco (0 = igual).
+   */
+  skyTopShade: 0.8,
+  skyBottomTint: 0.45,
+} as const;
+
+/**
+ * Sombra do sol. A cidade não se mexe e o sol não anda: a sombra é desenhada uma vez só,
+ * o que não pesa na máquina fraca. Os peões e o dado têm uma sombra redonda própria.
+ */
+export const SHADOW = {
+  /** Resolução da sombra (px de lado). */
+  mapSize: 2048,
+  /** Altura máxima do que faz sombra (topo dos prédios no morro), para a sombra cobrir a cidade toda. */
+  maxHeight: 12,
+  /** Ajustes contra listras de sombra nas faces (shadow acne). */
+  bias: -0.0005,
+  normalBias: 0.04,
 } as const;
 
 export const CAMERA = {
@@ -44,6 +64,15 @@ export const WORLD = {
   initialWaterLevel: 0.55,
 } as const;
 
+/** Superfície da água: ondinhas claras que correm devagar com o rio (paradas com prefers-reduced-motion). */
+export const WATER = {
+  opacity: 0.84,
+  /** Quantas vezes o desenho das ondinhas se repete de um lado ao outro do mapa. */
+  rippleRepeat: 9,
+  /** Velocidade da correnteza (fração do desenho por segundo). */
+  flowSpeed: 0.012,
+} as const;
+
 /**
  * Clima de cada eixo: céu, luzes, rio e chuva. As chaves são os ids dos eixos (content/missions.json).
  * A rua, praça ou ponte cujo chão fica abaixo de `waterLevel` alaga e sai das casas destacadas pelo dado.
@@ -56,11 +85,12 @@ export const CLIMATE = {
     alerta: {
       /** Cor do céu (fundo da cena). */
       sky: 0xb4c7d4,
-      /** Força da luz do céu (ambiente) e do sol. */
-      ambient: 1.45,
-      sun: 1.15,
+      /** Força da luz do céu (ambiente) e do sol. Quanto mais sol, mais marcada a sombra. */
+      ambient: 1.3,
+      sun: 1.45,
       /** Nível da água, em níveis do terreno. O nível 1 é a parte baixa: acima de ~1,3 ela alaga. */
       waterLevel: 0.55,
+      /** Cor da água: o rio fica mais turvo com a chuva e barrento na enchente. */
       waterColor: 0x4aa3df,
       /** Quantidade de chuva, de 0 (nada) a 1 (o máximo de RAIN). */
       rain: 0.25,
@@ -68,29 +98,30 @@ export const CLIMATE = {
     // Chuva moderada, rio subindo um pouco.
     preparacao: {
       sky: 0x9fb3c2,
-      ambient: 1.32,
-      sun: 0.85,
+      ambient: 1.22,
+      sun: 1.1,
       waterLevel: 0.85,
-      waterColor: 0x4f94c2,
+      waterColor: 0x5490b4,
       rain: 0.55,
     },
     // Chuva forte, rio transbordando: a parte baixa (nível 1) e a ponte ficam embaixo d'água.
     durante: {
       sky: 0x8a9eae,
-      ambient: 1.22,
-      sun: 0.6,
+      ambient: 1.2,
+      sun: 0.65,
       waterLevel: 1.35,
-      waterColor: 0x6a90a6,
+      // Água barrenta, como a enchente de verdade.
+      waterColor: 0x8f8561,
       rain: 1,
     },
     // A chuva parou e a água está baixando: o rio ainda está cheio, mas as ruas já secaram.
     depois: {
       sky: 0xb9d3e3,
-      ambient: 1.5,
-      sun: 1.2,
+      ambient: 1.32,
+      sun: 1.55,
       /** Abaixo de 1: a parte baixa volta a ficar seca. */
       waterLevel: 0.95,
-      waterColor: 0x5e9cc4,
+      waterColor: 0x6e98a6,
       rain: 0,
     },
   },
@@ -145,6 +176,14 @@ export const TEAM = {
   /** Anel no chão do peão da vez: raio de dentro e de fora (unidades do mundo). */
   ringInner: 0.44,
   ringOuter: 0.62,
+  /**
+   * Seta na cor do jogador em cima do peão da vez (com 1 jogador também: ajuda a achar o peão no celular).
+   * Altura da ponta acima dos pés e quanto ela sobe e desce (parada com prefers-reduced-motion).
+   */
+  arrowHeight: 1.8,
+  arrowBob: 0.14,
+  /** Sobe e desce por segundo. */
+  arrowRate: 1.2,
 } as const;
 
 export const PLAYER = {
@@ -180,6 +219,8 @@ export const TERRAIN_COLORS = {
   slope: 0xb3a46e,
   street: 0x8f969c,
   plaza: 0xe4d9bd,
+  /** Calçada em cruz da praça, da fonte até as ruas. */
+  plazaPath: 0xd2c19c,
   bank: 0xd8c690,
   riverBed: 0x8a7a5c,
   lot: 0xd6d1c4,

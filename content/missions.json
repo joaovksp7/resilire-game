@@ -4,25 +4,25 @@
       "id": "alerta",
       "nome": "Alerta",
       "descricao": "O céu está nublado e começou a chover. Vêm aí temporais e risco de alagamento. É hora de combinar em casa o plano de emergência da família.",
-      "todoValidar": "Texto do eixo é rascunho."
+      "todoValidar": "Texto do eixo é rascunho. Revisar: depois da nova divisão, o Alerta tem Casa, Loja e Rádio, e o texto só fala do plano da família."
     },
     {
       "id": "preparacao",
       "nome": "Preparação",
       "descricao": "A chuva aumentou e o rio está subindo um pouco. É hora de passar na loja e montar a mochila de emergência só com o que é útil de verdade.",
-      "todoValidar": "Texto do eixo é rascunho."
+      "todoValidar": "Texto do eixo é rascunho. Revisar: depois da nova divisão, a Preparação tem Bombeiros e Defesa Civil, mas o texto ainda fala de passar na loja e montar a mochila."
     },
     {
       "id": "durante",
       "nome": "Durante o evento",
       "descricao": "A chuva está forte e o rio transbordou. As ruas da parte baixa estão alagadas, inclusive a da sua casa: use as ruas da parte alta. É hora de agir com segurança, pedir ajuda e conferir as informações.",
-      "todoValidar": "Texto do eixo é rascunho."
+      "todoValidar": "Texto do eixo é rascunho. Revisar: depois da nova divisão, o Durante tem Abrigo, UBS, Abrigo de animais e Hospital."
     },
     {
       "id": "depois",
       "nome": "Depois do evento",
       "descricao": "A chuva parou e a água está baixando aos poucos. É hora de cuidar da saúde, dos animais e de quem se machucou, e de começar a reconstruir.",
-      "todoValidar": "Texto do eixo é rascunho."
+      "todoValidar": "Texto do eixo é rascunho. Revisar: depois da nova divisão, o Depois tem só a Escola, mas o texto ainda fala de cuidar da saúde, dos animais e de quem se machucou."
     }
   ],
   "missoes": [
@@ -44,7 +44,7 @@
     },
     {
       "id": "m02-mochila",
-      "eixo": "preparacao",
+      "eixo": "alerta",
       "titulo": "Compras conscientes",
       "descricao": "Passe na loja e escolha só o que é útil para a mochila de emergência.",
       "instituicao": "mercado",
@@ -60,7 +60,7 @@
     },
     {
       "id": "m07-confiavel",
-      "eixo": "durante",
+      "eixo": "alerta",
       "titulo": "Informação salva vidas",
       "descricao": "Os temporais derrubaram a energia e a internet em parte da cidade. Vá até a rádio comunitária e descubra como ela mantém todo mundo informado.",
       "instituicao": "radio",
@@ -97,9 +97,9 @@
     },
     {
       "id": "m06-ligacao-193",
-      "eixo": "durante",
+      "eixo": "preparacao",
       "titulo": "Segurança em primeiro lugar",
-      "descricao": "Com o temporal, um poste caiu em cima de um carro e tem uma pessoa presa. Vá até o local do acidente, olhe a placa da rua e o número do lugar e ligue para pedir ajuda.",
+      "descricao": "Com o temporal, um poste caiu em cima de um carro que saía da rádio comunitária, e tem uma pessoa presa. Vá até o local do acidente, olhe a placa da rua e o número do lugar e ligue para pedir ajuda.",
       "instituicao": "bombeiros",
       "local": {
         "id": "acidente",
@@ -118,12 +118,12 @@
     },
     {
       "id": "m05-mapa-risco",
-      "eixo": "durante",
+      "eixo": "preparacao",
       "titulo": "Informação e prevenção",
       "descricao": "O rio está subindo rápido. Vá até a Defesa Civil e descubra o que ajuda e o que atrapalha a cidade nas chuvas fortes.",
       "instituicao": "defesa-civil",
       "dialogo": "d05-mapa-risco",
-      "pergunta": "q12-intruso",
+      "atividade": "a05-casa-no-mapa",
       "aprendizado": "A Defesa Civil mapeia as áreas de risco, aciona as sirenes de aviso e indica as rotas seguras até o abrigo. Lixo jogado no lugar errado entope os bueiros, a água tem menos espaço para escoar e o alagamento piora.",
       "banner": {
         "arquivo": "m05-defesa-civil.jpg",
@@ -151,7 +151,7 @@
           "fecho": "“Conhecer os riscos do território e agir com responsabilidade ajuda a construir comunidades mais seguras.”"
         }
       },
-      "todoValidar": "O banner não tem título escrito: o título é sugestão e precisa de confirmação. As orientações escritas na imagem do banner precisam de validação da Defesa Civil. O texto ao lado do banner é do Canva (cena 5, Defesa Civil) e também precisa de validação; confirmar se a cidade tem sirenes de aviso (pendente também no d05)."
+      "todoValidar": "O banner não tem título escrito: o título é sugestão e precisa de confirmação. As orientações escritas na imagem do banner precisam de validação da Defesa Civil. O texto ao lado do banner é do Canva (cena 5, Defesa Civil) e também precisa de validação; confirmar se a cidade tem sirenes de aviso (pendente também no d05). A pergunta \"Caça ao intruso\" (q12) deu lugar à atividade do mapa (a05-casa-no-mapa): revisar a descrição (\"o que ajuda e o que atrapalha\") e a parte do aprendizado sobre lixo e bueiros, que eram da pergunta. A última fala do d05 já diz que a casa fica na beira do rio, antes de o aluno achar a casa no mapa."
     },
     {
       "id": "m03-abrigo",
@@ -188,7 +188,7 @@
     },
     {
       "id": "m08-posto-saude",
-      "eixo": "depois",
+      "eixo": "durante",
       "titulo": "Cuidar também é prevenir",
       "descricao": "Uma pessoa do abrigo teve contato com a água da enchente e não está se sentindo bem. Ajude a levá-la até a UBS.",
       "instituicao": "ubs",
@@ -209,7 +209,7 @@
     },
     {
       "id": "m09-animal-perdido",
-      "eixo": "depois",
+      "eixo": "durante",
       "titulo": "Animal perdido",
       "descricao": "Passando pela rua, você encontrou um animal perdido, sem identificação. Vá até o abrigo de animais e descubra o que fazer.",
       "instituicao": "abrigo-animais",
@@ -241,7 +241,7 @@
     },
     {
       "id": "m10-primeiros-socorros",
-      "eixo": "depois",
+      "eixo": "durante",
       "titulo": "Primeiros socorros",
       "descricao": "Muita gente se machucou durante o temporal. Vá até o hospital e aprenda como ajudar até o socorro chegar.",
       "instituicao": "hospital",

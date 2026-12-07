@@ -1,7 +1,7 @@
 import { Group, Mesh, type Object3D, type Scene, Vector3 } from 'three';
 import { createInstitutionBuildings } from './buildings';
 import { type CityMap, parseCityMap } from './cityMap';
-import { createDecor, createPlaceScenes } from './decor';
+import { createDecor, createPlaceScenes, type PlaceScene } from './decor';
 import { CELL_COVER_POINTS, Fader, LABEL_COVER_SHARE, type PointGroup } from './fade';
 import type { InstitutionId } from './institutions';
 import type { PlaceId } from './layout';
@@ -18,8 +18,11 @@ export interface City {
   readonly markerAnchors: ReadonlyMap<InstitutionId, Vector3>;
   /** Ponto acima de cada lugar que não é instituição (onde fica o marcador da missão). */
   readonly placeAnchors: ReadonlyMap<PlaceId, Vector3>;
-  /** O desenho de cada lugar (o acidente). Começa escondido: aparece com a missão em andamento. */
-  readonly placeScenes: ReadonlyMap<PlaceId, Object3D>;
+  /**
+   * O desenho de cada lugar (o acidente): começa como no dia a dia (o poste em pé) e troca para a
+   * cena da missão (o poste caído no carro) enquanto ela está em andamento.
+   */
+  readonly placeScenes: ReadonlyMap<PlaceId, PlaceScene>;
   /** Apaga a decoração que tapa boa parte destas casas (as destacadas pelo dado). Lista vazia: volta ao normal. */
   fadeOverCells(cells: readonly { col: number; row: number }[]): void;
 }
@@ -101,7 +104,7 @@ export function createCity(
     root,
     markerAnchors: buildings.markerAnchors,
     placeAnchors: new Map([...places].map(([id, place]) => [id, place.anchor])),
-    placeScenes: new Map([...places].map(([id, place]) => [id, place.group])),
+    placeScenes: places,
     fadeOverCells: (cells) => fader.setGroups(cellGroups(map, cells)),
   };
 }

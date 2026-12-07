@@ -80,9 +80,11 @@ export class FadeableInstances {
     this.colors = items.map((it) => new Color(it.color));
     this.flags = items.map(() => false);
     const size = Math.max(1, items.length);
-    this.solid = new InstancedMesh(geometry, new MeshLambertMaterial(), size);
+    // Desenho com cor por vértice (janelas, porta, caixa d'água): a cor de cada objeto multiplica a dele.
+    const vertexColors = geometry.hasAttribute('color');
+    this.solid = new InstancedMesh(geometry, new MeshLambertMaterial({ vertexColors }), size);
     this.solid.name = name;
-    this.faded = new InstancedMesh(geometry, fadedMaterial(new MeshLambertMaterial()), size);
+    this.faded = new InstancedMesh(geometry, fadedMaterial(new MeshLambertMaterial({ vertexColors })), size);
     this.faded.name = `${name}-apagados`;
     this.faded.renderOrder = FADE_RENDER_ORDER;
     this.faded.userData.faded = true;

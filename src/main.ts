@@ -158,7 +158,8 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
   const missionHud = new MissionHud(hudRoot, content, manager, () => pawns.team, sound);
   const edgeArrow = new EdgeArrow(hudRoot, iso.camera, { top: missionHud.element, bottom: diceHud.element });
   const dialogue = new DialogueBox(hudRoot, () => sound.right());
-  const endScreen = new EndScreen(hudRoot, content, manager, () => pawns.team);
+  // A tela final toca a fanfarra, uma nota por pin no caminho e o som do pin na chegada.
+  const endScreen = new EndScreen(hudRoot, content, manager, () => pawns.team, sound);
   const eixoNames = content.eixos.map((e) => e.nome);
 
   // Com diálogo, cartão ou painel aberto, o jogo fica parado.

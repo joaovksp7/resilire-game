@@ -2,7 +2,12 @@ import { BufferAttribute, BufferGeometry, Color, Mesh, MeshLambertMaterial } fro
 import { TERRAIN_COLORS, WORLD } from '../config';
 import { type CityMap, type Tile, tileNoise } from './cityMap';
 
-function tileColor(map: CityMap, tile: Tile, out: Color): Color {
+function tileColor(map: CityMap, tile: Tile, out: Color, fountains: readonly Tile[]): Color {
+  if (map.plazaGround(tile)) {
+    // Calçada em cruz: a fonte e os tiles da praça na mesma linha ou coluna dela.
+    const onPath = tile.kind !== 'place' && fountains.some((f) => f.row === tile.row || f.col === tile.col);
+    return out.setHex(onPath ? TERRAIN_COLORS.plazaPath : TERRAIN_COLORS.plaza);
+  }
   switch (tile.kind) {
     case 'street':
     case 'place': // o lugar do acidente fica no asfalto, na beira da rua
@@ -42,6 +47,7 @@ export function createTerrain(map: CityMap): Mesh {
   const positions: number[] = [];
   const colors: number[] = [];
   const color = new Color();
+  const fountains = map.tiles.filter((t) => t.kind === 'fountain');
 
   const vertex = (x: number, y: number, z: number, c: Color): void => {
     positions.push(x, y, z);
@@ -59,7 +65,7 @@ export function createTerrain(map: CityMap): Mesh {
     const h10 = map.cornerHeight(col + 1, row);
     const h01 = map.cornerHeight(col, row + 1);
     const h11 = map.cornerHeight(col + 1, row + 1);
-    tileColor(map, tile, color);
+    tileColor(map, tile, color, fountains);
     vertex(x0, h00, z0, color);
     vertex(x0, h01, z1, color);
     vertex(x1, h11, z1, color);
@@ -100,5 +106,7 @@ export function createTerrain(map: CityMap): Mesh {
 
   const mesh = new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true }));
   mesh.name = 'terreno';
+  // Recebe a sombra de prédios, casas e árvores (src/world/scene.ts).
+  mesh.receiveShadow = true;
   return mesh;
 }

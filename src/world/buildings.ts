@@ -25,6 +25,7 @@ import { CAMERA } from '../config';
 import type { CityMap, InstitutionSite, Side } from './cityMap';
 import { createIconTexture } from './icons';
 import { type InstitutionId, INSTITUTION_STYLES, type InstitutionStyle } from './institutions';
+import { enableShadows } from './scene';
 
 /**
  * Junta várias peças simples (caixas, cilindros…) numa geometria só, com cor por vértice.
@@ -616,5 +617,7 @@ export function createInstitutionBuildings(
     obstacles.push(siteGroup.userData.obstacle as Box3);
     group.add(siteGroup);
   }
+  // Os prédios fazem e recebem sombra; placas, nomes e ícones ficam de fora.
+  enableShadows(group);
   return { group, markerAnchors, obstacles };
 }

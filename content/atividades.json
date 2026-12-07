@@ -288,9 +288,14 @@
         "texto": "Ao perceber uma situação de risco, o estudante procura um adulto responsável e segue as orientações da escola",
         "grupo": 0,
         "explicacao": "Procurar um adulto responsável e seguir as orientações da escola é a atitude segura."
+      },
+      {
+        "texto": "Um grupo de amigos vai até a beira do rio para ver a água subir de perto",
+        "grupo": 1,
+        "explicacao": "A beira do rio não é lugar seguro durante a cheia. Evite as áreas de risco e fique na parte alta."
       }
     ],
-    "todoValidar": "Situações e gabarito do Canva (Escola). As explicações são rascunho a partir do banner da Escola: o Canva só traz o gabarito. Confirmar a explicação da água mais funda, mais forte e contaminada."
+    "todoValidar": "Situações e gabarito do Canva (Escola). As explicações são rascunho a partir do banner da Escola: o Canva só traz o gabarito. Confirmar a explicação da água mais funda, mais forte e contaminada. A legenda da beira do rio (a 8ª) não veio do Canva: foi escrita a partir do banner da Escola (\"evitar áreas de risco\") e do que o jogo já diz sobre a beira do rio, para fechar a grade de 4 colunas × 2 linhas. Precisa de aprovação da equipe."
   },
   {
     "id": "a05-mapa-risco",
@@ -339,10 +344,31 @@
     "todoValidar": "Rascunho a partir do diálogo d05, da pergunta q09 e dos textos dos eixos. Quais pontos do mapa são de risco, e por quê, é decisão da equipe com a Defesa Civil (plano-parte-3, seção 4.3). Confirmar a explicação do deslizamento (a orientação completa ao notar os sinais ainda está pendente no d05)."
   },
   {
+    "id": "a05-casa-no-mapa",
+    "tipo": "mapa-casa",
+    "titulo": "Onde fica a sua casa?",
+    "instrucao": "Este é o mapa da cidade, com as áreas de risco marcadas pela Defesa Civil. Ache a sua casa e toque no número dela.",
+    "areas": [
+      {
+        "id": "alagamento",
+        "nome": "Área de alagamento",
+        "explicacao": "Fica na parte baixa da cidade, a primeira que a água cobre quando o rio transborda. Rua alagada não se atravessa, nem a pé, nem de carro."
+      },
+      {
+        "id": "deslizamento",
+        "nome": "Área de deslizamento",
+        "explicacao": "Fica no morro. Com muita chuva, a terra do morro pode deslizar. Fique de olho em rachaduras nas paredes, em árvores ou postes inclinados e em água barrenta minando do chão."
+      }
+    ],
+    "foraDeRisco": "Esta parte da cidade fica longe da água do rio e fora do morro.",
+    "conclusao": "Sua casa fica na beira do rio, numa área de alagamento. Procurem o abrigo comunitário: é para lá que a família vai, pela parte alta.",
+    "todoValidar": "Rascunho a partir da atividade a05-mapa-risco e do diálogo d05. Quais partes do mapa são área de risco é decisão da equipe com a Defesa Civil (plano-parte-3, seção 4.3): hoje o mapa marca como área de alagamento a parte baixa da cidade (a que a água cobre no eixo Durante) e como área de deslizamento o morro. Confirmar a explicação do deslizamento (a orientação completa ao notar os sinais ainda está pendente no d05) e o texto de quem fica fora das áreas de risco."
+  },
+  {
     "id": "a06-ligacao-193",
     "tipo": "chamada",
     "titulo": "Chame o socorro",
-    "instrucao": "Um poste caiu em cima de um carro, e tem uma pessoa presa. O acidente é na Rua das Araucárias, 241. Ligue para os Bombeiros e responda ao atendente.",
+    "instrucao": "Um poste caiu em cima de um carro, e tem uma pessoa presa. O acidente é na Avenida dos Ipês, 502. Ligue para os Bombeiros e responda ao atendente.",
     "atendente": "Atendente do 193",
     "discagem": {
       "situacao": "Para qual número você liga para pedir o resgate dos Bombeiros?",
@@ -367,16 +393,16 @@
         "situacao": "Bombeiros. Para agilizar o socorro, responda às perguntas. Qual é o endereço exato da ocorrência?",
         "alternativas": [
           {
-            "texto": "É na Rua das Araucárias, 241.",
+            "texto": "É na Avenida dos Ipês, 502.",
             "explicacao": "Isso! Com o nome da rua e o número, a equipe sabe aonde ir."
           },
           {
-            "texto": "É na Rua dos Quero-queros, 241.",
-            "explicacao": "Confira a placa da rua: o carro está na Rua das Araucárias, número 241. Com o endereço certo, a equipe acha o lugar."
+            "texto": "É na Rua das Corticeiras, 502.",
+            "explicacao": "Confira a placa da rua: o carro está na Avenida dos Ipês, número 502. Com o endereço certo, a equipe acha o lugar."
           },
           {
-            "texto": "É na Rua das Araucárias, 214.",
-            "explicacao": "Confira o número na placa do lugar: é o 241. Com o endereço certo, a equipe acha o lugar."
+            "texto": "É na Avenida dos Ipês, 520.",
+            "explicacao": "Confira o número na placa do lugar: é o 502. Com o endereço certo, a equipe acha o lugar."
           },
           {
             "texto": "É aqui perto.",

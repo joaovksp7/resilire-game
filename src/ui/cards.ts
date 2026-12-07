@@ -1,5 +1,6 @@
 import type { BannerText } from '../missions/content';
 import { cssColor, type IconId, iconSvg } from '../world/icons';
+import { confettiFrom, partyLayer, rays, sparkles } from './celebration';
 
 // Janelas sobre o jogo (cartões, diálogo, painel de pins).
 // Enquanto alguma estiver aberta, o jogo fica travado (ver `modals.onChange`).
@@ -121,8 +122,15 @@ export interface CardOptions {
   icon?: IconId;
   color?: number;
   button: string;
-  /** Cartão do pin: o selo entra com um pulo e um brilho (parado com prefers-reduced-motion). */
+  /**
+   * Cartão do pin: a medalha entra com um pulo, raios girando, estrelinhas e confete
+   * (parado e sem confete com prefers-reduced-motion).
+   */
   celebrate?: boolean;
+  /** Frase de destaque num carimbo com estrela (ex.: "Você acertou de primeira!"). */
+  stamp?: string;
+  /** Barra de pins, que enche do pin anterior até este (`done` já conta o pin novo). */
+  progress?: { done: number; total: number; label: string };
 }
 
 /** Elemento de texto com conteúdo seguro (textContent, nunca HTML vindo do conteúdo). */
@@ -142,6 +150,40 @@ export function badge(icon: IconId, color: number, className = 'selo'): HTMLElem
   return el;
 }
 
+/**
+ * Medalha do pin: o selo com uma fitinha embaixo e um aro dourado, na cor da instituição.
+ * Só desenho (o nome do pin fica no texto ao lado).
+ */
+export function medal(icon: IconId, color: number, className = 'medalha'): HTMLElement {
+  const el = document.createElement('span');
+  el.className = className;
+  el.style.setProperty('--cor-selo', cssColor(color));
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span class="medalha__fita"></span><span class="medalha__disco">${iconSvg(icon)}</span>`;
+  return el;
+}
+
+/** Barra de progresso que enche de `from` até `to` (0 a 1). Só desenho: o texto vai à parte. */
+export function progressBar(from: number, to: number, className = 'barra'): HTMLElement {
+  const bar = document.createElement('span');
+  bar.className = className;
+  bar.setAttribute('aria-hidden', 'true');
+  const fill = document.createElement('span');
+  fill.className = 'barra__cheio';
+  fill.style.setProperty('--de', `${Math.round(from * 100)}%`);
+  fill.style.setProperty('--para', `${Math.round(to * 100)}%`);
+  bar.append(fill);
+  return bar;
+}
+
+/** Topo do cartão do pin: a medalha com raios girando atrás e estrelinhas em volta. */
+function pinHero(icon: IconId, color: number): HTMLElement {
+  const hero = document.createElement('div');
+  hero.className = 'cartao__heroi';
+  hero.append(rays('cartao__raios'), medal(icon, color, 'medalha medalha--grande'), sparkles());
+  return hero;
+}
+
 /** Mostra um cartão no centro da tela. Resolve quando o botão é apertado. */
 export function showCard(root: HTMLElement, opts: CardOptions): Promise<void> {
   return new Promise((resolve) => {
@@ -149,14 +191,33 @@ export function showCard(root: HTMLElement, opts: CardOptions): Promise<void> {
     card.className = opts.celebrate ? 'cartao cartao--pin' : 'cartao';
     if (opts.color !== undefined) card.style.setProperty('--cor-inst', cssColor(opts.color));
 
-    if (opts.icon && opts.color !== undefined) card.append(badge(opts.icon, opts.color, 'selo selo--grande'));
-    if (opts.kicker) card.append(textEl('p', 'cartao__kicker', opts.kicker));
+    let hero: HTMLElement | null = null;
+    if (opts.icon && opts.color !== undefined) {
+      hero = opts.celebrate ? pinHero(opts.icon, opts.color) : badge(opts.icon, opts.color, 'selo selo--grande');
+      card.append(hero);
+    }
+    if (opts.kicker) card.append(textEl('p', opts.celebrate ? 'cartao__kicker cartao__faixa' : 'cartao__kicker', opts.kicker));
     const titleId = uid('cartao-titulo');
     const title = textEl('h2', 'cartao__titulo', opts.title);
     title.id = titleId;
     card.append(title);
     if (opts.text) card.append(textEl('p', 'cartao__texto', opts.text));
     for (const line of opts.lines ?? []) card.append(textEl('p', 'cartao__linha', line));
+    if (opts.stamp) {
+      const stamp = document.createElement('p');
+      stamp.className = 'cartao__carimbo';
+      const star = textEl('span', 'cartao__carimbo-estrela', '★');
+      star.setAttribute('aria-hidden', 'true');
+      stamp.append(star, opts.stamp);
+      card.append(stamp);
+    }
+    if (opts.progress && opts.progress.total > 0) {
+      const { done, total, label } = opts.progress;
+      const box = document.createElement('div');
+      box.className = 'cartao__progresso';
+      box.append(textEl('p', 'cartao__progresso-texto', label), progressBar(Math.max(0, done - 1) / total, done / total));
+      card.append(box);
+    }
 
     const button = textEl('button', 'botao botao--primario', opts.button);
     button.type = 'button';
@@ -164,6 +225,8 @@ export function showCard(root: HTMLElement, opts: CardOptions): Promise<void> {
     card.append(button);
 
     const modal = openModal(root, card, { labelledBy: titleId, variant: 'card' });
+    // Pin novo: o confete sai da medalha, por cima do cartão.
+    if (opts.celebrate && hero) confettiFrom(partyLayer(modal.element), hero, { count: 28, delay: 150 });
     button.addEventListener('click', () => {
       modal.close();
       resolve();

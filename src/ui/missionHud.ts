@@ -1,8 +1,10 @@
 import { destinationOf, type GameContent, type Mission } from '../missions/content';
 import type { MissionManager } from '../missions/missionManager';
 import type { Team } from '../player/team';
+import { cssColor } from '../world/icons';
 import { INSTITUTION_STYLES } from '../world/institutions';
-import { badge, modals, openModal, type SoundSwitch, soundButton, textEl, uid } from './cards';
+import { badge, medal, modals, openModal, progressBar, screenTitle, type SoundSwitch, soundButton, textEl } from './cards';
+import { confettiFrom, partyLayer, sparkBurst } from './celebration';
 
 // Textos da interface (não são conteúdo educativo).
 const TEXT = {
@@ -14,7 +16,12 @@ const TEXT = {
   pinsButton: (n: number, total: number) => `Pins: ${n} de ${total}. Abrir painel de pins`,
   panelTitle: 'Seus pins',
   teamPanelTitle: 'Pins da equipe',
+  progress: (n: number, total: number) => `Pins: ${n} de ${total}`,
+  eixoCount: (n: number, total: number) => `${n} de ${total}`,
   firstTry: (n: number, done: number) => `Acertos de primeira: ${n} de ${done}`,
+  firstTryMark: 'Acerto de primeira',
+  isNew: 'Novo!',
+  inProgress: 'Em andamento',
   locked: (n: number) => `Missão ${n}`,
   lockedLabel: (n: number) => `Missão ${n}: ainda não conquistado`,
   close: 'Fechar',
@@ -50,6 +57,10 @@ export class MissionHud {
   /** Pins já mostrados no botão (para saber quando chegou um novo). */
   private shownCount = 0;
   private pulsePending = false;
+  /** Quantos pins chegaram desde o último pulo do botão (o "+1" que sobe). */
+  private gained = 0;
+  /** Pins que já apareceram no painel: os outros ganham a etiqueta "Novo!". Só em memória. */
+  private readonly seen = new Set<string>();
 
   constructor(root: HTMLElement, content: GameContent, manager: MissionManager, team: () => Team, sound: SoundSwitch) {
     this.root = root;
@@ -64,7 +75,8 @@ export class MissionHud {
     this.pinsButton.type = 'button';
     this.pinsButton.className = 'botao-pins';
     this.pinsButton.setAttribute('aria-haspopup', 'dialog');
-    this.pinsButton.innerHTML = PIN_ICON;
+    // O alfinete dentro de um anel que enche conforme os pins chegam (--progresso, no render).
+    this.pinsButton.innerHTML = `<span class="botao-pins__anel" aria-hidden="true">${PIN_ICON}</span>`;
     this.pinsCount = document.createElement('span');
     this.pinsButton.append(this.pinsCount);
     this.pinsButton.addEventListener('click', () => this.openPanel());
@@ -76,6 +88,8 @@ export class MissionHud {
     root.append(this.top);
 
     this.shownCount = manager.completedCount;
+    // Pins de uma partida salva não contam como novos.
+    for (const mission of manager.missions) if (manager.isCompleted(mission.id)) this.seen.add(mission.id);
     manager.onChange(() => this.render());
     modals.onChange((open) => {
       if (!open) this.schedulePulse();
@@ -131,19 +145,25 @@ export class MissionHud {
     }
     const count = manager.completedCount;
     if (count > this.shownCount) {
+      this.gained += count - this.shownCount;
       this.pulsePending = true;
       this.schedulePulse();
     } else if (count < this.shownCount) {
+      // Começou de novo: nada a comemorar, e os pins da próxima partida voltam a ser novos.
       this.pulsePending = false;
+      this.gained = 0;
+      this.seen.clear();
     }
     this.shownCount = count;
     this.pinsCount.textContent = `${manager.completedCount}/${manager.total}`;
+    this.pinsButton.style.setProperty('--progresso', `${manager.total > 0 ? Math.round((count / manager.total) * 100) : 0}%`);
     this.pinsButton.setAttribute('aria-label', TEXT.pinsButton(manager.completedCount, manager.total));
   }
 
   /**
-   * Pin novo: o botão de pins dá um pulinho, mas só com todas as janelas fechadas. Depois do cartão
-   * do pin vêm outros cartões (eixo, missão), então o pulo fica para a volta à cidade.
+   * Pin novo: o botão de pins dá um pulinho, solta faíscas e um "+1" sobe dele, mas só com todas
+   * as janelas fechadas. Depois do cartão do pin vêm outros cartões (eixo, missão), então a
+   * comemoração fica para a volta à cidade.
    */
   private schedulePulse(): void {
     if (!this.pulsePending) return;
@@ -151,9 +171,20 @@ export class MissionHud {
     window.setTimeout(() => {
       if (!this.pulsePending || modals.isOpen) return;
       this.pulsePending = false;
-      this.pinsButton.classList.remove('botao-pins--novo');
-      void this.pinsButton.offsetWidth; // reinicia a animação
-      this.pinsButton.classList.add('botao-pins--novo');
+      const button = this.pinsButton;
+      button.classList.remove('botao-pins--novo');
+      void button.offsetWidth; // reinicia a animação
+      button.classList.add('botao-pins--novo');
+      if (this.gained > 0) {
+        const plus = textEl('span', 'botao-pins__mais', `+${this.gained}`);
+        plus.setAttribute('aria-hidden', 'true');
+        plus.addEventListener('animationend', () => plus.remove());
+        button.append(plus);
+        // Sem animação (prefers-reduced-motion), o "+1" não teria animationend: sai sozinho.
+        window.setTimeout(() => plus.remove(), 2000);
+      }
+      this.gained = 0;
+      sparkBurst(button, { x: '1.5rem', y: '50%', size: 'pequeno' });
     }, 0);
   }
 
@@ -171,11 +202,17 @@ export class MissionHud {
     const team = this.team();
     if (team.length < 2 || manager.isFinished) return null;
     const list = document.createElement('ul');
-    list.className = 'painel__lista';
+    list.className = 'pins-andamento';
     for (const [index, player] of team.entries()) {
       const mission = manager.missionOf(index);
       const place = mission ? (destinationOf(content, mission)?.nome ?? '') : '';
-      list.append(textEl('li', '', mission ? TEXT.activeItem(player.name, mission.titulo, place) : TEXT.helpingItem(player.name)));
+      // A bolinha na cor do peão, com o número do jogador (a cor nunca é a única pista).
+      const dot = textEl('span', 'pins-andamento__peao', String(player.number));
+      dot.style.setProperty('--cor-peao', cssColor(player.color));
+      dot.setAttribute('aria-hidden', 'true');
+      const item = document.createElement('li');
+      item.append(dot, mission ? TEXT.activeItem(player.name, mission.titulo, place) : TEXT.helpingItem(player.name));
+      list.append(item);
     }
     const section = document.createElement('section');
     section.className = 'painel__secao';
@@ -183,51 +220,121 @@ export class MissionHud {
     return section;
   }
 
-  private openPanel(): void {
+  /** Um pin do álbum: conquistado (com "Novo!" e a estrela do acerto de primeira), em andamento ou ainda por conquistar. */
+  private albumItem(mission: Mission, isNew: boolean): HTMLLIElement {
     const { manager } = this;
-    const panel = document.createElement('div');
-    panel.className = 'painel';
-    const titleId = uid('painel-titulo');
-    const title = textEl('h2', 'painel__titulo', this.team().length > 1 ? TEXT.teamPanelTitle : TEXT.panelTitle);
-    title.id = titleId;
+    const style = INSTITUTION_STYLES[mission.instituicao];
+    const item = document.createElement('li');
+    item.style.setProperty('--cor-selo', cssColor(style.color));
+    const label = document.createElement('span');
+    label.className = 'album__texto';
 
-    const list = document.createElement('ul');
-    list.className = 'painel__pins';
-    for (const [i, mission] of manager.missions.entries()) {
-      const item = document.createElement('li');
-      const done = manager.isCompleted(mission.id);
-      item.className = `pin ${done ? 'pin--ganho' : 'pin--falta'}`;
-      if (done) {
-        const style = INSTITUTION_STYLES[mission.instituicao];
-        const label = document.createElement('span');
-        label.className = 'pin__texto';
-        label.append(textEl('span', 'pin__nome', mission.titulo));
-        const foundBy = this.foundByText(mission.id);
-        if (foundBy) label.append(textEl('span', 'pin__quem', foundBy));
-        item.append(badge(style.icon, style.color), label);
-      } else {
-        const empty = document.createElement('span');
-        empty.className = 'selo selo--vazio';
-        empty.textContent = '?';
-        empty.setAttribute('aria-hidden', 'true');
-        const label = textEl('span', 'pin__nome', TEXT.locked(i + 1));
-        label.setAttribute('aria-label', TEXT.lockedLabel(i + 1));
-        item.append(empty, label);
+    if (manager.isCompleted(mission.id)) {
+      item.className = `album__pin album__pin--ganho${isNew ? ' album__pin--novo' : ''}`;
+      const art = medal(style.icon, style.color, 'medalha album__medalha');
+      const firstTry = manager.wasFirstTry(mission.id);
+      if (firstTry) art.append(textEl('span', 'medalha__estrela', '★'));
+      label.append(textEl('span', 'album__nome', mission.titulo));
+      const foundBy = this.foundByText(mission.id);
+      if (foundBy) label.append(textEl('span', 'album__quem', foundBy));
+      if (firstTry) label.append(textEl('span', 'so-leitor', TEXT.firstTryMark));
+      if (isNew) label.append(textEl('span', 'album__etiqueta', TEXT.isNew));
+      item.append(art, label);
+    } else if (manager.active.some((active) => active.mission === mission)) {
+      item.className = 'album__pin album__pin--andamento';
+      label.append(textEl('span', 'album__nome', mission.titulo), textEl('span', 'album__quem', TEXT.inProgress));
+      item.append(medal(style.icon, style.color, 'medalha medalha--andamento album__medalha'), label);
+    } else {
+      item.className = 'album__pin album__pin--falta';
+      const art = document.createElement('span');
+      art.className = 'medalha medalha--falta album__medalha';
+      art.setAttribute('aria-hidden', 'true');
+      art.append(textEl('span', 'medalha__disco', '?'));
+      const position = manager.positionOf(mission) + 1;
+      const name = textEl('span', 'album__nome', TEXT.locked(position));
+      name.setAttribute('aria-hidden', 'true');
+      label.append(name, textEl('span', 'so-leitor', TEXT.lockedLabel(position)));
+      item.append(art, label);
+    }
+    return item;
+  }
+
+  /**
+   * Painel de pins, como um álbum: a barra de progresso enchendo, as missões em andamento (em equipe)
+   * e os pins por eixo. Os pins que chegaram desde a última vez que o painel abriu ganham "Novo!",
+   * um pulo e confete.
+   */
+  private openPanel(): void {
+    const { manager, content } = this;
+    const panel = document.createElement('div');
+    panel.className = 'painel painel--pins';
+    // Janela longa: o foco vai para o título, para abrir no topo (com os pins novos à vista).
+    const title = screenTitle('h2', 'painel__titulo', this.team().length > 1 ? TEXT.teamPanelTitle : TEXT.panelTitle);
+
+    const done = manager.completedCount;
+    const total = manager.total;
+    const fresh = new Set(manager.missions.filter((m) => manager.isCompleted(m.id) && !this.seen.has(m.id)));
+
+    // Barra de pins: enche a partir de onde estava (com pin novo) ou do zero.
+    const progress = document.createElement('div');
+    progress.className = 'pins-progresso';
+    const head = document.createElement('p');
+    head.className = 'pins-progresso__texto';
+    head.append(textEl('span', 'pins-progresso__conta', TEXT.progress(done, total)));
+    if (done > 0) {
+      const chip = document.createElement('span');
+      chip.className = 'pins-progresso__chip';
+      const star = textEl('span', 'pins-progresso__estrela', '★');
+      star.setAttribute('aria-hidden', 'true');
+      chip.append(star, TEXT.firstTry(manager.firstTryCount, done));
+      head.append(chip);
+    }
+    const from = fresh.size > 0 ? (done - fresh.size) / total : 0;
+    progress.append(head, progressBar(from, total > 0 ? done / total : 0, 'barra barra--grande'));
+
+    // Os pins, agrupados por eixo, na ordem fixa dos eixos.
+    const album = document.createElement('div');
+    album.className = 'album';
+    let order = 0;
+    for (const eixo of content.eixos) {
+      const missions = manager.missions.filter((m) => m.eixo === eixo.id);
+      if (missions.length === 0) continue;
+      const got = missions.filter((m) => manager.isCompleted(m.id)).length;
+      const section = document.createElement('section');
+      section.className = got === missions.length ? 'album__eixo album__eixo--completo' : 'album__eixo';
+      const heading = document.createElement('h3');
+      heading.className = 'album__eixo-nome';
+      heading.append(textEl('span', '', eixo.nome), textEl('span', 'album__eixo-conta', TEXT.eixoCount(got, missions.length)));
+      const grid = document.createElement('ul');
+      grid.className = 'album__grade';
+      for (const mission of missions) {
+        const item = this.albumItem(mission, fresh.has(mission));
+        // Os pins entram um depois do outro (o CSS usa a ordem para o atraso).
+        item.style.setProperty('--ordem', String(order++));
+        grid.append(item);
       }
-      list.append(item);
+      section.append(heading, grid);
+      album.append(section);
     }
 
-    const stats = textEl('p', 'painel__resumo', TEXT.firstTry(manager.firstTryCount, manager.completedCount));
     const actions = document.createElement('div');
     actions.className = 'painel__acoes';
     const close = textEl('button', 'botao botao--primario', TEXT.close);
     close.type = 'button';
-    close.dataset.autofocus = '';
     actions.append(close);
     const active = this.activeSection();
-    panel.append(title, ...(active ? [active] : []), list, stats, actions);
+    panel.append(title, progress, ...(active ? [active] : []), album, actions);
 
-    const modal = openModal(this.root, panel, { labelledBy: titleId, variant: 'panel', onEscape: () => modal.close() });
+    const modal = openModal(this.root, panel, { labelledBy: title.id, variant: 'panel', onEscape: () => modal.close() });
     close.addEventListener('click', () => modal.close());
+
+    // Pin novo: confete saindo da medalha, um depois do outro. Da próxima vez, ele já não é novo.
+    if (fresh.size > 0) {
+      const layer = partyLayer(modal.element);
+      album.querySelectorAll<HTMLElement>('.album__pin--novo .album__medalha').forEach((art, i) => {
+        confettiFrom(layer, art, { count: 18, delay: 450 + i * 200 });
+      });
+    }
+    for (const mission of fresh) this.seen.add(mission.id);
   }
 }

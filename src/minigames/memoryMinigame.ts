@@ -1,5 +1,5 @@
 import type { MemoriaActivity } from '../missions/content';
-import { textEl } from '../ui/cards';
+import { badge, textEl } from '../ui/cards';
 import type { ActivityResult, ActivityTheme } from './activities';
 import { button, el, openActivityPanel, resultList, shuffledIndexes } from './activityPanel';
 import { storyIconSvg } from './storyIcons';
@@ -139,8 +139,10 @@ export class MemoryMinigame {
             b.replaceChildren(...cardFace(card, isMatched));
             b.setAttribute('aria-label', (isMatched ? TEXT.matched : TEXT.up)(i + 1, kindOf(card), textOf(card)));
           } else {
-            const back = textEl('span', 'memoria__verso', '?');
+            // Verso: o ícone da instituição num círculo branco e um "?" (só desenho: o nome da carta diz tudo).
+            const back = el('span', 'memoria__verso');
             back.setAttribute('aria-hidden', 'true');
+            back.append(badge(theme.icon, theme.color, 'selo selo--grande'), textEl('span', 'memoria__verso-marca', '?'));
             b.replaceChildren(back);
             b.setAttribute('aria-label', TEXT.down(i + 1));
           }

@@ -38,8 +38,9 @@ O modo de teste não entra no `npm run build`: no build publicado, o `?teste` n�
 
 - **Tela inicial:** o nome do jogo sobre uma cena animada desenhada em código (nuvens, sol, garoa leve, rio e os peões pulando, um para cada jogador escolhido). Com `prefers-reduced-motion`, a cena fica parada. Na primeira vez, mostra **Quantos vão jogar?** (de 1 a 4, começando no número da última partida) e **Jogar**. Com 1, vai direto para a cidade. Com 2 ou mais, abre **Quem vai jogar?**, com um campo de nome por jogador (opcional, até 12 letras; vazio vira "Jogador 1", "Jogador 2"…) e a cor do peão. Se já houver progresso, mostra quem está jogando, os pins, **Continuar** e **Novo jogo**; depois de completar tudo, **Ver resultado** e **Jogar de novo**. Novo jogo e Jogar de novo apagam o progresso depois de confirmar e voltam ao seletor. Sempre tem **Como jogar**, **Créditos** e **Som** (liga e desliga). Se o navegador não deixar salvar o progresso, uma linha avisa.
 - **Pausa:** botão ⏸ no alto da tela (ou `Esc`). Tem **Continuar**, **Como jogar**, **Ver resultado** (só depois de completar tudo), **Começar de novo**, **Som** e **Tela inicial**. **Começar de novo** apaga o progresso e volta à tela inicial, já com o seletor. Na pausa e na tela inicial, o personagem e o dado ficam parados.
-- **Painel de pins:** os pins conquistados e, com 2 ou mais jogadores, quem buscou cada um e as missões em andamento, com quem cuida de cada uma.
-- **Tela final:** aparece depois da última missão, com os pins (cada um mostra o lugar e a atividade feita lá, como "Defesa Civil · Mapa de risco"), os acertos de primeira e um resumo do que foi aprendido em cada eixo (o campo `aprendizado` de cada missão). Com 2 ou mais jogadores, diz "A equipe completou todas as missões!", mostra os nomes da equipe e quem buscou cada pin, sem ranking nem vencedor. Dá para **Jogar de novo** (volta à tela inicial, já com o seletor) ou **Fechar** e continuar andando pela cidade.
+- **Pin conquistado:** um cartão de comemoração. A medalha do lugar (com fitinha e aro dourado) entra pulando, com raios girando atrás, estrelinhas e confete, e embaixo vêm a faixa "Pin conquistado!", o acerto de primeira num carimbo com estrela e a barra "Pins: 4 de 10" enchendo. De volta à cidade, o botão de pins pula, solta faíscas e um "+1" desce dele. O anel dourado em volta do alfinete enche conforme os pins chegam.
+- **Painel de pins:** um álbum com a barra de pins e os pins agrupados por eixo (com "2 de 3" em cada eixo e um ✓ quando o eixo fica completo). Cada pin aparece como conquistado (medalha colorida, com ★ se foi acerto de primeira e, em equipe, quem buscou), em andamento (contorno tracejado na cor do lugar) ou ainda por conquistar ("?"). Os pins que chegaram desde a última vez que o painel abriu ganham a etiqueta **Novo!**, um pulo e confete (só nesta sessão; não fica no progresso salvo). Com 2 ou mais jogadores, mostra também as missões em andamento e quem cuida de cada uma.
+- **Tela final ("Caminho da Prevenção completo!"):** aparece depois da última missão, com fanfarra, chuva de confete e fogos de artifício. No topo, a medalha dourada balança com raios girando atrás (tocar nela solta mais confete), o título entra palavra por palavra e os peões da equipe pulam. Depois vêm o placar (pins e acertos de primeira, contando a partir do zero) e o **caminho**: uma rua que se desenha da Partida à Chegada, com uma placa por eixo e os pins carimbados um a um, cada um com uma notinha musical. Cada parada mostra a missão, o lugar e a atividade feita lá (como "Defesa Civil · Mapa de risco") e ★ se foi acerto de primeira. Por fim, o resumo do que foi aprendido em cada eixo (o campo `aprendizado` de cada missão), com um ✓ em cada tópico. O caminho e o resumo só se animam quando aparecem na tela. Com 2 ou mais jogadores, diz "A equipe completou todas as missões!", mostra os nomes da equipe e quem buscou cada pin, sem ranking nem vencedor. Dá para **Jogar de novo** (volta à tela inicial, já com o seletor) ou **Fechar** e continuar andando pela cidade.
 - **Como jogar:** o objetivo (carta do local, conversa, atividade e pin), o dado, os eixos, **Jogando em grupo**, **As atividades** (tudo por toque, sem arrastar, e pelo teclado) e os controles.
 
 "Novo jogo", "Começar de novo" e "Jogar de novo" sempre pedem confirmação antes de apagar o progresso.
@@ -83,7 +84,7 @@ São 10 missões, uma em cada instituição, entregues nesta ordem:
 | 2 | Compras conscientes | Preparação | Loja (atividade da mochila) |
 | 3 | Informação salva vidas | Durante o evento | Rádio (atividade "Relacione o chamado certo": ligar os pontos, cada acontecimento numerado com o canal de socorro ou de informação, numa letra sorteada) |
 | 4 | Segurança em primeiro lugar | Durante o evento | Bombeiros, no local do acidente (atividade "Chame o socorro": escolher o número, responder ao atendente: endereço, o que aconteceu, vítimas, nome e telefone, e o que fazer enquanto a equipe não chega) |
-| 5 | Informação e prevenção | Durante o evento | Defesa Civil (pergunta "Caça ao intruso": o que não ajuda nas chuvas fortes) |
+| 5 | Informação e prevenção | Durante o evento | Defesa Civil (atividade "Onde fica a sua casa?": achar a casa no mapa da cidade, com as áreas de risco marcadas) |
 | 6 | Um lugar seguro | Durante o evento | Abrigo (atividade "Verdadeiro ou falso?": frases sobre o abrigo comunitário) |
 | 7 | Cuidar também é prevenir | Depois do evento | UBS (atividade "Jogo da memória": formar pares de situação e cuidado) |
 | 8 | Animal perdido | Depois do evento | Abrigo de animais (atividade "Caça-palavras": achar as palavras dos cuidados com os animais) |
@@ -94,7 +95,7 @@ A ordem é a do roteiro do `Tabuleiro Digital.docx`: uma cena puxa a outra (sain
 
 Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: a carta do local (o que aquele lugar faz pela cidade, com o endereço), o banner da missão (hoje, todas as 10 têm; em algumas, com o texto que explica o lugar ao lado da imagem), a conversa com o personagem, a pergunta ou a atividade e o pin.
 
-**A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Rua das Araucárias, onde um poste caiu em cima de um carro (o desenho só aparece enquanto a missão está em andamento). Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que aparece na explicação antes do celular e também no nome escrito no chão da rua e na placa com o número do lugar; depois o bombeiro chega com a equipe e conversa.
+**A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Avenida dos Ipês, na esquina da praça, ao lado da árvore, perto da Rádio Comunitária, onde um poste caiu em cima de um carro vermelho que saía da rádio (o carro e o poste caído só aparecem enquanto a missão está em andamento; fora dela, o mesmo poste fica em pé na beira da praça, igual aos postes das outras ruas). Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que aparece na explicação antes do celular e também no nome escrito no chão da rua e na placa com o número do lugar; depois o bombeiro chega com a equipe e conversa.
 
 ### Ruas e endereços
 
@@ -106,12 +107,14 @@ Toda rua da cidade tem nome, de bicho ou planta do Rio Grande do Sul (`content/r
 |---|---|
 | Alerta | Céu nublado, chuva fraca |
 | Preparação | Chuva moderada, o rio sobe um pouco |
-| Durante o evento | Chuva forte, o rio transborda e alaga a parte baixa da cidade (a beira-rio, onde fica a casa do jogador, a baixada no meio da rua principal, a ponte e o outro lado do rio) |
+| Durante o evento | Chuva forte, o rio transborda (a água fica barrenta) e alaga a parte baixa da cidade (a beira-rio, onde fica a casa do jogador, a baixada no meio da rua principal, a ponte e o outro lado do rio) |
 | Depois do evento | A chuva para, o céu clareia e a água baixa: as ruas da parte baixa voltam a ficar secas |
 
 Ao passar para um novo eixo, o clima muda aos poucos atrás do cartão do eixo. Em "Durante o evento", as ruas alagadas não aparecem entre as casas destacadas pelo dado: o caminho tem que ser pela parte alta. Tocar numa rua alagada mostra um aviso. Quem estiver numa rua que alagou vai para a rua seca mais perto.
 
-Para quem pediu menos animação no sistema (`prefers-reduced-motion`), a chuva é mais calma, o clima muda na hora, os pins aparecem sem animação e a cena da tela inicial fica parada. No celular, a chuva tem menos gotas, para não pesar. As cores, a luz, o nível da água e a quantidade de chuva de cada eixo ficam em [`src/config.ts`](src/config.ts) (`CLIMATE` e `RAIN`).
+O céu atrás da cidade é um degradê feito com a cor do céu de cada eixo. O sol faz sombra de prédios, casas e árvores; como a cidade não se mexe e o sol não anda, a sombra é desenhada uma vez só e não pesa na máquina fraca (os peões e o dado têm uma sombra redonda própria). A água do rio tem ondinhas que correm devagar, e uma seta na cor do jogador flutua em cima do peão da vez.
+
+Para quem pediu menos animação no sistema (`prefers-reduced-motion`), a chuva é mais calma, o clima muda na hora, as ondinhas do rio e a seta do peão ficam paradas, os pins aparecem sem animação, o cartão do pin, o painel de pins e a tela final não têm confete, fogos nem movimento (o placar já mostra o número final e o caminho aparece inteiro) e a cena da tela inicial fica parada. No celular, o confete cai pela metade. No celular, a chuva tem menos gotas, para não pesar. As cores, a luz, o nível e a cor da água e a quantidade de chuva de cada eixo ficam em [`src/config.ts`](src/config.ts) (`CLIMATE` e `RAIN`); o degradê do céu em `RENDER`, a sombra em `SHADOW` e as ondinhas em `WATER`.
 
 ### Som
 
@@ -119,6 +122,7 @@ Todo o som é gerado por código (Web Audio API), sem nenhum arquivo de áudio:
 
 - **Chuva:** acompanha a chuva de cada eixo — mais baixa em "Alerta", mais forte em "Durante o evento".
 - **Pin conquistado:** quatro notas subindo.
+- **Tela final:** uma fanfarra ao abrir, uma nota mais aguda a cada pin carimbado no caminho e o som do pin na chegada (e ao tocar na medalha).
 - **Dado:** batidinhas ao jogar e quando ele para no chão.
 - **Acerto:** duas notas curtas quando a pergunta ou a atividade fica certa. Errar não tem som, para não soar como castigo.
 
@@ -299,7 +303,7 @@ Uma lista de atividades. Uma missão com `atividade` no lugar da `pergunta` abre
 | Campo | O que é |
 |---|---|
 | `id` | Id da atividade (ex.: `"a02-mochila"`) |
-| `tipo` | Qual atividade é: `mochila`, `ordenar`, `classificar`, `historia`, `chamada`, `cena`, `mensagens`, `memoria`, `caca-palavras` ou `ligar` |
+| `tipo` | Qual atividade é: `mochila`, `ordenar`, `classificar`, `historia`, `chamada`, `cena`, `mensagens`, `memoria`, `caca-palavras`, `ligar` ou `mapa-casa` |
 | `titulo`, `instrucao` | O título e a instrução que aparecem no alto da tela (menos na `mochila`) |
 
 Os outros campos dependem do tipo. Em todos, errar não reprova: o jogo mostra a explicação e deixa tentar de novo, e conta como acerto de primeira quando a primeira conferida já está certa.
@@ -422,7 +426,7 @@ As alternativas aparecem em cartões, em duas colunas. Os nomes de `icone` que e
 }
 ```
 
-**`cena`** — o mapa de risco. Um mapa da cidade desenhado no código, com pontos numerados para tocar (cada ponto é um botão, e uma legenda embaixo diz o nome de cada número). O aluno precisa achar todas as áreas de risco. Tocar num ponto mostra a sua `explicacao`; tocar num ponto que não é de risco mostra por que não é e faz a atividade não contar como acerto de primeira. Quando todas as áreas de risco foram achadas, aparece a `conclusao`.
+**`cena`** — o mapa de risco. Um mapa da cidade desenhado no código, com pontos numerados para tocar (cada ponto é um botão, e uma legenda embaixo diz o nome de cada número). O aluno precisa achar todas as áreas de risco. Tocar num ponto mostra a sua `explicacao`; tocar num ponto que não é de risco mostra por que não é e faz a atividade não contar como acerto de primeira. Quando todas as áreas de risco foram achadas, aparece a `conclusao`. Hoje nenhuma missão usa este tipo: a Defesa Civil usa o `mapa-casa`, com o mapa de verdade da cidade.
 
 | Campo | O que é |
 |---|---|
@@ -545,6 +549,31 @@ Se as palavras não couberem num dos dois formatos, o jogo avisa ao abrir.
 }
 ```
 
+**`mapa-casa`** — onde fica a sua casa? O mapa da cidade do jogo visto de cima (o mesmo por onde os peões andam), com as áreas de risco listradas e seis casas numeradas, uma em cada parte da cidade. Cada casa é um botão, e uma legenda embaixo diz o nome de cada número (a rua mais perto). O aluno toca na casa dele. Casa errada mostra que não é a dele e em que área ela fica (ou o `foraDeRisco`), e deixa tentar de novo; conta como acerto de primeira quando a primeira casa tocada já é a certa. Achando a casa, aparece a área onde ela fica e, depois, a `conclusao`, com a explicação de cada área.
+
+| Campo | O que é |
+|---|---|
+| `areas` | As áreas de risco do mapa, cada uma com `id`, `nome` e `explicacao`. **Precisa ter as duas, uma vez cada:** `alagamento` (a parte baixa da cidade, a que a água cobre no eixo "Durante") e `deslizamento` (o morro). O `nome` aparece na legenda do mapa; a `explicacao`, quando o aluno toca numa casa dessa área |
+| `foraDeRisco` | A explicação de uma casa que fica fora das áreas de risco |
+| `conclusao` | O texto do fim, quando a casa foi achada |
+
+O desenho sai do mapa da cidade ([`src/world/layout.ts`](src/world/layout.ts)): mudar o mapa muda o desenho sozinho. Que parte do mapa cada área marca, e quais casas aparecem para escolher, fica no código ([`src/minigames/homeMapScene.ts`](src/minigames/homeMapScene.ts)); a casa certa é sempre a casa do jogador. Para mudar o nome ou o texto de uma área, basta mudar este arquivo.
+
+```json
+{
+  "id": "a05-casa-no-mapa",
+  "tipo": "mapa-casa",
+  "titulo": "Onde fica a sua casa?",
+  "instrucao": "Ache a sua casa no mapa e toque no número dela.",
+  "areas": [
+    { "id": "alagamento", "nome": "Área de alagamento", "explicacao": "Por que é área de risco." },
+    { "id": "deslizamento", "nome": "Área de deslizamento", "explicacao": "Por que é área de risco." }
+  ],
+  "foraDeRisco": "O que dizer de uma casa fora das áreas de risco.",
+  "conclusao": "Onde a casa fica e o que fazer agora."
+}
+```
+
 ### `kit-items.json` — atividade da mochila de emergência (tipo `mochila`)
 
 O jogador toca nos itens da prateleira para colocar ou tirar da mochila. A mochila tem espaço exato para **todos os itens com `"levar": true`, e só eles**: cada item que não é prioridade ocupa o lugar de um útil. Ao fechar a mochila, o jogo mostra o que faltou, o que não precisava levar e o que ficou bom, com a `explicacao` de cada item. Se não estiver tudo certo, o jogador arruma de novo; conta como acerto de primeira quando a primeira mochila fechada já está certa.
@@ -573,7 +602,7 @@ Não é conteúdo educativo, mas fica aqui para a equipe trocar os nomes sem pro
 ```
 
 - O `id` liga o nome ao trecho de rua no mapa (`STREETS`, em [`src/world/layout.ts`](src/world/layout.ts)). Não mude o `id`, só o `nome`. Se faltar o nome de uma rua do mapa, ou sobrar um nome que não está no mapa, o jogo avisa ao abrir.
-- **Atenção:** a ligação para o 193 (`a06-ligacao-193`, em `atividades.json`) pede o endereço do acidente, "Rua das Araucárias, 241". Se mudar o nome dessa rua, mude também a instrução e a resposta certa da atividade. O jogo confere e avisa ao abrir se o endereço da resposta certa não for o que está escrito na cidade.
+- **Atenção:** a ligação para o 193 (`a06-ligacao-193`, em `atividades.json`) pede o endereço do acidente, "Avenida dos Ipês, 502". Se mudar o nome dessa rua, mude também a instrução e a resposta certa da atividade. O jogo confere e avisa ao abrir se o endereço da resposta certa não for o que está escrito na cidade.
 
 ### `creditos.json` — tela de créditos
 
@@ -621,11 +650,11 @@ content/              texto educativo e créditos (ver "Como editar o conteúdo"
   ruas.json          nomes das ruas (não é conteúdo educativo)
 src/
   main.ts             liga tudo: conteúdo, cidade, câmera, personagem, missões e interface
-  config.ts           nome do jogo e constantes (câmera, render, mundo, personagem, cores, clima e chuva)
+  config.ts           nome do jogo e constantes (câmera, render, sombra, mundo, água, personagem, cores, clima e chuva)
   style.css           cores e fontes (variáveis CSS) e estilos da interface
   core/               loop, entrada (teclado/mouse/toque), câmera, renderer, save (progresso da equipe, escolha do som e última equipe)
   audio/
-    sound.ts          som gerado por código: chuva, pin, dado, acerto e o liga/desliga
+    sound.ts          som gerado por código: chuva, pin, dado, acerto, a fanfarra e as notas da tela final e o liga/desliga
   missions/
     content.ts        lê content/*.json (e os créditos) e confere as ligações por id
     missionManager.ts missões em andamento e de quem é cada uma, pins e acertos de primeira
@@ -639,6 +668,8 @@ src/
     storyMinigame.ts  atividades "historia" e "chamada" (momentos de "O que você faz?"; a ligação tem cara de celular)
     spotMinigame.ts   atividade "cena" (mapa de risco: tocar nos pontos do mapa)
     spotScenes.ts     desenho do mapa de risco e a posição de cada ponto (pelo id)
+    homeMapMinigame.ts atividade "mapa-casa" (achar a sua casa no mapa da cidade, com as áreas de risco)
+    homeMapScene.ts   desenho do mapa da cidade (feito de world/layout.ts), as áreas de risco e as casas para escolher
     messagesMinigame.ts atividade "mensagens" (confiável ou boato, num celular)
     memoryMinigame.ts atividade "memoria" (jogo da memória, pares de situação e cuidado)
     wordSearchMinigame.ts atividade "caca-palavras" (monta a grade e confere as palavras achadas)
@@ -657,15 +688,16 @@ src/
     clickToMove.ts    descobre o que foi tocado na tela (chão ou prédio)
   ui/
     diceHud.ts        botão "Jogar dado", "Ir rumo ao objetivo", avisos e de quem é a vez
-    missionHud.ts     barra da missão no topo, painel de pins (com quem buscou) e botão de som
+    missionHud.ts     barra da missão no topo, botão de pins (anel e "+1"), painel de pins (álbum por eixo, com quem buscou e "Novo!") e botão de som
     dialogue.ts       caixa de diálogo e pergunta
-    cards.ts          cartões (missão, pin, eixo), banner da missão, confirmação, botão de som e janelas com foco preso
+    cards.ts          cartões (missão, pin, eixo), medalha do pin, barra de progresso, banner da missão, confirmação, botão de som e janelas com foco preso
+    celebration.ts    efeitos de comemoração: confete, fogos, raios, estrelinhas, número que conta e animar ao rolar
     edgeArrow.ts      seta na borda da tela apontando o destino
     titleScreen.ts    tela inicial (com o seletor de jogadores) e créditos
     titleScene.ts     cena animada ao fundo da tela inicial
     teamSetup.ts      janela "Quem vai jogar?"
     pauseMenu.ts      botão e menu de pausa
-    endScreen.ts      tela final (pins, quem buscou, acertos de primeira e resumo por eixo)
+    endScreen.ts      tela final (comemoração, placar, o caminho com os pins e quem buscou, e o resumo por eixo)
     howToPlay.ts      janela "Como jogar"
   world/
     layout.ts         mapa da cidade em texto (tipos e alturas), lugares (o acidente) e trechos de rua
@@ -679,7 +711,7 @@ src/
     institutions.ts   cor, ícone e formato de cada instituição
     icons.ts          desenhos dos ícones (placas 3D e interface)
     markers.ts        seta flutuante e anel na porta de cada missão em andamento
-    decor.ts          casas, prédios, árvores, ponte e o desenho dos lugares (o acidente)
+    decor.ts          casas, prédios, árvores, ponte, postes das ruas e o desenho dos lugares (o acidente)
     streetSigns.ts    nome das ruas escrito no chão, placa de número e o endereço em texto
     scene.ts          céu e luzes
 ```

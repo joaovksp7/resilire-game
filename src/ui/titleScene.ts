@@ -58,8 +58,8 @@ const WAVE = `<svg class="cena__onda" viewBox="0 0 2400 40" preserveAspectRatio=
   <path fill="#7cc4ee" d="M0 16 ${'q 50 -16 100 0 t 100 0 '.repeat(12)} V40 H0 Z"/>
 </svg>`;
 
-/** O mesmo personagem do jogo, em caixinhas. A jaqueta vem de --cor-peao. */
-const PAWN = `<svg viewBox="0 0 44 64" focusable="false">
+/** O mesmo personagem do jogo, em caixinhas. A jaqueta vem de --cor-peao. Também usado na tela final. */
+export const PAWN =`<svg viewBox="0 0 44 64" focusable="false">
   <rect x="11" y="56" width="9" height="6" fill="#3a3a3a"/>
   <rect x="24" y="56" width="9" height="6" fill="#3a3a3a"/>
   <rect x="12" y="40" width="8" height="17" fill="#34508a"/>

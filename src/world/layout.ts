@@ -7,7 +7,7 @@
 //   .  grama            #  rua               *  rua na porta de uma instituição
 //   +  praça            ~  rio               =  ponte
 //   :  margem do rio    h  casa              p  prédio
-//   t  árvore
+//   t  árvore            F  fonte (no meio da praça; não é caminhável)
 //   Letras maiúsculas = prédio de instituição (o bloco de letras iguais vira um prédio só):
 //   D  Defesa Civil     B  Bombeiros         E  Escola
 //   U  UBS              A  Abrigo            R  Rádio comunitária
@@ -42,6 +42,7 @@ export type TileKind =
   | 'house'
   | 'building'
   | 'tree'
+  | 'fountain'
   | 'institution'
   | 'place';
 
@@ -64,6 +65,7 @@ export const LEGEND: Readonly<Record<string, LegendEntry>> = {
   h: { kind: 'house' },
   p: { kind: 'building' },
   t: { kind: 'tree' },
+  F: { kind: 'fountain' },
   D: { kind: 'institution', institution: 'defesa-civil' },
   B: { kind: 'institution', institution: 'bombeiros' },
   E: { kind: 'institution', institution: 'escola' },
@@ -82,8 +84,8 @@ export const LAYOUT_TYPES: readonly string[] = [
 // 0         1         2
 // 012345678901234567890123456789
   't.t.tt.t..tt.t.t.tttttt.t.tt.t', //  0  parte alta | mata | morro
-  'th.hh.hhXth.hh.hhtttt.h.t.h.tt', //  1  X = acidente da missão dos Bombeiros
-  '.#######*#########tttt.h.t.h.t', //  2
+  'th.hh.hh.th.hh.hhtttt.h.t.h.tt', //  1
+  '.#################tttt.h.t.h.t', //  2
   '.#hAAAA.h#t.h.t.h#ttth.t.h.th.', //  3
   '.#tAAAA.t#DD.tNN.#ttt.h.th.t.h', //  4
   '.#hAAAAhh#DD.tNN.#tttt.h.t.h.t', //  5
@@ -93,9 +95,9 @@ export const LAYOUT_TYPES: readonly string[] = [
   '.#.HHHHth.t.ht.t.############.', //  9  parte alta (oeste) | centro | baixada | centro
   '.#.HHHHt.EEE.h.hh#.BBh.hhRR.h.', // 10
   '.#.HHHHt.EEE..t.h#.BBhh.hRRth.', // 11
-  '.###*#####*########*#####*###.', // 12  rua principal (corta a baixada)
-  '.#h.tt.hhp.phh#hh#+++++#hh.hh.', // 13
-  '.#t.h.tth.t.ht#th#+++++#UU.th.', // 14
+  '.###*#####*########*#*###*###.', // 12  rua principal (corta a baixada)
+  '.#h.tt.hhp.phh#hh#+++X+#hh.hh.', // 13  X = acidente da missão dos Bombeiros (ao lado da árvore do canto da praça, perto da Rádio)
+  '.#t.h.tth.t.ht#th#++F++#UU.th.', // 14  F = fonte da praça
   '.#tt.h.th.h.th#hh#+++++#UU.hh.', // 15
   '.#t.hh.th.t.ht#t.#######*####.', // 16
   '.#hph.hhp.hph.#h.#hp.hhp.hph..', // 17  beira-rio (parte baixa)

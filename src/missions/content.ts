@@ -10,6 +10,7 @@ import kitJson from '../../content/kit-items.json';
 import missionsJson from '../../content/missions.json';
 import questionsJson from '../../content/questions.json';
 import streetsJson from '../../content/ruas.json';
+import { homeMap, RISK_AREA_IDS, type RiskAreaId } from '../minigames/homeMapScene';
 import { SPOT_IDS, type SpotId } from '../minigames/spotScenes';
 import { buildWordGrid, gridWord } from '../minigames/wordSearchMinigame';
 import { INSTITUTION_IDS, type InstitutionId } from '../world/institutions';
@@ -37,6 +38,7 @@ export const ACTIVITY_TYPES = [
   'memoria',
   'caca-palavras',
   'ligar',
+  'mapa-casa',
 ] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
@@ -123,8 +125,12 @@ interface RawActivity {
   discagem?: RawMoment;
   /** `cena`: os pontos do mapa; `id` liga o texto ao desenho (src/minigames/spotScenes.ts). */
   pontos?: { id: string; nome: string; risco: boolean; explicacao: string }[];
-  /** `cena`: o texto do fim, quando todas as áreas de risco foram achadas. */
+  /** `cena`: o texto do fim, quando todas as áreas de risco foram achadas. `mapa-casa`: quando a casa foi achada. */
   conclusao?: string;
+  /** `mapa-casa`: o nome e a explicação de cada área de risco do mapa; `id` liga ao desenho (src/minigames/homeMapScene.ts). */
+  areas?: { id: string; nome: string; explicacao: string }[];
+  /** `mapa-casa`: a explicação de uma casa que fica fora das áreas de risco. */
+  foraDeRisco?: string;
   /** `mensagens`: o texto dos dois botões. */
   respostas?: { confiar: string; conferir: string };
   /** `mensagens`: as mensagens, na ordem em que chegam. */
@@ -294,6 +300,22 @@ export interface CenaActivity {
   readonly pontos: readonly RiskSpot[];
   readonly conclusao: string;
 }
+/** Uma área de risco do mapa da casa: `id` diz qual parte do mapa ela marca. */
+export interface RiskArea {
+  readonly id: RiskAreaId;
+  readonly nome: string;
+  readonly explicacao: string;
+}
+/** Mapa da casa: o mapa da cidade com as áreas de risco marcadas; o aluno toca na casa dele. */
+export interface MapaCasaActivity {
+  readonly id: string;
+  readonly tipo: 'mapa-casa';
+  readonly titulo: string;
+  readonly instrucao: string;
+  readonly areas: readonly RiskArea[];
+  readonly foraDeRisco: string;
+  readonly conclusao: string;
+}
 /** Uma mensagem do celular: quem mandou, o texto e se dá para confiar. */
 export interface ChatMessage {
   readonly de: string;
@@ -366,7 +388,8 @@ export type Activity =
   | MensagensActivity
   | MemoriaActivity
   | CacaPalavrasActivity
-  | LigarActivity;
+  | LigarActivity
+  | MapaCasaActivity;
 export type KitItem = RawKitItem;
 /** Uma seção da tela de créditos (título e linhas). */
 export type CreditSection = RawCreditSection;
@@ -529,6 +552,37 @@ function checkActivity(a: RawActivity): Activity {
     if (!pontos.some((pt) => pt.risco)) fail('atividades.json', `${where}: nenhum ponto tem "risco": true.`);
     requireText('atividades.json', where, 'conclusao', a.conclusao ?? '');
     return { id: a.id, tipo, titulo, instrucao, pontos: pontos as RiskSpot[], conclusao: a.conclusao as string };
+  }
+
+  if (tipo === 'mapa-casa') {
+    // Uma área no conteúdo para cada área do desenho, nem mais nem menos.
+    const areas = a.areas;
+    if (!Array.isArray(areas)) fail('atividades.json', `${where}: falta "areas" (${RISK_AREA_IDS.join(', ')}).`);
+    areas.forEach((area, i) => {
+      requireText('atividades.json', where, `areas[${i}].id`, area.id);
+      if (!(RISK_AREA_IDS as readonly string[]).includes(area.id)) {
+        fail('atividades.json', `${where}: a área "${area.id}" não existe no mapa. Áreas que existem: ${RISK_AREA_IDS.join(', ')}.`);
+      }
+      if (areas.findIndex((o) => o.id === area.id) !== i) fail('atividades.json', `${where}: a área "${area.id}" aparece duas vezes.`);
+      requireText('atividades.json', where, `areas[${i}].nome`, area.nome);
+      requireText('atividades.json', where, `areas[${i}].explicacao`, area.explicacao);
+    });
+    for (const id of RISK_AREA_IDS) {
+      if (!areas.some((area) => area.id === id)) fail('atividades.json', `${where}: falta a área "${id}" em "areas".`);
+    }
+    requireText('atividades.json', where, 'foraDeRisco', a.foraDeRisco ?? '');
+    requireText('atividades.json', where, 'conclusao', a.conclusao ?? '');
+    // O desenho sai do mapa da cidade: confere aqui, ao abrir o jogo, se as casas continuam no lugar.
+    homeMap();
+    return {
+      id: a.id,
+      tipo,
+      titulo,
+      instrucao,
+      areas: areas as RiskArea[],
+      foraDeRisco: a.foraDeRisco as string,
+      conclusao: a.conclusao as string,
+    };
   }
 
   if (tipo === 'mensagens') {
