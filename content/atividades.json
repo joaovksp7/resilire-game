@@ -494,26 +494,31 @@
       {
         "situacao": "Teve contato com a água da enchente e não está se sentindo bem",
         "cuidado": "Procurar atendimento na UBS",
+        "icone": "ficha",
         "explicacao": "Quem teve contato com a água da enchente e não está se sentindo bem precisa de atendimento."
       },
       {
         "situacao": "A água da enchente pode estar contaminada",
         "cuidado": "Evitar a água da enchente",
+        "icone": "enchente",
         "explicacao": "Uma das doenças é a leptospirose, causada por uma bactéria que vem da urina de rato misturada à água."
       },
       {
         "situacao": "Para evitar doenças depois da enchente",
         "cuidado": "Cuidar da higiene",
+        "icone": "higiene",
         "explicacao": "Depois da enchente, cuidar da higiene ajuda a evitar doenças."
       },
       {
         "situacao": "A vacinação da família está atrasada",
         "cuidado": "Deixar as vacinas em dia na UBS",
+        "icone": "vacina",
         "explicacao": "A UBS também cuida das vacinas. Deixe a vacinação da família em dia."
       },
       {
         "situacao": "Alguém da família toma remédio todo dia",
         "cuidado": "Separar o remédio e uma cópia da receita",
+        "icone": "remedios",
         "explicacao": "Com o remédio e a receita separados para levar, o tratamento não para, mesmo longe de casa."
       }
     ],

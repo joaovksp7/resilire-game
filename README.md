@@ -473,11 +473,12 @@ O desenho do mapa e a posição dos pontos ficam no código (`src/minigames/spot
 }
 ```
 
-**`memoria`** — jogo da memória. As cartas aparecem viradas para baixo e embaralhadas; cada par tem uma carta de situação e uma de cuidado. Duas cartas que formam par ficam viradas e mostram a `explicacao`. Duas que não formam par ficam viradas até o próximo toque (nada vira sozinho depois de um tempo). Sem cronômetro, e conta sempre como acerto de primeira: virar a carta errada faz parte do jogo.
+**`memoria`** — jogo da memória. As cartas aparecem embaralhadas e viradas para cima por 1 segundo, para dar uma olhada, e depois viram para baixo. A grade sempre fecha sem sobrar carta sozinha na última linha. Virada para cima, cada carta mostra o desenho do par (`icone`) grande, no centro, e as duas cartas do par têm a mesma cor, diferente da dos outros pares; cada par tem uma carta de situação e uma de cuidado. Duas cartas que formam par ficam viradas e mostram a `explicacao`. Duas que não formam par ficam viradas até o próximo toque (nada vira sozinho depois de um tempo). Sem cronômetro, e conta sempre como acerto de primeira: virar a carta errada faz parte do jogo.
 
 | Campo | O que é |
 |---|---|
 | `pares` | De 4 a 6 pares, cada um com `situacao` (o texto de uma carta), `cuidado` (o texto da outra carta) e `explicacao` (aparece quando o par é achado). Textos curtos cabem melhor nas cartas |
+| `icone` | Opcional, em cada par: o nome do desenho que aparece nas duas cartas do par quando estão viradas para cima, para ajudar a achar quem combina. Use um desenho diferente em cada par. Os nomes são os mesmos do `icone` da `historia` (`src/minigames/storyIcons.ts`). Sem `icone`, a carta fica sem desenho |
 
 ```json
 {
@@ -489,6 +490,7 @@ O desenho do mapa e a posição dos pontos ficam no código (`src/minigames/spot
     {
       "situacao": "Uma situação",
       "cuidado": "O cuidado certo para ela",
+      "icone": "higiene",
       "explicacao": "Por que esse é o cuidado certo."
     }
   ]

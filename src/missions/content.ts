@@ -133,7 +133,7 @@ interface RawActivity {
    * `memoria`: os pares de situação e `cuidado`. `ligar`: os pares de situação e `resposta`, já
    * ligados certo (o jogo embaralha as letras).
    */
-  pares?: { situacao: string; cuidado?: string; resposta?: string; explicacao: string }[];
+  pares?: { situacao: string; cuidado?: string; resposta?: string; explicacao: string; icone?: string }[];
   /** `caca-palavras`: as palavras, escritas certo (com acento), e a explicação de cada uma. */
   palavras?: { palavra: string; explicacao: string }[];
   todoValidar?: string;
@@ -310,11 +310,15 @@ export interface MensagensActivity {
   readonly respostas: { readonly confiar: string; readonly conferir: string };
   readonly mensagens: readonly ChatMessage[];
 }
-/** Um par do jogo da memória: a carta da situação, a do cuidado e a explicação. */
+/**
+ * Um par do jogo da memória: a carta da situação, a do cuidado e a explicação. `icone`: o desenho
+ * que aparece nas duas cartas do par (src/minigames/storyIcons.ts).
+ */
 export interface MemoryPair {
   readonly situacao: string;
   readonly cuidado: string;
   readonly explicacao: string;
+  readonly icone?: string;
 }
 /** Jogo da memória: achar os pares de situação e cuidado. */
 export interface MemoriaActivity {
@@ -554,6 +558,7 @@ function checkActivity(a: RawActivity): Activity {
       requireText('atividades.json', where, `pares[${i}].situacao`, par.situacao);
       requireText('atividades.json', where, `pares[${i}].cuidado`, par.cuidado ?? '');
       requireText('atividades.json', where, `pares[${i}].explicacao`, par.explicacao);
+      if (par.icone !== undefined) requireText('atividades.json', where, `pares[${i}].icone`, par.icone);
     });
     return { id: a.id, tipo, titulo, instrucao, pares: pares as MemoryPair[] };
   }

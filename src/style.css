@@ -17,6 +17,14 @@
   --cor-errado-fundo: #fff4e5;
   --cor-perigo: #b3261e;
   --cor-veu: rgba(27, 42, 53, 0.45);
+  /* Cores dos pares do jogo da memória (uma por par, até 6). Sem verde nem vermelho, para não
+     confundir com certo e errado; todas com contraste para o desenho branco. */
+  --cor-par-1: #1f5fa8;
+  --cor-par-2: #6b3fa0;
+  --cor-par-3: #b5530f;
+  --cor-par-4: #0f6e6e;
+  --cor-par-5: #a8326b;
+  --cor-par-6: #7a5c00;
   /* Fundo da tela inicial e da tela final: a cidade aparece atrás, mais apagada. */
   --cor-veu-tela: rgba(27, 42, 53, 0.6);
 
@@ -3571,47 +3579,80 @@ body {
 .memoria {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
+/* Carta: tudo centralizado. Virada para cima, a borda e o círculo do desenho ficam na cor do par
+   (`--memoria-cor`, posta em memoryMinigame.ts), a mesma nas duas cartas. */
 .memoria__carta {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  gap: 0.2rem;
-  min-height: 6.5rem;
-  padding: 0.5rem 0.6rem;
-  border: 3px solid var(--cor-borda);
+  gap: 0.4rem;
+  min-height: 10rem;
+  padding: 0.6rem 0.5rem;
+  border: 4px solid var(--cor-borda);
   border-radius: var(--raio);
   background: var(--cor-borda);
   color: #ffffff;
   font: inherit;
   font-size: 0.95rem;
   line-height: 1.25;
-  text-align: left;
+  text-align: center;
   overflow-wrap: break-word;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.memoria__carta:not(.memoria__carta--virada) {
-  align-items: center;
-}
-
 .memoria__verso {
-  font-size: 2rem;
+  font-size: 3rem;
   font-weight: 800;
 }
 
 .memoria__carta--virada {
+  border-color: var(--memoria-cor, var(--cor-borda));
   background: var(--cor-superficie);
   color: var(--cor-texto);
 }
 
+/* Par achado: fundo verde-claro e um ✓ no canto; a borda continua na cor do par. */
 .memoria__carta--par {
-  border-color: var(--cor-certo);
   background: var(--cor-certo-fundo);
+}
+
+.memoria__certo {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--cor-certo);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* O desenho do par, grande, num círculo na cor do par. */
+.memoria__icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  background: var(--memoria-cor, var(--cor-borda));
+  color: #ffffff;
+}
+
+.memoria__icone .icone {
+  width: 2.4rem;
+  height: 2.4rem;
 }
 
 .memoria__tipo {
@@ -3625,9 +3666,15 @@ body {
   font-weight: 700;
 }
 
+/* Tela larga: as colunas vêm do número de cartas (memoryMinigame.ts), para a grade fechar sem sobra,
+   e a janela fica mais larga, para o texto caber em cartas de 4 ou 5 colunas. */
 @media (min-width: 40rem) {
   .memoria {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--memoria-colunas, 2), minmax(0, 1fr));
+  }
+
+  .atividade:has(.memoria) {
+    max-width: 60rem;
   }
 }
 
