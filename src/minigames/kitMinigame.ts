@@ -10,7 +10,7 @@ import { scrollParent } from './matchMinigame';
 const TEXT = {
   backpack: 'Sua mochila',
   shelf: 'Prateleira',
-  empty: 'A mochila está vazia.',
+  empty: 'A mochila está vazia. Toque nos itens ou arraste até aqui.',
   space: (used: number, total: number) => `Espaço usado: ${used} de ${total}`,
   takes: (n: number) => (n === 1 ? '1 espaço' : `${n} espaços`),
   inBackpack: 'Na mochila',
@@ -98,6 +98,29 @@ function reducedMotion(): boolean {
   }
 }
 
+/**
+ * Ordem da prateleira: os itens que não vão na mochila ficam espalhados entre os que vão, para os
+ * certos não aparecerem juntos. Cada item que não vai cai num trecho da prateleira, sorteado lá
+ * dentro; o resto é dos itens que vão, também sorteados. Assim a ordem muda a cada vez, sem padrão
+ * de coluna (a prateleira tem 2 colunas no celular e 5 no computador).
+ */
+export function spreadShelf(items: readonly KitItem[]): KitItem[] {
+  const keep = shuffled(items.filter((item) => item.levar));
+  const leave = shuffled(items.filter((item) => !item.levar));
+  const n = items.length;
+  const spots = new Set<number>();
+  leave.forEach((_, k) => {
+    const from = Math.floor((k * n) / leave.length);
+    const to = Math.floor(((k + 1) * n) / leave.length) - 1;
+    spots.add(from + Math.floor(Math.random() * (to - from + 1)));
+  });
+  const out: KitItem[] = [];
+  let a = 0;
+  let b = 0;
+  for (let p = 0; p < n; p++) out.push(spots.has(p) ? leave[b++] : keep[a++]);
+  return out;
+}
+
 /** Reinicia uma animação de CSS ligada a uma classe (tira, força o recálculo e põe de novo). */
 function replay(node: HTMLElement, className: string): void {
   node.classList.remove(className);
@@ -128,7 +151,7 @@ export class KitMinigame {
   run(theme: KitTheme): Promise<{ firstTry: boolean }> {
     return new Promise((resolve) => {
       const { kit } = this;
-      const shelfOrder = shuffled(kit.itens);
+      const shelfOrder = spreadShelf(kit.itens);
       const chosen = new Set<string>();
       let attempts = 0;
       const used = (): number => kit.itens.reduce((sum, item) => sum + (chosen.has(item.id) ? item.espaco : 0), 0);
@@ -152,10 +175,22 @@ export class KitMinigame {
       const bagTitle = sectionTitle(TEXT.backpack, 'mochila');
       bagTitle.id = uid('kit-mochila');
       bag.setAttribute('aria-labelledby', bagTitle.id);
+      // O desenho da mochila, feito em CSS para esticar até caber os itens: os bolsos dos lados, a alça,
+      // o zíper, a abertura onde os itens ficam (enchendo conforme ocupam espaço) e o bolso da frente.
+      const pack = el('div', 'kit__bolsa');
+      const sides = el('span', 'kit__bolsa-lados');
+      const packBody = el('div', 'kit__bolsa-corpo');
+      const zipper = el('span', 'kit__bolsa-ziper');
+      const pocket = el('span', 'kit__bolsa-bolso');
+      for (const part of [sides, zipper, pocket]) part.setAttribute('aria-hidden', 'true');
+      const opening = el('div', 'kit__bolsa-dentro');
       const chips = el('ul', 'kit__chips');
       const chipById = new Map<string, HTMLButtonElement>();
       const empty = textEl('p', 'kit__vazia', TEXT.empty);
-      bag.append(bagTitle, chips, empty);
+      opening.append(chips, empty);
+      packBody.append(zipper, opening, pocket);
+      pack.append(sides, packBody);
+      bag.append(bagTitle, pack);
 
       /** Até quando ignorar o clique que vem logo depois de um arraste. */
       let ignoreClickUntil = 0;
@@ -223,11 +258,12 @@ export class KitMinigame {
         chipById.clear();
         chips.replaceChildren(
           ...inside.map((item) => {
+            // Dentro da mochila, só o desenho colorido (o nome fica no rótulo e na dica do mouse).
             const chip = el('button', 'kit__chip');
             chip.type = 'button';
             chip.setAttribute('aria-label', TEXT.removeLabel(item.nome));
+            chip.title = item.nome;
             chip.innerHTML = kitIconSvg(item.id);
-            chip.append(textEl('span', 'kit__chip-nome', item.nome));
             chip.addEventListener('click', () => toggle(item, true));
             chipById.set(item.id, chip);
             const li = document.createElement('li');
@@ -237,7 +273,10 @@ export class KitMinigame {
         );
         empty.hidden = inside.length > 0;
         spaceText.textContent = TEXT.space(total, kit.capacidade);
-        fill.style.width = `${Math.min(100, (total / kit.capacidade) * 100)}%`;
+        const full = `${Math.min(100, (total / kit.capacidade) * 100)}%`;
+        fill.style.width = full;
+        // A abertura da mochila vai enchendo de baixo para cima.
+        opening.style.setProperty('--cheio', full);
       };
 
       // ---- Animações: a cópia do item que voa até a mochila ----
@@ -250,12 +289,11 @@ export class KitMinigame {
         return { top: Math.max(0, r.top), bottom: Math.min(window.innerHeight, r.bottom) };
       };
 
-      /** Para onde o item voa: o desenho da mochila ou, se ela está fora da vista, a barra de espaço. */
+      /** Para onde o item voa: a abertura da mochila ou, se ela está fora da vista, a barra de espaço. */
       const bagTarget = (): DOMRect => {
-        const icon = bagTitle.querySelector('svg');
-        const r = icon?.getBoundingClientRect();
+        const r = opening.getBoundingClientRect();
         const area = visibleArea();
-        return r && r.top >= area.top && r.bottom <= area.bottom ? r : bar.getBoundingClientRect();
+        return r.top >= area.top && r.bottom <= area.bottom ? r : bar.getBoundingClientRect();
       };
 
       /** Cópia do item (desenho + nome) que acompanha o dedo ou voa pela tela. Só enfeite: aria-hidden. */
@@ -390,7 +428,8 @@ export class KitMinigame {
           // O rodapé fixo cobre o fim da janela: a borda de baixo é o topo dele.
           const footerTop = footer.getBoundingClientRect().top;
           const bottom = footerTop > area.top && footerTop < area.bottom ? footerTop : area.bottom;
-          if (drag.y < area.top + EDGE_PX) scroller.scrollTop -= EDGE_SPEED_PX;
+          // Em cima da mochila (que fica presa no alto), a tela não rola: é só soltar.
+          if (drag.y < area.top + EDGE_PX && !drag.overBag) scroller.scrollTop -= EDGE_SPEED_PX;
           else if (drag.y > bottom - EDGE_PX) scroller.scrollTop += EDGE_SPEED_PX;
         }
         moveGhost();

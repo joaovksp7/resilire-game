@@ -5,7 +5,7 @@ Jogo educativo para navegador sobre **enchentes e deslizamentos**, para estudant
 - Game design completo: [`prompt-jogo-desastres-climaticos.md`](prompt-jogo-desastres-climaticos.md) (o plano original), [`plano-parte-2.md`](plano-parte-2.md) (até 4 jogadores, em equipe) e [`plano-parte-3.md`](plano-parte-3.md) (uma atividade diferente em cada parada), com o roteiro das cenas em [`Tabuleiro Digital.docx (1).md`](<Tabuleiro Digital.docx (1).md>)
 - Regras para quem desenvolve: [`CLAUDE.md`](CLAUDE.md) / [`AGENTS.md`](AGENTS.md)
 
-> **Status:** Parte 3 concluída (Fases 15 a 21). De 1 a 4 jogadores no mesmo aparelho, em equipe, cada um com o seu peão e a sua missão, passando a vez a cada jogada do dado. São 10 paradas, cada lugar uma vez só, em quatro eixos (Alerta, Preparação, Durante o evento e Depois do evento), com o clima mudando a cada eixo. Cada visita abre com uma carta sobre o que o lugar faz, segue com a conversa e termina numa atividade diferente em cada parada (mochila, história, classificar, ligação, ligar os pontos, jogo da memória e caça-palavras; a Defesa Civil fica com uma pergunta). Os pins são da equipe e mostram quem buscou cada um; o progresso fica salvo. O jogo tem tela inicial, Como jogar, pausa, tela final, créditos e som gerado por código.
+> **Status:** Parte 3 concluída (Fases 15 a 21). De 1 a 4 jogadores no mesmo aparelho, em equipe, cada um com o seu peão e a sua missão, passando a vez a cada jogada do dado. São 10 paradas, cada lugar uma vez só, em quatro eixos (Alerta, Preparação, Durante o evento e Depois do evento), com o clima mudando a cada eixo. Cada visita abre com uma carta sobre o que o lugar faz, segue com a conversa e termina numa atividade diferente em cada parada (mochila, história, classificar, ligação, ligar os pontos, jogo da memória, caça-palavras e cruzadinha; a Defesa Civil fica com uma pergunta). Os pins são da equipe e mostram quem buscou cada um; o progresso fica salvo. O jogo tem tela inicial, Como jogar, pausa, tela final, créditos e som gerado por código.
 >
 > **Antes de publicar:** todo o texto educativo é rascunho e precisa ser validado com a Defesa Civil, e o de saúde e primeiros socorros também com a área da saúde (veja os campos `todoValidar` em `content/`). Os créditos ainda estão "A definir" (veja `content/creditos.json`). Faltam os testes com aparelho de verdade (veja [Antes de publicar](#antes-de-publicar-testes-com-aparelho-de-verdade)).
 
@@ -38,7 +38,8 @@ O modo de teste não entra no `npm run build`: no build publicado, o `?teste` n�
 
 - **Tela inicial:** o nome do jogo sobre uma cena animada desenhada em código (nuvens, sol, garoa leve, rio e os peões pulando, um para cada jogador escolhido). Com `prefers-reduced-motion`, a cena fica parada. Na primeira vez, mostra **Quantos vão jogar?** (de 1 a 4, começando no número da última partida) e **Jogar**. Com 1, vai direto para a cidade. Com 2 ou mais, abre **Quem vai jogar?**, com um campo de nome por jogador (opcional, até 12 letras; vazio vira "Jogador 1", "Jogador 2"…) e a cor do peão. Se já houver progresso, mostra quem está jogando, os pins, **Continuar** e **Novo jogo**; depois de completar tudo, **Ver resultado** e **Jogar de novo**. Novo jogo e Jogar de novo apagam o progresso depois de confirmar e voltam ao seletor. Sempre tem **Como jogar**, **Créditos** e **Som** (liga e desliga). Se o navegador não deixar salvar o progresso, uma linha avisa.
 - **Pausa:** botão ⏸ no alto da tela (ou `Esc`). Tem **Continuar**, **Como jogar**, **Ver resultado** (só depois de completar tudo), **Começar de novo**, **Som** e **Tela inicial**. **Começar de novo** apaga o progresso e volta à tela inicial, já com o seletor. Na pausa e na tela inicial, o personagem e o dado ficam parados.
-- **Pin conquistado:** um cartão de comemoração. A medalha do lugar (com fitinha e aro dourado) entra pulando, com raios girando atrás, estrelinhas e confete, e embaixo vêm a faixa "Pin conquistado!", o acerto de primeira num carimbo com estrela e a barra "Pins: 4 de 10" enchendo. De volta à cidade, o botão de pins pula, solta faíscas e um "+1" desce dele. O anel dourado em volta do alfinete enche conforme os pins chegam.
+- **Pin conquistado:** um cartão de comemoração. A medalha do lugar (com fitinha e aro dourado) entra pulando, com raios girando atrás, estrelinhas e confete, e embaixo vêm a faixa "Pin conquistado!", o acerto de primeira num carimbo com estrela e a barra "Pins: 4 de 10" enchendo. De volta à cidade, o botão de pins pula, solta faíscas e um "+1" desce dele, e o pin do lugar fica colorido, com um pulinho, na **faixa de pins**. O anel dourado em volta do alfinete enche conforme os pins chegam.
+- **Faixa de pins:** embaixo da barra da missão, um pin por missão, na ordem do jogo, com o ícone do lugar e um espacinho entre os eixos. Cinza: ainda falta. Contorno pontilhado na cor do lugar: missão em andamento. Colorido: a equipe já ganhou. Tocar na faixa abre o painel de pins.
 - **Painel de pins:** um álbum com a barra de pins e os pins agrupados por eixo (com "2 de 3" em cada eixo e um ✓ quando o eixo fica completo). Cada pin aparece como conquistado (medalha colorida, com ★ se foi acerto de primeira e, em equipe, quem buscou), em andamento (contorno tracejado na cor do lugar) ou ainda por conquistar ("?"). Os pins que chegaram desde a última vez que o painel abriu ganham a etiqueta **Novo!**, um pulo e confete (só nesta sessão; não fica no progresso salvo). Com 2 ou mais jogadores, mostra também as missões em andamento e quem cuida de cada uma.
 - **Tela final ("Caminho da Prevenção completo!"):** aparece depois da última missão, com fanfarra, chuva de confete e fogos de artifício. No topo, a medalha dourada balança com raios girando atrás (tocar nela solta mais confete), o título entra palavra por palavra e os peões da equipe pulam. Depois vêm o placar (pins e acertos de primeira, contando a partir do zero) e o **caminho**: uma rua que se desenha da Partida à Chegada, com uma placa por eixo e os pins carimbados um a um, cada um com uma notinha musical. Cada parada mostra a missão, o lugar e a atividade feita lá (como "Defesa Civil · Mapa de risco") e ★ se foi acerto de primeira. Por fim, o resumo do que foi aprendido em cada eixo (o campo `aprendizado` de cada missão), com um ✓ em cada tópico. O caminho e o resumo só se animam quando aparecem na tela. Com 2 ou mais jogadores, diz "A equipe completou todas as missões!", mostra os nomes da equipe e quem buscou cada pin, sem ranking nem vencedor. Dá para **Jogar de novo** (volta à tela inicial, já com o seletor) ou **Fechar** e continuar andando pela cidade.
 - **Como jogar:** o objetivo (carta do local, conversa, atividade e pin), o dado, os eixos, **Jogando em grupo**, **As atividades** (tudo por toque, sem arrastar, e pelo teclado) e os controles.
@@ -50,8 +51,8 @@ O modo de teste não entra no `npm run build`: no build publicado, o `?teste` n�
 O personagem anda **por dado**, como num jogo de tabuleiro:
 
 1. Jogue o dado (de 1 a 6). Ele cai rolando ao lado do personagem.
-2. As casas que dá para alcançar com até aquele número de passos ficam destacadas em azul no chão.
-3. Escolha uma delas e o personagem anda casa por casa até lá. Não precisa usar todos os passos.
+2. Os lugares que dá para alcançar com até aquele número de passos ganham **pegadas** no chão: um círculo azul-claro com um par de pegadas virado para o caminho. Na porta da missão, o círculo é amarelo.
+3. Escolha uma das pegadas e o personagem anda um passo por vez até lá. Não precisa usar todos os passos.
 
 Com 2 ou mais jogadores, cada um tem o seu peão e todos começam na porta de casa. Uma vez é uma jogada do dado: ao chegar, a vez passa para o próximo, na ordem da tela inicial. Só o peão da vez anda, e ele tem um anel no chão; a câmera vai até ele e o rodapé mostra de quem é a vez, com o número e a cor do jogador. Peões não bloqueiam o caminho uns dos outros e, na mesma casa, ficam lado a lado.
 
@@ -60,19 +61,19 @@ Cada jogador cuida de uma missão diferente, ao mesmo tempo, na ordem de `missio
 | Ação | Computador | Celular |
 |---|---|---|
 | Jogar o dado | Botão "Jogar dado", `Enter` ou `Espaço` | Tocar em "Jogar dado" |
-| Escolher a casa | Clicar numa casa destacada | Tocar numa casa destacada |
-| Ir até uma instituição | Clicar no prédio (se a porta estiver destacada) | Tocar no prédio |
+| Escolher aonde ir | Clicar numa das pegadas | Tocar numa das pegadas |
+| Ir até uma instituição | Clicar no prédio (se a porta tiver pegadas) | Tocar no prédio |
 | Ir rumo ao objetivo (só teclado) | Depois de jogar o dado, `Tab` até "Ir rumo ao objetivo" e `Enter` | — |
-| Ver os pins | Botão de pins no canto de cima | Tocar no botão de pins |
+| Ver os pins | Faixa de pins (embaixo da barra da missão) ou botão de pins no canto de cima | Tocar na faixa ou no botão de pins |
 | Pausar | Botão de pausa (⏸) ou `Esc` | Tocar no botão de pausa |
 | Ligar ou desligar o som | Botão de som (alto-falante) ou `M` | Tocar no botão de som |
 | Começar de novo | Menu de pausa, ou "Novo jogo" na tela inicial | Menu de pausa, ou "Novo jogo" na tela inicial |
 | Mover a câmera | `W` `A` `S` `D` ou setas | — |
 | Zoom | Roda do mouse | Pinça com dois dedos |
 
-A cada jogada, a câmera volta a seguir o personagem. Toda instituição com missão em andamento tem uma seta flutuando em cima, e a porta dela aparece em amarelo entre as casas destacadas. Quando o destino do jogador da vez está fora da tela, uma seta na borda aponta para onde ir.
+A cada jogada, a câmera volta a seguir o personagem. Toda instituição com missão em andamento tem uma seta flutuando em cima, e a porta dela aparece com pegadas amarelas entre as pegadas do dado. Quando o destino do jogador da vez está fora da tela, uma seta na borda aponta para onde ir.
 
-Telas, menus, diálogos, perguntas, as atividades, cartões e o painel de pins funcionam só com teclado (`Tab`, `Enter`, `Espaço`; `Esc` fecha o painel de pins, a pausa, Como jogar, os créditos e a tela final). No caça-palavras, a grade é uma parada só do `Tab`, e as setas andam pelas letras. Nenhuma atividade precisa de arrastar: toca-se no cartão e depois no lugar.
+Telas, menus, diálogos, perguntas, as atividades, cartões e o painel de pins funcionam só com teclado (`Tab`, `Enter`, `Espaço`; `Esc` fecha o painel de pins, a pausa, Como jogar, os créditos e a tela final). No caça-palavras, a grade é uma parada só do `Tab`, e as setas andam pelas letras. Na cruzadinha, o `Tab` passa pelo campo, por "Conferir" e pelas dicas; `Enter` numa dica leva ao campo, e `Enter` no campo confere. Nenhuma atividade precisa de arrastar: toca-se no cartão e depois no lugar.
 
 ### As missões
 
@@ -88,14 +89,16 @@ São 10 missões, uma em cada instituição, entregues nesta ordem:
 | 6 | Um lugar seguro | Durante o evento | Abrigo (atividade "Verdadeiro ou falso?": frases sobre o abrigo comunitário) |
 | 7 | Cuidar também é prevenir | Depois do evento | UBS (atividade "Jogo da memória": formar pares de situação e cuidado) |
 | 8 | Animal perdido | Depois do evento | Abrigo de animais (atividade "Caça-palavras": achar as palavras dos cuidados com os animais) |
-| 9 | Primeiros socorros | Depois do evento | Hospital (atividade "Caça-palavras": achar as palavras dos primeiros socorros) |
+| 9 | Primeiros socorros | Depois do evento | Hospital (atividade "Cruzadinha": escrever as palavras dos primeiros socorros a partir das dicas) |
 | 10 | Conhecimento que protege | Depois do evento | Escola (atividade "Seguro ou perigoso?": separar atitudes em colunas) |
 
 A ordem é a do roteiro do `Tabuleiro Digital.docx`: uma cena puxa a outra (saindo da rádio, o poste caído; a Defesa Civil manda procurar o abrigo; no abrigo, uma pessoa precisa ir à UBS; saindo da UBS, o animal perdido; a Escola fecha o jogo, depois da enchente). Os `id` das missões não mudaram com a ordem (por isso `m03-abrigo` é a 6ª).
 
-Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: a carta do local (o que aquele lugar faz pela cidade, com o endereço), o banner da missão (hoje, todas as 10 têm; em algumas, com o texto que explica o lugar ao lado da imagem), a conversa com o personagem, a pergunta ou a atividade e o pin.
+Todos os peões começam na porta de casa, então o Jogador 1 faz a visita da Casa logo na primeira vez, sem jogar o dado. Cada visita segue esta ordem: a carta do local (o que aquele lugar faz pela cidade, com o endereço), o banner da missão (hoje, todas as 10 têm; em algumas, com o texto que explica o lugar ao lado da imagem), a conversa com o personagem (com o rosto dele desenhado ao lado da fala, que dá um pulinho a cada fala), a pergunta ou a atividade e o pin.
 
-**A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Avenida dos Ipês, na esquina da praça, ao lado da árvore, perto da Rádio Comunitária, onde um poste caiu em cima de um carro vermelho que saía da rádio (o carro e o poste caído só aparecem enquanto a missão está em andamento; fora dela, o mesmo poste fica em pé na beira da praça, igual aos postes das outras ruas). Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que aparece na explicação antes do celular e também no nome escrito no chão da rua e na placa com o número do lugar; depois o bombeiro chega com a equipe e conversa.
+**A missão dos Bombeiros não é no quartel.** Ela leva ao **local do acidente**, na Avenida dos Ipês, na esquina da praça, ao lado da árvore, perto da Rádio Comunitária, onde um poste caiu em cima de um carro vermelho que saía da rádio (o carro e o poste caído só aparecem enquanto a missão está em andamento; fora dela, o mesmo poste fica em pé na beira da praça, igual aos postes das outras ruas). O carro tem a cabine de vidro, com uma pessoa calma no banco do motorista que acena, o pisca-alerta ligado e os fios do poste caídos no chão (combina com o "fico longe dos fios" da ligação). Sem fogo e sem machucado. Lá a atividade vem **antes** da conversa: primeiro o aluno liga para o 193 e diz o endereço, que aparece na explicação antes do celular e também no nome escrito no chão da rua e na placa com o número do lugar; depois um caminhão dos bombeiros chega pela avenida e estaciona ao lado, o bombeiro Paulo desce, e aí vem a conversa ("Chegamos!"). Com movimento reduzido, o caminhão já aparece parado.
+
+**A cidade tem moradores.** Na chuva, eles andam de guarda-chuva pelas ruas, de um prédio a outro, entram pela porta e saem depois. No "Durante o evento", desviam das ruas alagadas, e alguns vão para o Abrigo e ficam lá até a chuva passar. São 8 no computador e 4 no celular (`PEDESTRIANS`, em [`src/config.ts`](src/config.ts)). Não seguram o toque, não bloqueiam os peões e não entram no save. Com movimento reduzido, ficam parados nas calçadas. O peão de cada jogador também usa capuz e guarda-chuva na cor dele, e os dois fecham quando a chuva para, no "Depois".
 
 ### Ruas e endereços
 
@@ -110,11 +113,11 @@ Toda rua da cidade tem nome, de bicho ou planta do Rio Grande do Sul (`content/r
 | Durante o evento | Chuva forte, o rio transborda (a água fica barrenta) e alaga a parte baixa da cidade (a beira-rio, onde fica a casa do jogador, a baixada no meio da rua principal, a ponte e o outro lado do rio) |
 | Depois do evento | A chuva para, o céu clareia e a água baixa: as ruas da parte baixa voltam a ficar secas |
 
-Ao passar para um novo eixo, o clima muda aos poucos atrás do cartão do eixo. Em "Durante o evento", as ruas alagadas não aparecem entre as casas destacadas pelo dado: o caminho tem que ser pela parte alta. Tocar numa rua alagada mostra um aviso. Quem estiver numa rua que alagou vai para a rua seca mais perto.
+Ao passar para um novo eixo, o clima muda aos poucos atrás do cartão do eixo. Em "Durante o evento", as ruas alagadas não ganham pegadas: o caminho tem que ser pela parte alta. Tocar numa rua alagada mostra um aviso. Quem estiver numa rua que alagou vai para a rua seca mais perto.
 
 O céu atrás da cidade é um degradê feito com a cor do céu de cada eixo. O sol faz sombra de prédios, casas e árvores; como a cidade não se mexe e o sol não anda, a sombra é desenhada uma vez só e não pesa na máquina fraca (os peões e o dado têm uma sombra redonda própria). A água do rio tem ondinhas que correm devagar, e uma seta na cor do jogador flutua em cima do peão da vez.
 
-Para quem pediu menos animação no sistema (`prefers-reduced-motion`), a chuva é mais calma, o clima muda na hora, as ondinhas do rio e a seta do peão ficam paradas, os pins aparecem sem animação, o cartão do pin, o painel de pins e a tela final não têm confete, fogos nem movimento (o placar já mostra o número final e o caminho aparece inteiro) e a cena da tela inicial fica parada. No celular, o confete cai pela metade. No celular, a chuva tem menos gotas, para não pesar. As cores, a luz, o nível e a cor da água e a quantidade de chuva de cada eixo ficam em [`src/config.ts`](src/config.ts) (`CLIMATE` e `RAIN`); o degradê do céu em `RENDER`, a sombra em `SHADOW` e as ondinhas em `WATER`.
+Para quem pediu menos animação no sistema (`prefers-reduced-motion`), a chuva é mais calma, o clima muda na hora, as ondinhas do rio e a seta do peão ficam paradas, o guarda-chuva abre e fecha na hora, os moradores ficam parados nas calçadas, o pisca-alerta e as luzes do caminhão ficam acesos sem piscar, a pessoa no carro fica com a mão levantada, o caminhão dos bombeiros já aparece parado, os pins aparecem sem animação, o cartão do pin, o painel de pins e a tela final não têm confete, fogos nem movimento (o placar já mostra o número final e o caminho aparece inteiro) e a cena da tela inicial fica parada. No celular, o confete cai pela metade. No celular, a chuva tem menos gotas, para não pesar. As cores, a luz, o nível e a cor da água e a quantidade de chuva de cada eixo ficam em [`src/config.ts`](src/config.ts) (`CLIMATE` e `RAIN`); o degradê do céu em `RENDER`, a sombra em `SHADOW` e as ondinhas em `WATER`.
 
 ### Som
 
@@ -184,7 +187,7 @@ O que só dá para conferir com aparelho e pessoas de verdade:
 
 | O quê | Como conferir | O que esperar |
 |---|---|---|
-| Celular (Android e iPhone) | Abrir o jogo no navegador do celular, na vertical, e fazer algumas visitas | Tudo cabe na tela sem rolar para o lado. Cada atividade se faz só tocando. As letras do caça-palavras (cerca de 35px a 360px de largura) dão para tocar sem errar |
+| Celular (Android e iPhone) | Abrir o jogo no navegador do celular, na vertical, e fazer algumas visitas | Tudo cabe na tela sem rolar para o lado. Cada atividade se faz só tocando. As letras do caça-palavras (cerca de 35px a 360px de largura) dão para tocar sem errar. Na cruzadinha, com o teclado da tela aberto, a dica e o campo de escrever continuam à vista |
 | Chromebook da escola | Jogar no Chrome do Chromebook, com e sem a tela de toque | A cidade não trava, nem com a chuva forte de "Durante o evento" (meta: no mínimo 30 fps) |
 | Computador fraco do laboratório | O mesmo do Chromebook | O mesmo do Chromebook |
 | Leitor de tela | NVDA (Windows), TalkBack (Android) ou ChromeVox (Chromebook): fazer uma visita inteira | Lê a carta, as falas, cada botão e o resultado de cada atividade |
@@ -193,7 +196,7 @@ O que só dá para conferir com aparelho e pessoas de verdade:
 
 **Estimativa do tempo da partida:**
 - Na partida automática com 4 jogadores, foram 69 jogadas de dado e 10 visitas.
-- Contando uns 7 segundos por jogada (jogar, escolher a casa e andar) e de 1,5 a 2,5 minutos por visita (carta, conversa e atividade), a partida fica entre **23 e 33 minutos**.
+- Contando uns 7 segundos por jogada (jogar, escolher a pegada e andar) e de 1,5 a 2,5 minutos por visita (carta, conversa e atividade), a partida fica entre **23 e 33 minutos**.
 - Isso pode passar da meta. A medição com alunos decide se é preciso encurtar alguma coisa.
 
 ## Como editar o conteúdo
@@ -218,7 +221,7 @@ Uma lista com as 10 instituições do mapa (os `id` são fixos: `defesa-civil`, 
 | `id` | Id fixo da instituição (não mudar) |
 | `nome` | Nome que aparece no jogo (ex.: `"Defesa Civil"`) |
 | `nomeComPreposicao` | O nome com "na/no/em", para frases como "Você está **na Defesa Civil**" |
-| `personagem.nome` | Nome de quem conversa com o jogador |
+| `personagem.nome` | Nome de quem conversa com o jogador. O rosto dele é desenhado no código ([`src/ui/avatars.ts`](src/ui/avatars.ts)), ligado pelo `id` da instituição: trocar o nome não muda o desenho |
 | `personagem.funcao` | Função, que aparece embaixo do nome (ex.: `"agente da Defesa Civil"`) |
 | `carta` | Texto curto sobre o que o lugar faz. Aparece numa carta, com o ícone e a cor da instituição, no começo de cada visita, antes da conversa |
 
@@ -303,7 +306,7 @@ Uma lista de atividades. Uma missão com `atividade` no lugar da `pergunta` abre
 | Campo | O que é |
 |---|---|
 | `id` | Id da atividade (ex.: `"a02-mochila"`) |
-| `tipo` | Qual atividade é: `mochila`, `ordenar`, `classificar`, `historia`, `chamada`, `cena`, `mensagens`, `memoria`, `caca-palavras`, `ligar` ou `mapa-casa` |
+| `tipo` | Qual atividade é: `mochila`, `ordenar`, `classificar`, `historia`, `chamada`, `cena`, `mensagens`, `memoria`, `caca-palavras`, `cruzadinha`, `ligar` ou `mapa-casa` |
 | `titulo`, `instrucao` | O título e a instrução que aparecem no alto da tela (menos na `mochila`) |
 
 Os outros campos dependem do tipo. Em todos, errar não reprova: o jogo mostra a explicação e deixa tentar de novo, e conta como acerto de primeira quando a primeira conferida já está certa.
@@ -527,6 +530,32 @@ Se as palavras não couberem num dos dois formatos, o jogo avisa ao abrir.
 }
 ```
 
+**`cruzadinha`** — cruzadinha. O jogo monta a grade sozinho: cada palavra cruza outra numa letra igual, uma na horizontal e a outra na vertical, e as palavras não encostam de lado. Fica a grade mais compacta, com no máximo 10 colunas, para caber no celular. A grade sai sempre igual para as mesmas palavras. Os números da grade vão na ordem de leitura, e as dicas aparecem em dois grupos, "Horizontais" e "Verticais".
+
+O aluno toca numa dica ou numa palavra da grade, escreve a palavra num campo e toca em "Conferir" (ou aperta `Enter`). A grade se completa enquanto ele escreve, e acento, cedilha, hífen e maiúscula não contam: "imobilizacao" vale IMOBILIZAÇÃO. Em cima do campo, quadradinhos mostram as letras da palavra, e as que já estão na grade aparecem em verde, como ajuda. A palavra certa fica verde e mostra a sua `explicacao`. A palavra errada mostra uma dica para tentar de novo. Com letras a menos ou a mais, o jogo só avisa o tamanho, e isso não conta como tentativa. Conta como acerto de primeira quando nenhuma palavra conferida estava errada.
+
+| Campo | O que é |
+|---|---|
+| `palavras` | De 3 a 8 palavras, cada uma com `palavra`, `dica` (o texto da dica, que aparece na lista e em cima do campo) e `explicacao` (aparece quando o aluno acerta). **Escreva a palavra certo, com acento e hífen**: a lista mostra assim, e a grade usa a mesma palavra sem acento e sem hífen. Cada palavra tem de 3 a 12 letras, só letras e hífen (sem espaço ou número), e não pode aparecer duas vezes. **Cada palavra precisa ter uma letra igual a alguma outra da lista**, para as duas se cruzarem |
+
+Se as palavras não se cruzarem, ou não couberem em 10 colunas, o jogo avisa ao abrir.
+
+```json
+{
+  "id": "a10-cruzadinha",
+  "tipo": "cruzadinha",
+  "titulo": "Cruzadinha: primeiros socorros",
+  "instrucao": "Toque numa palavra da grade ou numa dica, escreva a palavra e confira.",
+  "palavras": [
+    {
+      "palavra": "SOCORRO",
+      "dica": "A dica que leva à palavra.",
+      "explicacao": "O que esta palavra quer dizer aqui."
+    }
+  ]
+}
+```
+
 **`ligar`** — ligar os pontos. À esquerda ficam as situações, numeradas na ordem do arquivo (1, 2, 3...); à direita, as respostas, com letras (A, B, C...). **A ordem das letras é sorteada cada vez que a atividade abre**, então o 1 não liga sempre no A. O aluno arrasta de um card até o do outro lado (com o dedo ou o mouse; uma linha tracejada segue o arraste e o card de destino fica destacado), ou toca num número e depois na letra (ou o contrário). Arrastar nunca é obrigatório: o toque e o teclado fazem tudo. No celular, o dedo em cima de um card arrasta e não rola a tela; para rolar, desliza-se fora dos cards, e durante o arraste a tela rola sozinha perto da borda de cima ou de baixo. Ligados, uma linha liga os dois, e o número também mostra a letra escrita ("→ B"). Cada letra liga com um número só, e tocar de novo num ponto já ligado troca a ligação. Ao conferir, cada ligação errada mostra a `explicacao` do seu número e é desfeita; as certas ficam.
 
 | Campo | O que é |
@@ -576,12 +605,12 @@ O desenho sai do mapa da cidade ([`src/world/layout.ts`](src/world/layout.ts)): 
 
 ### `kit-items.json` — atividade da mochila de emergência (tipo `mochila`)
 
-O jogador toca nos itens da prateleira para colocar ou tirar da mochila. A mochila tem espaço exato para **todos os itens com `"levar": true`, e só eles**: cada item que não é prioridade ocupa o lugar de um útil. Ao fechar a mochila, o jogo mostra o que faltou, o que não precisava levar e o que ficou bom, com a `explicacao` de cada item. Se não estiver tudo certo, o jogador arruma de novo; conta como acerto de primeira quando a primeira mochila fechada já está certa.
+O jogador toca nos itens da prateleira (ou arrasta até a mochila desenhada, que fica presa no alto da janela enquanto a prateleira rola) para colocar ou tirar da mochila. A mochila tem espaço exato para **todos os itens com `"levar": true`, e só eles**: cada item que não é prioridade ocupa o lugar de um útil. Ao fechar a mochila, o jogo mostra o que faltou, o que não precisava levar e o que ficou bom, com a `explicacao` de cada item. Se não estiver tudo certo, o jogador arruma de novo; conta como acerto de primeira quando a primeira mochila fechada já está certa.
 
 Tem duas partes:
 
 - **`mochila`**: o `titulo` e a `instrucao` que aparecem no alto da tela da atividade.
-- **`itens`**: a lista de itens (aparecem embaralhados na prateleira).
+- **`itens`**: a lista de itens. Aparecem embaralhados na prateleira, com os itens que não são prioridade espalhados entre os úteis (nunca os úteis todos juntos). Quanto mais itens com `"levar": false`, mais difícil a atividade.
 
 | Campo do item | O que é |
 |---|---|
@@ -591,7 +620,7 @@ Tem duas partes:
 | `levar` | `true` = é útil e precisa ir na mochila; `false` = não é prioridade ou atrapalha |
 | `explicacao` | Uma frase curta sobre o item, mostrada no resultado |
 
-Para mudar o tamanho da mochila, mude o `espaco` dos itens úteis: o espaço total é a soma deles. Os desenhos dos itens ficam em [`src/minigames/kitIcons.ts`](src/minigames/kitIcons.ts), pelo `id`. Um item novo, sem desenho próprio, aparece com o desenho de uma caixa.
+Para mudar o tamanho da mochila, mude o `espaco` dos itens úteis: o espaço total é a soma deles. Os desenhos coloridos dos itens ficam em [`src/minigames/kitIcons.ts`](src/minigames/kitIcons.ts) (`KIT_ART`), pelo `id`. Um item novo, sem desenho próprio, aparece com o desenho de uma caixa: peça a quem programa para desenhar o item lá.
 
 ### `ruas.json` — nomes das ruas
 
@@ -673,8 +702,9 @@ src/
     messagesMinigame.ts atividade "mensagens" (confiável ou boato, num celular)
     memoryMinigame.ts atividade "memoria" (jogo da memória, pares de situação e cuidado)
     wordSearchMinigame.ts atividade "caca-palavras" (monta a grade e confere as palavras achadas)
+    crosswordMinigame.ts atividade "cruzadinha" (monta a grade cruzando as palavras e confere o que o aluno escreve)
     matchMinigame.ts  atividade "ligar" (ligar os pontos: números e letras sorteadas, com linhas)
-    kitIcons.ts       desenhos dos itens da mochila
+    kitIcons.ts       desenhos dos itens da mochila (coloridos na atividade; de uma cor só nas cenas)
     storyIcons.ts     desenhos das alternativas da "historia" (campo "icone")
   player/
     character.ts      personagem low-poly e animação de andar
@@ -684,12 +714,13 @@ src/
     pathfinding.ts    casas alcançáveis com o dado e caminho na grade de ruas (4 direções)
     dice.ts           dado 3D (pintas desenhadas em código) e a animação de rolar
     diceTurn.ts       a jogada do peão da vez: jogar o dado → escolher casa → andar
-    reachHighlight.ts destaques azuis das casas alcançáveis
+    reachHighlight.ts pegadas no chão nos lugares alcançáveis com o dado (viradas para o caminho)
     clickToMove.ts    descobre o que foi tocado na tela (chão ou prédio)
   ui/
     diceHud.ts        botão "Jogar dado", "Ir rumo ao objetivo", avisos e de quem é a vez
-    missionHud.ts     barra da missão no topo, botão de pins (anel e "+1"), painel de pins (álbum por eixo, com quem buscou e "Novo!") e botão de som
-    dialogue.ts       caixa de diálogo e pergunta
+    missionHud.ts     barra da missão no topo, faixa dos pins (um por missão, colorido quando ganho), botão de pins (anel e "+1"), painel de pins (álbum por eixo, com quem buscou e "Novo!") e botão de som
+    dialogue.ts       caixa de diálogo e pergunta, com o rosto de quem fala
+    avatars.ts        rostos dos personagens (um por instituição), desenhados em SVG
     cards.ts          cartões (missão, pin, eixo), medalha do pin, barra de progresso, banner da missão, confirmação, botão de som e janelas com foco preso
     celebration.ts    efeitos de comemoração: confete, fogos, raios, estrelinhas, número que conta e animar ao rolar
     edgeArrow.ts      seta na borda da tela apontando o destino
@@ -711,7 +742,8 @@ src/
     institutions.ts   cor, ícone e formato de cada instituição
     icons.ts          desenhos dos ícones (placas 3D e interface)
     markers.ts        seta flutuante e anel na porta de cada missão em andamento
-    decor.ts          casas, prédios, árvores, ponte, postes das ruas e o desenho dos lugares (o acidente)
+    decor.ts          casas, prédios, árvores, ponte, postes das ruas e o desenho dos lugares (o acidente, com o carro, os fios e o caminhão dos bombeiros)
+    pedestrians.ts    moradores andando de um prédio a outro (só enfeite: não entram no save)
     streetSigns.ts    nome das ruas escrito no chão, placa de número e o endereço em texto
     scene.ts          céu e luzes
 ```

@@ -246,7 +246,7 @@
       "descricao": "Muita gente se machucou durante o temporal. Vá até o hospital e aprenda como ajudar até o socorro chegar.",
       "instituicao": "hospital",
       "dialogo": "d10-primeiros-socorros",
-      "atividade": "a10-caca-palavras",
+      "atividade": "a10-cruzadinha",
       "aprendizado": "Quando alguém se machuca com gravidade, ligue para o SAMU no 192. Até o socorro chegar, os primeiros socorros fazem diferença, e eles se aprendem num curso, com quem sabe ensinar.",
       "banner": {
         "arquivo": "m10-hospital.jpg",

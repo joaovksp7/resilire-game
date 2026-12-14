@@ -2,7 +2,7 @@
   "mochila": {
     "titulo": "Monte sua mochila de emergência",
     "instrucao": "Toque nos itens da prateleira ou arraste até a mochila para colocar. O espaço é limitado: leve só o que ajuda numa emergência.",
-    "todoValidar": "Lista de itens, espaço de cada um e explicações em rascunho: validar com a Defesa Civil."
+    "todoValidar": "Lista de itens, espaço de cada um e explicações em rascunho: validar com a Defesa Civil. Os 5 últimos itens que não vão na mochila (televisão, ferro de passar, porta-retrato de vidro, bola de futebol e caixa de som) entraram depois dos testes com alunos, para ter mais alternativas erradas, e seguem as categorias que o seu Valdir cita no diálogo d02 (objetos pesados, eletrodomésticos e coisas de vidro): confirmar se servem e se as explicações estão boas."
   },
   "itens": [
     {
@@ -109,6 +109,41 @@
       "espaco": 2,
       "levar": false,
       "explicacao": "Coisas de vidro podem quebrar no caminho e machucar."
+    },
+    {
+      "id": "televisao",
+      "nome": "Televisão",
+      "espaco": 3,
+      "levar": false,
+      "explicacao": "A televisão é grande, pesada e precisa de tomada. Não ajuda numa emergência."
+    },
+    {
+      "id": "ferro-de-passar",
+      "nome": "Ferro de passar roupa",
+      "espaco": 2,
+      "levar": false,
+      "explicacao": "O ferro de passar é um eletrodoméstico: pesa na mochila e precisa de tomada."
+    },
+    {
+      "id": "porta-retrato",
+      "nome": "Porta-retrato de vidro",
+      "espaco": 1,
+      "levar": false,
+      "explicacao": "O vidro do porta-retrato pode quebrar no caminho e machucar alguém."
+    },
+    {
+      "id": "bola-de-futebol",
+      "nome": "Bola de futebol",
+      "espaco": 2,
+      "levar": false,
+      "explicacao": "A bola ocupa espaço na mochila e não ajuda numa emergência."
+    },
+    {
+      "id": "caixa-de-som",
+      "nome": "Caixa de som",
+      "espaco": 3,
+      "levar": false,
+      "explicacao": "A caixa de som é pesada e ocupa muito espaço. Para ouvir as informações oficiais, quem ajuda é o rádio a pilha."
     }
   ]
 }

@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.log
 .DS_Store
+
+# Prints de conferência das fases (gerados na hora, não vão para o git)
+prints/

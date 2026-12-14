@@ -178,9 +178,10 @@ export const TEAM = {
   ringOuter: 0.62,
   /**
    * Seta na cor do jogador em cima do peão da vez (com 1 jogador também: ajuda a achar o peão no celular).
-   * Altura da ponta acima dos pés e quanto ela sobe e desce (parada com prefers-reduced-motion).
+   * Altura da ponta acima dos pés (acima do guarda-chuva aberto) e quanto ela sobe e desce
+   * (parada com prefers-reduced-motion).
    */
-  arrowHeight: 1.8,
+  arrowHeight: 2.3,
   arrowBob: 0.14,
   /** Sobe e desce por segundo. */
   arrowRate: 1.2,
@@ -199,6 +200,53 @@ export const PLAYER = {
   hopHeight: 0.18,
   /** Tolerância do toque: aceita uma casa destacada a até esta distância (em tiles) do ponto tocado. */
   tapTolerance: 0.9,
+} as const;
+
+/** Guarda-chuva dos peões e dos moradores: abre com chuva e fecha quando ela para (no "Depois"). */
+export const UMBRELLA = {
+  /** Com menos chuva que isso (de 0 a 1, como em CLIMATE), o guarda-chuva fecha. */
+  rainThreshold: 0.05,
+  /** Quanto tempo leva para abrir ou fechar (segundos). Com prefers-reduced-motion, na hora. */
+  seconds: 0.6,
+} as const;
+
+/**
+ * Moradores andando pela cidade (src/world/pedestrians.ts): só enfeite. Não seguram o toque, não
+ * barram os peões e não entram no save. Com prefers-reduced-motion, ficam parados nas calçadas.
+ */
+export const PEDESTRIANS = {
+  /** Quantos no computador e quantos no celular e no tablet (tela de toque), para não pesar. */
+  count: 8,
+  countMobile: 4,
+  /** Velocidade (unidades do mundo por segundo) e passos por segundo. */
+  speed: 1.5,
+  stepRate: 2,
+  /** Distância do meio da rua: andam pela beira, longe dos peões, que vão pelo meio (e sem encostar no guarda-corpo da ponte). */
+  sideOffset: 0.5,
+  /** Tamanho, perto do tamanho dos peões. */
+  scale: 0.9,
+  /** Quanto tempo ficam dentro de um prédio antes de sair de novo (segundos). */
+  insideMin: 3,
+  insideMax: 9,
+  /** Na porta, somem (ao entrar) e aparecem (ao sair) nesta distância (unidades do mundo). */
+  doorFade: 0.7,
+  /** No "Durante", a chance de um morador ir para o abrigo. Lá, fica até a chuva passar. */
+  shelterChance: 0.5,
+  /** No máximo esta fração dos moradores fica no abrigo: os outros seguem andando pela parte alta. */
+  shelterMaxShare: 0.5,
+} as const;
+
+/** A cena do acidente (missão dos Bombeiros): pisca-alerta, aceno e o caminhão dos bombeiros. */
+export const ACCIDENT = {
+  /** Piscadas por segundo do pisca-alerta do carro e das luzes do caminhão (acesas, paradas, com prefers-reduced-motion). */
+  blinkRate: 1.4,
+  /** Acenos por segundo da pessoa no carro (o braço fica levantado, parado, com prefers-reduced-motion). */
+  waveRate: 1.1,
+  /** Velocidade do caminhão chegando (unidades do mundo por segundo) e quantos tiles de rua ele anda até parar. */
+  truckSpeed: 5,
+  truckApproachTiles: 5,
+  /** Depois de parar, um instante antes da conversa (segundos). */
+  truckPause: 0.5,
 } as const;
 
 export const DICE = {

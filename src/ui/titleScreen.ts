@@ -2,7 +2,7 @@ import { GAME_NAME, TEAM } from '../config';
 import type { CreditSection } from '../missions/content';
 import { createTeam, type Team, teamLabel } from '../player/team';
 import { confirmRestart, openModal, screenTitle, type SoundSwitch, soundButton, textEl, uid, uiButton } from './cards';
-import { showHowToPlay } from './howToPlay';
+import { howToPlayCard, showHowToPlay } from './howToPlay';
 import { createTitleScene } from './titleScene';
 import { showTeamSetup } from './teamSetup';
 
@@ -150,7 +150,8 @@ function playerCountSelector(initial: number, onChange: (count: number) => void)
 }
 
 /**
- * Tela inicial: nome do jogo, quantos vão jogar, Jogar/Continuar, Novo jogo, Como jogar, Créditos e Som.
+ * Tela inicial: nome do jogo, quantos vão jogar, Jogar/Continuar, Novo jogo, Como jogar, Créditos e Som,
+ * com o painel "Como jogar" (passos e controles desenhados) ao lado.
  * Tem cena própria ao fundo (titleScene.ts); enquanto a tela está aberta, o jogo fica parado e a cidade não é desenhada (ver `isOpen`).
  */
 export class TitleScreen {
@@ -212,9 +213,14 @@ export class TitleScreen {
     screen.append(menu);
     if (!opts.persistent) screen.append(textEl('p', 'inicio__aviso', TEXT.notSaved));
 
+    // O menu e, ao lado (embaixo, no celular em pé), o painel "Como jogar".
+    const row = document.createElement('div');
+    row.className = 'inicio__linha';
+    row.append(screen, howToPlayCard());
+
     const content = document.createElement('div');
     content.className = 'abertura__conteudo';
-    content.append(heading, screen);
+    content.append(heading, row);
     const opening = document.createElement('div');
     opening.className = 'abertura';
     opening.append(scene.element, content);

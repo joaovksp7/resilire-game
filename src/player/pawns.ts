@@ -10,7 +10,7 @@ import {
   RingGeometry,
   Vector3,
 } from 'three';
-import { CAMERA, TEAM } from '../config';
+import { CAMERA, TEAM, UMBRELLA } from '../config';
 import type { CityMap } from '../world/cityMap';
 import { Character, prefersReducedMotion } from './character';
 import { type ArriveListener, Player } from './player';
@@ -55,6 +55,10 @@ export class Pawns {
   readonly object = new Group();
   private readonly map: CityMap;
   private readonly pool: readonly Player[];
+  /** O boneco de cada peão (mesma ordem do `pool`): capuz e guarda-chuva. */
+  private readonly characters: readonly Character[];
+  /** Se os guarda-chuvas estão (ou estão indo para) abertos; null antes da primeira chuva informada. */
+  private raining: boolean | null = null;
   private readonly ring: Mesh;
   private readonly ringMaterial = new MeshBasicMaterial({ depthTest: false, depthWrite: false });
   private readonly arrow = new Group();
@@ -70,7 +74,8 @@ export class Pawns {
   constructor(map: CityMap, team: Team) {
     this.map = map;
     this.object.name = 'peoes';
-    this.pool = TEAM.colors.map((color) => new Player(map, new Character(color)));
+    this.characters = TEAM.colors.map((color) => new Character(color));
+    this.pool = this.characters.map((character) => new Player(map, character));
     for (const pawn of this.pool) {
       this.object.add(pawn.object);
       pawn.object.traverse((part) => {
@@ -185,6 +190,18 @@ export class Pawns {
     if (this.members.length < 2) return;
     this.turn = this.nextIndex;
     this.emitTurn();
+  }
+
+  /**
+   * Abre ou fecha os guarda-chuvas conforme a chuva agora (de 0 a 1, como `Rain.intensity`): fecham
+   * quando ela para, no "Depois". Na primeira vez e com `instant` (tela inicial aberta), muda na hora.
+   */
+  setRain(intensity: number, instant = false): void {
+    const raining = intensity >= UMBRELLA.rainThreshold;
+    if (raining === this.raining && !instant) return;
+    const now = instant || this.raining === null;
+    this.raining = raining;
+    for (const character of this.characters) character.setRain(raining, now);
   }
 
   update(dt: number): void {

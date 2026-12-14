@@ -1,5 +1,6 @@
 import {
   Box3,
+  CatmullRomCurve3,
   ConeGeometry,
   CylinderGeometry,
   type BufferGeometry,
@@ -11,10 +12,14 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   Quaternion,
+  SphereGeometry,
+  TubeGeometry,
   Vector3,
 } from 'three';
+import { ACCIDENT, PLAYER } from '../config';
+import { prefersReducedMotion } from '../player/character';
 import { PartBuilder } from './buildings';
-import { type CityMap, type PlaceSite, tileNoise } from './cityMap';
+import { type CityMap, type PlaceSite, type Side, tileNoise } from './cityMap';
 import { FadeableInstances, type Fader, TALL_CELL_COVER_POINTS } from './fade';
 import { type PlaceId, STREETS } from './layout';
 import { enableShadows } from './scene';
@@ -548,6 +553,14 @@ function createPole(lit: boolean): Group {
   return pole;
 }
 
+/** Do lugar para a rua (x, z), pelo lado da porta. */
+const TO_STREET: Record<Side, readonly [number, number]> = {
+  north: [0, -1],
+  south: [0, 1],
+  east: [1, 0],
+  west: [-1, 0],
+};
+
 /**
  * Onde ficam o carro e o poste do acidente, num lugar com a porta para a rua. O carro fica de lado
  * para a rua; o poste, em pé na beira da rua, um pouco para o lado do carro, com a luminária para a rua.
@@ -555,7 +568,7 @@ function createPole(lit: boolean): Group {
 function accidentSpot(map: CityMap, site: PlaceSite) {
   const cx = map.colToX((site.minCol + site.maxCol + 1) / 2);
   const cz = map.rowToZ((site.minRow + site.maxRow + 1) / 2);
-  const toStreet = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[site.doorSide];
+  const toStreet = TO_STREET[site.doorSide];
   const carYaw = toStreet[0] === 0 ? 0 : Math.PI / 2; // de lado para a rua
   // A frente do carro (+x no desenho dele), no mundo.
   const ahead = [Math.cos(carYaw), -Math.sin(carYaw)];
@@ -649,6 +662,204 @@ function createStreetPoles(map: CityMap): Group {
 /** O ângulo do poste caído com o chão: a ponta passa por cima do capô e se apoia no teto do carro. */
 const FALLEN_POLE_TILT = (35 * Math.PI) / 180;
 
+/** Carro do acidente: vermelho, como no banner. A cabine é de vidro, para ver quem está lá dentro. */
+const CAR = {
+  red: 0xc62f2f,
+  glass: 0x9cc7ea,
+  tire: 0x2b2b2b,
+  /** Cabine: largura (em x), fundo (em z), meio (em x) e alturas da base e do teto. */
+  cabinW: 0.85,
+  cabinD: 0.74,
+  cabinX: -0.08,
+  cabinBase: 0.58,
+  cabinTop: 0.92,
+} as const;
+const HAZARD_ON = 0xffb21f;
+const HAZARD_OFF = 0x6b4a14;
+const WIRE = 0x1f2326;
+/** Quem dirige: calma, sentada no banco do motorista (na frente, do lado esquerdo do carro). */
+const DRIVER = { skin: 0xc68642, hair: 0x2e2019, shirt: 0x3f7fbf, x: 0.1, z: -0.17 } as const;
+/** O braço que acena: inclinação de descanso e quanto vai de um lado a outro (radianos). */
+const WAVE_REST = 0.35;
+const WAVE_SWING = 0.4;
+/** As cores do Paulo, as mesmas do busto dele na conversa (src/ui/avatars.ts). */
+const FIREFIGHTER = { skin: 0xd9a06b, uniform: 0x34414f, stripe: 0xe3ef4c, helmet: 0xd64541, boots: 0x22272d } as const;
+const TRUCK = {
+  red: 0xc8282a,
+  door: 0xa51f22,
+  stripe: 0xf2f2f2,
+  chassis: 0x34383c,
+  glass: 0x9cc7ea,
+  ladder: 0xc9ced3,
+  bumper: 0x9aa0a6,
+  headlight: 0xfff3c4,
+  lampOn: 0xff3b30,
+  lampOff: 0x6e1d1a,
+  /** Distância entre os eixos das rodas (para inclinar na ladeira). */
+  wheelBase: 1.7,
+} as const;
+/** Onde o caminhão para: tantas unidades da porta, pela rua, e um pouco para o lado de lá dela. */
+const TRUCK_PARK = 3.3;
+const TRUCK_OUT = 0.2;
+/** Tiles de rua reta que o caminhão precisa ao lado da porta para estacionar. */
+const TRUCK_MIN_RUN = 3;
+/** O Paulo fica ao lado da cabine do caminhão, do lado do acidente. */
+const FIREFIGHTER_AHEAD = 1.05;
+const FIREFIGHTER_SIDE = 0.55;
+/** Tempo para o Paulo descer do caminhão (segundos). */
+const FIREFIGHTER_SECONDS = 0.35;
+
+/** Lataria, colunas e moldura do teto (a cabine é de vidro), vidro e as 4 luzes do pisca-alerta. */
+function carParts(): { body: BufferGeometry; glass: BufferGeometry; hazards: BufferGeometry } {
+  const { cabinW: w, cabinD: d, cabinX: cx, cabinBase: base, cabinTop: top } = CAR;
+  const b = new PartBuilder();
+  b.box(1.6, 0.42, 0.82, 0, 0.16, 0, CAR.red);
+  for (const [sx, sz] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ]) {
+    b.box(0.05, top - base, 0.05, cx + sx * (w / 2 - 0.025), base, sz * (d / 2 - 0.025), CAR.red);
+  }
+  for (const sz of [-1, 1]) b.box(w, 0.035, 0.05, cx, top - 0.035, sz * (d / 2 - 0.025), CAR.red);
+  for (const sx of [-1, 1]) b.box(0.05, 0.035, d, cx + sx * (w / 2 - 0.025), top - 0.035, 0, CAR.red);
+  for (const [wx, wz] of [
+    [-0.5, 0.42],
+    [0.5, 0.42],
+    [-0.5, -0.42],
+    [0.5, -0.42],
+  ]) {
+    b.add(new CylinderGeometry(0.17, 0.17, 0.12, 10), CAR.tire, wx, 0.17, wz, Math.PI / 2);
+  }
+  const glass = new PartBuilder().box(w - 0.03, top - base - 0.02, d - 0.03, cx, base, 0, CAR.glass).build();
+  // Nos quatro cantos, saindo um pouco da frente (ou de trás) e da lateral: dá para ver de qualquer lado.
+  const lights = new PartBuilder();
+  for (const x of [-0.76, 0.76]) for (const z of [-0.37, 0.37]) lights.box(0.12, 0.09, 0.12, x, 0.4, z, 0xffffff);
+  return { body: b.build(), glass, hazards: lights.build() };
+}
+
+/** Quem dirige (tronco e cabeça) e o braço que acena, com o ombro em y = 0. */
+function driverParts(): { body: BufferGeometry; arm: BufferGeometry } {
+  const { x, z } = DRIVER;
+  const body = new PartBuilder()
+    .box(0.17, 0.23, 0.22, x, 0.5, z, DRIVER.shirt)
+    .add(new IcosahedronGeometry(0.07, 1), DRIVER.skin, x, 0.8, z)
+    .add(new SphereGeometry(0.075, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), DRIVER.hair, x - 0.01, 0.81, z)
+    .build();
+  const arm = new PartBuilder()
+    .box(0.05, 0.11, 0.05, 0, 0, 0, DRIVER.shirt)
+    .add(new IcosahedronGeometry(0.042, 0), DRIVER.skin, 0, 0.15, 0)
+    .build();
+  return { body, arm };
+}
+
+/** Caminhão dos bombeiros, de frente para +x: cabine, baú com portas, faixa branca, escada e as duas luzes do teto. */
+function fireTruckParts(): { body: BufferGeometry; lamps: [BufferGeometry, BufferGeometry] } {
+  const b = new PartBuilder();
+  b.box(2.5, 0.16, 0.8, 0, 0.2, 0, TRUCK.chassis);
+  b.box(1.75, 0.84, 0.96, -0.38, 0.36, 0, TRUCK.red);
+  b.box(0.78, 0.94, 0.96, 0.9, 0.36, 0, TRUCK.red);
+  for (const x of [-0.95, -0.4]) b.box(0.44, 0.4, 0.98, x, 0.72, 0, TRUCK.door);
+  b.box(2.56, 0.07, 0.98, 0.02, 0.6, 0, TRUCK.stripe);
+  b.box(0.03, 0.3, 0.8, 1.3, 0.88, 0, TRUCK.glass);
+  b.box(0.42, 0.28, 0.98, 0.98, 0.9, 0, TRUCK.glass);
+  for (const z of [-0.24, 0.24]) b.box(1.9, 0.05, 0.05, -0.35, 1.2, z, TRUCK.ladder);
+  for (let x = -1.2; x <= 0.5; x += 0.28) b.box(0.05, 0.04, 0.48, x, 1.21, 0, TRUCK.ladder);
+  b.box(0.06, 0.12, 0.96, 1.31, 0.24, 0, TRUCK.bumper);
+  for (const z of [-0.33, 0.33]) b.box(0.03, 0.08, 0.14, 1.3, 0.42, z, TRUCK.headlight);
+  for (const x of [-0.85, 0.85]) {
+    for (const z of [-0.46, 0.46]) b.add(new CylinderGeometry(0.2, 0.2, 0.14, 10), CAR.tire, x, 0.2, z, Math.PI / 2);
+  }
+  const lamp = (z: number): BufferGeometry => new PartBuilder().box(0.16, 0.09, 0.2, 0.9, 1.3, z, 0xffffff).build();
+  return { body: b.build(), lamps: [lamp(-0.24), lamp(0.24)] };
+}
+
+/** O Paulo, bombeiro, de frente para +z e com os pés em y = 0: farda com faixas refletivas e capacete. */
+function firefighterParts(): BufferGeometry {
+  const f = FIREFIGHTER;
+  const b = new PartBuilder();
+  for (const x of [-0.1, 0.1]) {
+    b.box(0.16, 0.44, 0.18, x, 0.06, 0, f.uniform);
+    b.box(0.17, 0.1, 0.22, x, 0, 0.02, f.boots);
+  }
+  b.box(0.46, 0.48, 0.3, 0, 0.5, 0, f.uniform);
+  for (const y of [0.6, 0.78]) b.box(0.47, 0.05, 0.31, 0, y, 0, f.stripe);
+  for (const x of [-0.29, 0.29]) {
+    b.box(0.12, 0.44, 0.14, x, 0.52, 0, f.uniform);
+    b.box(0.13, 0.05, 0.15, x, 0.62, 0, f.stripe);
+    b.box(0.1, 0.08, 0.1, x, 0.45, 0, f.skin);
+  }
+  b.add(new IcosahedronGeometry(0.19, 1), f.skin, 0, 1.12, 0);
+  b.add(new SphereGeometry(0.215, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), f.helmet, 0, 1.15, -0.01);
+  b.add(new CylinderGeometry(0.27, 0.27, 0.035, 12), f.helmet, 0, 1.15, -0.03);
+  return b.build();
+}
+
+/**
+ * Os fios do poste caído: saem dos isoladores da cruzeta, descem um para cada lado do poste e ficam
+ * no chão, voltando para a base. Sem faísca: a cena é calma, e o aluno já ouviu "fico longe dos fios".
+ */
+function fallenWires(map: CityMap, fallen: Group, base: { x: number; z: number }, cabin: { x: number; z: number }): Mesh[] {
+  fallen.updateMatrix();
+  const dx = cabin.x - base.x;
+  const dz = cabin.z - base.z;
+  const length = Math.hypot(dx, dz) || 1;
+  const ahead = [dx / length, dz / length];
+  const side = [-ahead[1], ahead[0]];
+  const material = new MeshLambertMaterial({ color: WIRE });
+  const ground = (x: number, z: number): Vector3 => new Vector3(x, map.heightAt(x, z) + 0.03, z);
+  return [-1, 1].map((sign, i) => {
+    const top = new Vector3((i === 0 ? -1 : 1) * 0.32, STREET_POLE_HEIGHT - 0.12, 0).applyMatrix4(fallen.matrix);
+    const out = (k: number) => [side[0] * sign * k, side[1] * sign * k];
+    const [m0, m1] = out(0.38);
+    const middle = new Vector3(top.x + m0, map.heightAt(top.x, top.z) + (top.y - map.heightAt(top.x, top.z)) * 0.4, top.z + m1);
+    const [g0, g1] = out(0.6);
+    const touch = ground(top.x + g0, top.z + g1);
+    const [h0, h1] = out(0.18);
+    const lying = ground(touch.x + h0 - ahead[0] * 0.5, touch.z + h1 - ahead[1] * 0.5);
+    const end = ground(lying.x - ahead[0] * 0.45 - h0 * 0.4, lying.z - ahead[1] * 0.45 - h1 * 0.4);
+    const curve = new CatmullRomCurve3([top, middle, touch, lying, end], false, 'centripetal');
+    const mesh = new Mesh(new TubeGeometry(curve, 28, 0.022, 4), material);
+    ignoreTaps(mesh);
+    return mesh;
+  });
+}
+
+/**
+ * Onde o caminhão dos bombeiros para e de onde ele vem: pela rua da porta, do lado com mais rua reta,
+ * parando ao lado do lugar (sem passar pela porta, onde fica o peão). Null se não tiver rua para isso.
+ */
+function rescueRoute(map: CityMap, site: PlaceSite) {
+  const { door } = site;
+  const center = map.tileCenter(door.col, door.row);
+  const toStreet = TO_STREET[site.doorSide];
+  const directions: [number, number][] = toStreet[0] === 0 ? [[1, 0], [-1, 0]] : [[0, 1], [0, -1]];
+  let best: { dir: [number, number]; run: number } | null = null;
+  for (const dir of directions) {
+    let run = 0;
+    while (map.tile(door.col + dir[0] * (run + 1), door.row + dir[1] * (run + 1))?.kind === 'street') run++;
+    if (!best || run > best.run) best = { dir, run };
+  }
+  if (!best || best.run < TRUCK_MIN_RUN) return null;
+  const { dir, run } = best;
+  const at = (along: number, out: number): Vector3 =>
+    new Vector3(center.x + dir[0] * along + toStreet[0] * out, 0, center.z + dir[1] * along + toStreet[1] * out);
+  const tiles = Math.min(ACCIDENT.truckApproachTiles, run - TRUCK_MIN_RUN);
+  const park = at(TRUCK_PARK, TRUCK_OUT);
+  const firefighter = at(TRUCK_PARK - FIREFIGHTER_AHEAD, -FIREFIGHTER_SIDE);
+  return {
+    dir,
+    park,
+    start: at(TRUCK_PARK + tiles * map.tileSize, TRUCK_OUT),
+    // A frente do caminhão (+x no desenho) aponta para o lugar.
+    yaw: Math.atan2(dir[1], -dir[0]),
+    firefighter,
+    // O Paulo olha para a porta, onde está o peão.
+    firefighterYaw: Math.atan2(center.x - firefighter.x, center.z - firefighter.z),
+  };
+}
+
 /**
  * O desenho de um lugar (src/world/layout.ts, PLACE_IDS) e o ponto onde fica o marcador da missão.
  * O lugar tem duas versões: a do dia a dia e a da missão (o acidente), trocadas por `setActive`.
@@ -658,13 +869,22 @@ export interface PlaceScene {
   readonly anchor: Vector3;
   /** true: a cena da missão (enquanto ela está em andamento); false: o lugar como é no dia a dia. */
   setActive(active: boolean): void;
+  /**
+   * Depois da ligação: o caminhão dos bombeiros chega pela rua, estaciona ao lado e o bombeiro desce.
+   * Resolve quando ele já desceu (na hora, com prefers-reduced-motion).
+   */
+  arriveRescue(): Promise<void>;
+  /** Pisca-alerta, aceno e o caminhão chegando. Chamado a cada quadro. */
+  update(dt: number): void;
 }
 
 /**
  * Os lugares que não são instituição. O do acidente, no dia a dia: um poste de rua igual aos outros,
  * em pé na beira da praça. Na missão: o mesmo poste caído em cima de um carro, com a luminária
- * apagada, e a placa com o número do lugar (o aluno lê para dizer o endereço na ligação). Sem fogo,
- * sem fio e sem pessoa à vista: a cena fica calma. Quem troca uma pela outra é o loop das missões.
+ * apagada, os fios no chão, o pisca-alerta do carro ligado e a placa com o número do lugar (o aluno lê
+ * para dizer o endereço na ligação). Lá dentro, uma pessoa calma, no banco do motorista, acena. Sem
+ * fogo e sem machucado. Depois da ligação, o caminhão dos bombeiros chega e o Paulo desce.
+ * Quem troca uma cena pela outra é o loop das missões.
  */
 export function createPlaceScenes(map: CityMap): Map<PlaceId, PlaceScene> {
   const scenes = new Map<PlaceId, PlaceScene>();
@@ -694,23 +914,30 @@ export function createPlaceScenes(map: CityMap): Map<PlaceId, PlaceScene> {
     const fallen = createPole(false);
     fallen.position.set(poleSpot.x, poleY, poleSpot.z);
     fallen.rotation.set(0, Math.atan2(cabin.z - poleSpot.z, poleSpot.x - cabin.x), Math.PI / 2 - FALLEN_POLE_TILT);
-    accident.add(fallen);
+    accident.add(fallen, ...fallenWires(map, fallen, poleSpot, cabin));
 
-    // Carro de lado para a rua, um pouco mais perto dela.
-    const b = new PartBuilder();
-    b.box(1.6, 0.42, 0.82, 0, 0.16, 0, 0xc62f2f); // carro vermelho, como no banner
-    b.box(0.85, 0.34, 0.74, -0.08, 0.58, 0, 0x9cc7ea);
-    for (const [wx, wz] of [
-      [-0.5, 0.42],
-      [0.5, 0.42],
-      [-0.5, -0.42],
-      [0.5, -0.42],
-    ]) {
-      b.add(new CylinderGeometry(0.17, 0.17, 0.12, 10), 0x2b2b2b, wx, 0.17, wz, Math.PI / 2);
-    }
-    const car = new Mesh(b.build(), material);
+    // Carro de lado para a rua, um pouco mais perto dela, com o pisca-alerta ligado.
+    const parts = carParts();
+    const car = new Mesh(parts.body, material);
     car.position.set(carSpot.x, y, carSpot.z);
     car.rotation.y = carSpot.yaw;
+    const hazardMaterial = new MeshBasicMaterial({ color: HAZARD_ON });
+    const hazards = new Mesh(parts.hazards, hazardMaterial);
+    // Quem dirige fica atrás do vidro (o vidro é desenhado depois, por ser transparente).
+    const driverGeometry = driverParts();
+    const driver = new Mesh(driverGeometry.body, material);
+    const wave = new Group();
+    wave.position.set(DRIVER.x, 0.71, DRIVER.z + 0.1);
+    wave.add(new Mesh(driverGeometry.arm, material));
+    const glass = new Mesh(
+      parts.glass,
+      new MeshLambertMaterial({ color: CAR.glass, transparent: true, opacity: 0.32, depthWrite: false }),
+    );
+    for (const mesh of [hazards, driver, glass]) ignoreTaps(mesh);
+    wave.traverse((part) => {
+      if (part instanceof Mesh) ignoreTaps(part);
+    });
+    car.add(hazards, driver, wave, glass);
     accident.add(car);
 
     // Placa com o número do lugar, na beira da rua.
@@ -722,12 +949,123 @@ export function createPlaceScenes(map: CityMap): Map<PlaceId, PlaceScene> {
       accident.add(createNumberPlate(address.number, px, map.heightAt(px, pz), pz));
     }
 
+    // O resgate: o caminhão dos bombeiros e o Paulo, escondidos até a ligação para o 193.
+    const route = rescueRoute(map, site);
+    const truckParts = fireTruckParts();
+    const truck = new Group();
+    truck.name = `lugar-${site.id}-bombeiros`;
+    const lampMaterials = [new MeshBasicMaterial({ color: TRUCK.lampOn }), new MeshBasicMaterial({ color: TRUCK.lampOn })];
+    const truckMeshes = [
+      new Mesh(truckParts.body, material),
+      new Mesh(truckParts.lamps[0], lampMaterials[0]),
+      new Mesh(truckParts.lamps[1], lampMaterials[1]),
+    ];
+    for (const mesh of truckMeshes) ignoreTaps(mesh);
+    truck.add(...truckMeshes);
+    truck.visible = false;
+    const firefighter = new Mesh(firefighterParts(), material);
+    firefighter.name = 'bombeiro-paulo';
+    ignoreTaps(firefighter);
+    firefighter.visible = false;
+    if (route) {
+      firefighter.position.set(route.firefighter.x, map.walkHeightAt(route.firefighter.x, route.firefighter.z), route.firefighter.z);
+      firefighter.rotation.y = route.firefighterYaw;
+    }
+    accident.add(truck, firefighter);
+
+    const where = new Vector3();
+    /** Põe o caminhão no caminho (0 = começo, 1 = parado), freando no fim e inclinado na ladeira. */
+    const placeTruck = (progress: number): void => {
+      if (!route) return;
+      const eased = 1 - (1 - progress) ** 3;
+      where.lerpVectors(route.start, route.park, eased);
+      const half = TRUCK.wheelBase / 2;
+      const front = map.walkHeightAt(where.x - route.dir[0] * half, where.z - route.dir[1] * half);
+      const back = map.walkHeightAt(where.x + route.dir[0] * half, where.z + route.dir[1] * half);
+      truck.position.set(where.x, (front + back) / 2, where.z);
+      truck.rotation.set(0, route.yaw, Math.atan2(front - back, TRUCK.wheelBase));
+    };
+
+    let active = false;
+    let time = 0;
+    /** none: sem caminhão; driving: chegando; stepping: o Paulo descendo; arrived: os dois lá. */
+    let rescue: 'none' | 'driving' | 'stepping' | 'arrived' = 'none';
+    let progress = 0;
+    let stepping = 0;
+    let arrived: (() => void) | null = null;
+    const routeLength = route ? route.start.distanceTo(route.park) : 0;
+
+    const finishRescue = (): void => {
+      rescue = 'arrived';
+      placeTruck(1);
+      firefighter.visible = true;
+      firefighter.scale.setScalar(PLAYER.scale);
+      const done = arrived;
+      arrived = null;
+      done?.();
+    };
+    const resetRescue = (): void => {
+      rescue = 'none';
+      truck.visible = false;
+      firefighter.visible = false;
+      const done = arrived;
+      arrived = null;
+      done?.();
+    };
+
     scenes.set(site.id, {
       group,
       anchor: new Vector3(cx, y + 3.2, cz),
-      setActive: (active) => {
-        accident.visible = active;
-        everyday.visible = !active;
+      setActive: (next) => {
+        if (next === active) return;
+        active = next;
+        accident.visible = next;
+        everyday.visible = !next;
+        resetRescue();
+      },
+      arriveRescue: () => {
+        if (!route || !active) return Promise.resolve();
+        if (rescue === 'arrived') return Promise.resolve();
+        truck.visible = true;
+        if (prefersReducedMotion() || routeLength < 1e-3) {
+          finishRescue();
+          return Promise.resolve();
+        }
+        rescue = 'driving';
+        progress = 0;
+        placeTruck(0);
+        firefighter.visible = false;
+        return new Promise((resolve) => {
+          arrived = resolve;
+        });
+      },
+      update: (dt) => {
+        if (!active) return;
+        const calm = prefersReducedMotion();
+        time += dt;
+        // Pisca-alerta e as luzes do caminhão (uma de cada vez); acesos e parados com movimento reduzido.
+        const blink = Math.floor(time * ACCIDENT.blinkRate * 2) % 2 === 0;
+        hazardMaterial.color.setHex(calm || blink ? HAZARD_ON : HAZARD_OFF);
+        lampMaterials[0].color.setHex(calm || blink ? TRUCK.lampOn : TRUCK.lampOff);
+        lampMaterials[1].color.setHex(calm || !blink ? TRUCK.lampOn : TRUCK.lampOff);
+        // A pessoa no carro acena (com movimento reduzido, fica com a mão levantada).
+        wave.rotation.x = WAVE_REST + (calm ? 0 : Math.sin(time * ACCIDENT.waveRate * Math.PI * 2) * WAVE_SWING);
+
+        if (rescue === 'driving') {
+          progress = calm ? 1 : Math.min(1, progress + (dt * ACCIDENT.truckSpeed) / routeLength);
+          placeTruck(progress);
+          if (progress >= 1) {
+            rescue = 'stepping';
+            stepping = 0;
+            firefighter.visible = true;
+          }
+        }
+        if (rescue === 'stepping') {
+          stepping += dt;
+          const grown = calm ? 1 : Math.min(1, stepping / FIREFIGHTER_SECONDS);
+          firefighter.scale.setScalar(PLAYER.scale * Math.max(0.001, grown));
+          if (calm || stepping >= FIREFIGHTER_SECONDS + ACCIDENT.truckPause) finishRescue();
+        }
       },
     });
   }

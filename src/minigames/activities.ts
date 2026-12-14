@@ -1,5 +1,6 @@
 import type { Activity, GameContent } from '../missions/content';
 import type { IconId } from '../world/icons';
+import { CrosswordMinigame } from './crosswordMinigame';
 import { HomeMapMinigame } from './homeMapMinigame';
 import { KitMinigame } from './kitMinigame';
 import { MatchMinigame } from './matchMinigame';
@@ -35,6 +36,7 @@ export class Activities {
   private readonly messages: MessagesMinigame;
   private readonly memory: MemoryMinigame;
   private readonly wordSearch: WordSearchMinigame;
+  private readonly crossword: CrosswordMinigame;
   private readonly match: MatchMinigame;
   private readonly homeMap: HomeMapMinigame;
 
@@ -48,6 +50,7 @@ export class Activities {
     this.messages = new MessagesMinigame(root, onRight);
     this.memory = new MemoryMinigame(root, onRight);
     this.wordSearch = new WordSearchMinigame(root, onRight);
+    this.crossword = new CrosswordMinigame(root, onRight);
     this.match = new MatchMinigame(root, onRight);
     this.homeMap = new HomeMapMinigame(root, content.streets, onRight);
   }
@@ -71,6 +74,8 @@ export class Activities {
         return this.memory.run(activity, theme);
       case 'caca-palavras':
         return this.wordSearch.run(activity, theme);
+      case 'cruzadinha':
+        return this.crossword.run(activity, theme);
       case 'ligar':
         return this.match.run(activity, theme);
       case 'mapa-casa':

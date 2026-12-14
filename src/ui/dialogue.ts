@@ -1,5 +1,7 @@
 import type { Question } from '../missions/content';
 import { cssColor, type IconId } from '../world/icons';
+import type { InstitutionId } from '../world/institutions';
+import { avatarSvg } from './avatars';
 import { badge, openModal, textEl, uid } from './cards';
 
 export interface Speaker {
@@ -9,6 +11,8 @@ export interface Speaker {
   funcao: string;
   color: number;
   icon: IconId;
+  /** De quem é o rosto desenhado (src/ui/avatars.ts): o personagem da instituição. */
+  avatar: InstitutionId;
 }
 
 // Textos da interface do diálogo (não são conteúdo educativo).
@@ -70,7 +74,13 @@ export class DialogueBox {
       const name = textEl('p', 'dialogo__nome', speaker.nome);
       name.id = nameId;
       names.append(name, textEl('p', 'dialogo__funcao', speaker.funcao));
-      header.append(badge(speaker.icon, speaker.color), names);
+      // O rosto de quem fala, com o selo da instituição no canto.
+      const face = document.createElement('div');
+      face.className = 'avatar';
+      face.innerHTML = avatarSvg(speaker.avatar);
+      face.append(badge(speaker.icon, speaker.color, 'selo selo--pequeno avatar__selo'));
+      face.addEventListener('animationend', () => face.classList.remove('avatar--fala'));
+      header.append(face, names);
 
       const body = document.createElement('div');
       body.className = 'dialogo__corpo';
@@ -85,6 +95,10 @@ export class DialogueBox {
       let line = 0;
       const showLine = (): void => {
         body.replaceChildren(textEl('p', 'dialogo__texto', falas[line]));
+        // A cada fala, o rosto dá um pulinho (o CSS desliga com prefers-reduced-motion).
+        face.classList.remove('avatar--fala');
+        void face.offsetWidth;
+        face.classList.add('avatar--fala');
         const last = line === falas.length - 1;
         const next = button(last && question ? TEXT.answer : TEXT.next, 'botao botao--primario');
         next.dataset.autofocus = '';

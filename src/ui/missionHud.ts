@@ -1,7 +1,7 @@
 import { destinationOf, type GameContent, type Mission } from '../missions/content';
 import type { MissionManager } from '../missions/missionManager';
 import type { Team } from '../player/team';
-import { cssColor } from '../world/icons';
+import { cssColor, ICONS, type IconId } from '../world/icons';
 import { INSTITUTION_STYLES } from '../world/institutions';
 import { badge, medal, modals, openModal, progressBar, screenTitle, type SoundSwitch, soundButton, textEl } from './cards';
 import { confettiFrom, partyLayer, sparkBurst } from './celebration';
@@ -14,6 +14,7 @@ const TEXT = {
   nearest: (name: string) => `Mais perto: ${name}`,
   allDone: 'Todas as missões concluídas!',
   pinsButton: (n: number, total: number) => `Pins: ${n} de ${total}. Abrir painel de pins`,
+  stripButton: (n: number, total: number) => `Faixa de pins: ${n} de ${total} conquistados. Abrir painel de pins`,
   panelTitle: 'Seus pins',
   teamPanelTitle: 'Pins da equipe',
   progress: (n: number, total: number) => `Pins: ${n} de ${total}`,
@@ -35,8 +36,17 @@ const TEXT = {
 const PIN_ICON =
   '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Z M12 6a3 3 0 1 0 0 6a3 3 0 1 0 0-6Z"/></svg>';
 
+/** Gota do pin da faixa (24×24); o ícone da instituição fica no círculo de cima. */
+const STRIP_PIN = 'M12 1.5a8.5 8.5 0 0 1 8.5 8.5c0 6.2-8.5 12.5-8.5 12.5S3.5 16.2 3.5 10A8.5 8.5 0 0 1 12 1.5Z';
+
+/** Um pin da faixa: a gota e o ícone. As cores vêm do CSS, pelo estado do pin (falta, em andamento, ganho). */
+function stripPinSvg(icon: IconId): string {
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="faixa-pins__gota" d="${STRIP_PIN}"/><svg x="6.6" y="4.6" width="10.8" height="10.8" viewBox="0 0 24 24"><path class="faixa-pins__icone" fill-rule="evenodd" d="${ICONS[icon]}"/></svg></svg>`;
+}
+
 /**
- * Barra da missão no topo (missão, eixo, destino), o botão/painel de pins e o botão de som.
+ * Barra da missão no topo (missão, eixo, destino), com a faixa dos pins embaixo (um por missão, que
+ * fica colorido quando a equipe ganha o pin), o botão/painel de pins e o botão de som.
  * A barra mostra a missão do jogador da vez ou, para quem está ajudando, "Ajudando a equipe".
  * O "Começar de novo" fica no menu de pausa e na tela inicial.
  */
@@ -50,6 +60,11 @@ export class MissionHud {
   private readonly bar: HTMLElement;
   private readonly pinsButton: HTMLButtonElement;
   private readonly pinsCount: HTMLSpanElement;
+  /** A faixa dos pins, embaixo da barra da missão: um pin por missão, na ordem de missions.json. */
+  private readonly strip: HTMLButtonElement;
+  private readonly stripPins = new Map<string, HTMLElement>();
+  /** Pins que já aparecem coloridos na faixa (os outros ganham o pulinho de "novo" ao colorir). */
+  private readonly colored = new Set<string>();
   /** Jogador da vez (posição na ordem da equipe). */
   private player = 0;
   /** Para quem está ajudando: a missão em andamento mais perto. */
@@ -82,14 +97,43 @@ export class MissionHud {
     this.pinsButton.addEventListener('click', () => this.openPanel());
     this.pinsButton.addEventListener('animationend', () => this.pinsButton.classList.remove('botao-pins--novo'));
 
+    // A faixa dos pins: os desenhos são só enfeite (aria-hidden); o rótulo do botão diz quantos são.
+    this.strip = document.createElement('button');
+    this.strip.type = 'button';
+    this.strip.className = 'faixa-pins';
+    this.strip.setAttribute('aria-haspopup', 'dialog');
+    let lastEixo = '';
+    for (const mission of manager.missions) {
+      const pin = document.createElement('span');
+      pin.className = 'faixa-pins__pin';
+      // Um espacinho a mais entre os eixos.
+      if (lastEixo && mission.eixo !== lastEixo) pin.classList.add('faixa-pins__pin--eixo');
+      lastEixo = mission.eixo;
+      const style = INSTITUTION_STYLES[mission.instituicao];
+      pin.style.setProperty('--cor-selo', cssColor(style.color));
+      pin.innerHTML = stripPinSvg(style.icon);
+      pin.addEventListener('animationend', () => pin.classList.remove('faixa-pins__pin--novo'));
+      this.stripPins.set(mission.id, pin);
+      this.strip.append(pin);
+    }
+    this.strip.addEventListener('click', () => this.openPanel());
+
+    const column = document.createElement('div');
+    column.className = 'hud-coluna';
+    column.append(this.bar, this.strip);
+
     this.top = document.createElement('div');
     this.top.className = 'hud-topo';
-    this.top.append(this.bar, this.pinsButton, soundButton(sound, 'botao-som', true).button);
+    this.top.append(column, this.pinsButton, soundButton(sound, 'botao-som', true).button);
     root.append(this.top);
 
     this.shownCount = manager.completedCount;
     // Pins de uma partida salva não contam como novos.
-    for (const mission of manager.missions) if (manager.isCompleted(mission.id)) this.seen.add(mission.id);
+    for (const mission of manager.missions) {
+      if (!manager.isCompleted(mission.id)) continue;
+      this.seen.add(mission.id);
+      this.colored.add(mission.id);
+    }
     manager.onChange(() => this.render());
     modals.onChange((open) => {
       if (!open) this.schedulePulse();
@@ -153,11 +197,30 @@ export class MissionHud {
       this.pulsePending = false;
       this.gained = 0;
       this.seen.clear();
+      this.colored.clear();
     }
     this.shownCount = count;
+    this.renderStrip();
     this.pinsCount.textContent = `${manager.completedCount}/${manager.total}`;
     this.pinsButton.style.setProperty('--progresso', `${manager.total > 0 ? Math.round((count / manager.total) * 100) : 0}%`);
     this.pinsButton.setAttribute('aria-label', TEXT.pinsButton(manager.completedCount, manager.total));
+  }
+
+  /**
+   * Estado de cada pin da faixa: cinza (falta), contorno na cor do lugar (em andamento) ou colorido
+   * (ganho). Um pin ganho agora fica cinza até a comemoração (schedulePulse), quando colore com um pulo.
+   */
+  private renderStrip(): void {
+    const { manager } = this;
+    const active = new Set(manager.active.map((a) => a.mission.id));
+    for (const mission of manager.missions) {
+      const pin = this.stripPins.get(mission.id);
+      if (!pin) continue;
+      const won = manager.isCompleted(mission.id) && this.colored.has(mission.id);
+      pin.classList.toggle('faixa-pins__pin--ganho', won);
+      pin.classList.toggle('faixa-pins__pin--andamento', !won && active.has(mission.id));
+    }
+    this.strip.setAttribute('aria-label', TEXT.stripButton(manager.completedCount, manager.total));
   }
 
   /**
@@ -185,6 +248,13 @@ export class MissionHud {
       }
       this.gained = 0;
       sparkBurst(button, { x: '1.5rem', y: '50%', size: 'pequeno' });
+      // Na faixa, o pin novo ganha a cor com um pulinho.
+      for (const mission of this.manager.missions) {
+        if (!this.manager.isCompleted(mission.id) || this.colored.has(mission.id)) continue;
+        this.colored.add(mission.id);
+        this.stripPins.get(mission.id)?.classList.add('faixa-pins__pin--novo');
+      }
+      this.renderStrip();
     }, 0);
   }
 

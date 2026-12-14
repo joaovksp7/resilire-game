@@ -28,6 +28,7 @@ import { TitleScreen, type TitleMode } from './ui/titleScreen';
 import { createCity } from './world/city';
 import { Climate, floodedDoorProblem } from './world/climate';
 import { MissionMarkers } from './world/markers';
+import { Pedestrians } from './world/pedestrians';
 import { Rain } from './world/rain';
 import { missionAddressProblem } from './world/streetSigns';
 import { createScene } from './world/scene';
@@ -86,6 +87,9 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
   scene.add(rain.mesh);
   const initialEixo = manager.currentEixo?.id ?? content.eixos[content.eixos.length - 1].id;
   const climate = new Climate({ scene, lights, water: city.water, rain, map: city.map }, initialEixo);
+  // Moradores andando de um prédio a outro (só enfeite: não seguram o toque nem entram no save).
+  const pedestrians = new Pedestrians(city.map, climate);
+  scene.add(pedestrians.object);
 
   // Som: chuva e efeitos. Só começa no primeiro clique, toque ou tecla (regra dos navegadores).
   const sound = new GameSound();
@@ -243,10 +247,17 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
     const pan = input.panAxis();
     iso.pan(pan.x, pan.y, dt);
     iso.zoomBy(input.consumeZoom());
+    // Guarda-chuvas abertos com chuva e fechados no "Depois" (na tela inicial, sem animar).
+    pawns.setRain(rain.intensity, title.isOpen);
     // Na tela inicial e na pausa, o jogo para; na pausa, a chuva e o rio continuam.
     if (!title.isOpen && !pause.isOpen) {
       pawns.update(dt);
       dice.update(dt);
+    }
+    // A cidade continua viva atrás das falas e dos cartões (a tela inicial cobre tudo).
+    if (!title.isOpen) {
+      pedestrians.update(dt, rain.intensity);
+      city.update(dt);
     }
     highlight.update(dt);
     markers.update(dt);

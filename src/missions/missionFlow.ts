@@ -86,7 +86,8 @@ const sameCell = (a: Cell | null, b: Cell): boolean => !!a && a.col === b.col &&
  * missão tiver) → diálogo →
  * pergunta ou atividade → pin → (troca de eixo) → próxima missão. Salva o progresso a cada passo.
  * A porta é a da instituição ou, se a missão tiver `local`, a do lugar (o acidente). Num `local`
- * com atividade, a atividade vem antes do diálogo: primeiro a ligação, depois quem chega para ajudar.
+ * com atividade, a atividade vem antes do diálogo: primeiro a ligação, depois quem chega para ajudar
+ * (o caminhão dos bombeiros estaciona ao lado, e aí vem a fala).
  * Cada jogador tem a sua missão, e quem para na porta de qualquer missão em andamento faz a visita.
  * Com 2 ou mais jogadores, a vez passa quando o peão chega e depois de cada visita.
  */
@@ -290,13 +291,20 @@ export class MissionFlow {
       const theme = { color: style.color, icon: style.icon };
       const talk = (): ReturnType<DialogueBox['run']> =>
         dialogue.run(
-          { nome: inst.personagem.nome, funcao: inst.personagem.funcao, color: style.color, icon: style.icon },
+          {
+            nome: inst.personagem.nome,
+            funcao: inst.personagem.funcao,
+            color: style.color,
+            icon: style.icon,
+            avatar: mission.instituicao,
+          },
           dialog.falas,
           question,
         );
       let firstTry: boolean;
       if (activity && mission.local) {
         firstTry = (await activities.run(activity, theme)).firstTry;
+        await this.arriveRescue(mission.local.id);
         await talk();
       } else {
         const talked = await talk();
@@ -348,6 +356,19 @@ export class MissionFlow {
     } finally {
       this.visiting = false;
     }
+  }
+
+  /**
+   * Depois da ligação, quem foi chamado chega ao lugar (o caminhão dos bombeiros) antes de falar.
+   * Nesse meio-tempo não há cartão aberto: o dado fica parado e o rodapé escondido, como numa conversa.
+   */
+  private async arriveRescue(place: PlaceId): Promise<void> {
+    const scene = this.d.placeScenes.get(place);
+    if (!scene) return;
+    const { turn, diceHud } = this.d;
+    turn.setPaused(true);
+    diceHud.setVisible(false);
+    await scene.arriveRescue();
   }
 
   /** Cartão da missão do jogador da vez. Em equipe, com o nome em cima. */

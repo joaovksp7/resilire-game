@@ -622,6 +622,35 @@
         "explicacao": "Os primeiros socorros protegem quem se machucou até o SAMU chegar."
       }
     ],
-    "todoValidar": "Palavras da cena 9 do roteiro. As explicações são genéricas de propósito: a explicação de cada palavra e as orientações de primeiros socorros são da equipe (plano-parte-3, seção 4.3) e precisam de revisão da área da saúde. O roteiro não explica PROTEÇÃO."
+    "todoValidar": "Sem uso desde que o Hospital passou para a cruzadinha (a10-cruzadinha): fica no arquivo até a equipe decidir. Palavras da cena 9 do roteiro. As explicações são genéricas de propósito: a explicação de cada palavra e as orientações de primeiros socorros são da equipe (plano-parte-3, seção 4.3) e precisam de revisão da área da saúde. O roteiro não explica PROTEÇÃO."
+  },
+  {
+    "id": "a10-cruzadinha",
+    "tipo": "cruzadinha",
+    "titulo": "Cruzadinha: primeiros socorros",
+    "instrucao": "Toque numa palavra da grade ou numa dica, escreva a palavra e confira. As letras que se cruzam ajudam a descobrir as outras palavras.",
+    "palavras": [
+      {
+        "palavra": "SOCORRO",
+        "dica": "O que o SAMU, no telefone 192, leva até a pessoa machucada.",
+        "explicacao": "Quando alguém se machuca com gravidade, peça socorro: ligue para o SAMU no 192."
+      },
+      {
+        "palavra": "PRESSÃO",
+        "dica": "Palavra ligada a conter um sangramento até o socorro chegar.",
+        "explicacao": "Tem a ver com conter um sangramento até o socorro chegar. Como fazer se aprende num curso de primeiros socorros."
+      },
+      {
+        "palavra": "IMOBILIZAÇÃO",
+        "dica": "Palavra ligada a não mexer em quem pode ter uma fratura.",
+        "explicacao": "Tem a ver com não mexer em quem pode ter uma fratura até o socorro chegar."
+      },
+      {
+        "palavra": "PROTEÇÃO",
+        "dica": "O que a vítima e o local precisam enquanto o SAMU não chega.",
+        "explicacao": "Os primeiros socorros protegem quem se machucou até o SAMU chegar."
+      }
+    ],
+    "todoValidar": "Palavras da cena 9 do roteiro, as mesmas do caça-palavras a10-caca-palavras (trocado pela cruzadinha para não ter dois caça-palavras seguidos, pedido do teste com a turma). As dicas são rascunho, escritas só com o que o jogo já diz: a carta do Hospital (SOCORRO), o diálogo d10 (PRESSÃO e IMOBILIZAÇÃO) e o banner da m10, \"proteger a vítima\" e \"proteger o local\" (PROTEÇÃO). As explicações são as do caça-palavras, genéricas de propósito. A dica e a explicação de cada palavra e as orientações de primeiros socorros são da equipe (plano-parte-3, seção 4.3) e precisam de revisão da área da saúde."
   }
 ]

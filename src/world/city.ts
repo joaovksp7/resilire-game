@@ -20,11 +20,14 @@ export interface City {
   readonly placeAnchors: ReadonlyMap<PlaceId, Vector3>;
   /**
    * O desenho de cada lugar (o acidente): começa como no dia a dia (o poste em pé) e troca para a
-   * cena da missão (o poste caído no carro) enquanto ela está em andamento.
+   * cena da missão (o poste caído no carro) enquanto ela está em andamento. Depois da ligação,
+   * o caminhão dos bombeiros chega (`arriveRescue`).
    */
   readonly placeScenes: ReadonlyMap<PlaceId, PlaceScene>;
   /** Apaga a decoração que tapa boa parte destas casas (as destacadas pelo dado). Lista vazia: volta ao normal. */
   fadeOverCells(cells: readonly { col: number; row: number }[]): void;
+  /** Anima o que se mexe nos lugares (pisca-alerta, aceno, caminhão chegando). Chamado a cada quadro. */
+  update(dt: number): void;
 }
 
 /** Quanto a grade de pontos de uma casa fica para dentro da borda (fração do tile) e acima do chão. */
@@ -106,5 +109,8 @@ export function createCity(
     placeAnchors: new Map([...places].map(([id, place]) => [id, place.anchor])),
     placeScenes: places,
     fadeOverCells: (cells) => fader.setGroups(cellGroups(map, cells)),
+    update: (dt) => {
+      for (const place of places.values()) place.update(dt);
+    },
   };
 }

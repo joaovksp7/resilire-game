@@ -11,6 +11,7 @@ import missionsJson from '../../content/missions.json';
 import questionsJson from '../../content/questions.json';
 import streetsJson from '../../content/ruas.json';
 import { homeMap, RISK_AREA_IDS, type RiskAreaId } from '../minigames/homeMapScene';
+import { buildCrossword } from '../minigames/crosswordMinigame';
 import { SPOT_IDS, type SpotId } from '../minigames/spotScenes';
 import { buildWordGrid, gridWord } from '../minigames/wordSearchMinigame';
 import { INSTITUTION_IDS, type InstitutionId } from '../world/institutions';
@@ -37,6 +38,7 @@ export const ACTIVITY_TYPES = [
   'mensagens',
   'memoria',
   'caca-palavras',
+  'cruzadinha',
   'ligar',
   'mapa-casa',
 ] as const;
@@ -140,8 +142,11 @@ interface RawActivity {
    * ligados certo (o jogo embaralha as letras).
    */
   pares?: { situacao: string; cuidado?: string; resposta?: string; explicacao: string; icone?: string }[];
-  /** `caca-palavras`: as palavras, escritas certo (com acento), e a explicação de cada uma. */
-  palavras?: { palavra: string; explicacao: string }[];
+  /**
+   * `caca-palavras` e `cruzadinha`: as palavras, escritas certo (com acento), e a explicação de cada uma.
+   * Na `cruzadinha`, cada palavra tem também a `dica`.
+   */
+  palavras?: { palavra: string; dica?: string; explicacao: string }[];
   todoValidar?: string;
 }
 /** Um momento da `historia` ou da `chamada`: a situação, as alternativas e o índice da certa. */
@@ -363,6 +368,20 @@ export interface CacaPalavrasActivity {
   readonly instrucao: string;
   readonly palavras: readonly SearchWord[];
 }
+/** Uma palavra da cruzadinha: a palavra (escrita certo, com acento), a dica e a explicação. */
+export interface CrosswordWord {
+  readonly palavra: string;
+  readonly dica: string;
+  readonly explicacao: string;
+}
+/** Cruzadinha: escrever as palavras a partir das dicas, numa grade que o jogo monta. */
+export interface CruzadinhaActivity {
+  readonly id: string;
+  readonly tipo: 'cruzadinha';
+  readonly titulo: string;
+  readonly instrucao: string;
+  readonly palavras: readonly CrosswordWord[];
+}
 /** Um par do ligar os pontos: a situação (número), a resposta certa (letra) e a explicação. */
 export interface MatchPair {
   readonly situacao: string;
@@ -388,6 +407,7 @@ export type Activity =
   | MensagensActivity
   | MemoriaActivity
   | CacaPalavrasActivity
+  | CruzadinhaActivity
   | LigarActivity
   | MapaCasaActivity;
 export type KitItem = RawKitItem;
@@ -469,6 +489,9 @@ const MAX_WORDS = 10;
 /** Tamanho das palavras do caça-palavras (12 cabe na vertical da grade). */
 const MIN_LETTERS = 3;
 const MAX_LETTERS = 12;
+/** Quantas palavras a cruzadinha pode ter (o tamanho de cada uma é o mesmo do caça-palavras). */
+const MIN_CROSS_WORDS = 3;
+const MAX_CROSS_WORDS = 8;
 
 /** Quantos momentos uma `historia` ou `chamada` pode ter, e quantas alternativas cada momento. */
 const MIN_MOMENTS = 2;
@@ -669,6 +692,35 @@ function checkActivity(a: RawActivity): Activity {
       fail('atividades.json', `${where}: as palavras não cabem na grade. Use menos palavras ou palavras menores.`);
     }
     return { id: a.id, tipo, titulo, instrucao, palavras };
+  }
+
+  if (tipo === 'cruzadinha') {
+    const palavras = a.palavras;
+    if (!Array.isArray(palavras) || palavras.length < MIN_CROSS_WORDS || palavras.length > MAX_CROSS_WORDS) {
+      fail('atividades.json', `${where}: "palavras" precisa ter de ${MIN_CROSS_WORDS} a ${MAX_CROSS_WORDS} palavras.`);
+    }
+    palavras.forEach((p, i) => {
+      requireText('atividades.json', where, `palavras[${i}].palavra`, p.palavra);
+      requireText('atividades.json', where, `palavras[${i}].dica`, p.dica ?? '');
+      requireText('atividades.json', where, `palavras[${i}].explicacao`, p.explicacao);
+      const letters = gridWord(p.palavra);
+      if (!/^[A-Z]+$/.test(letters)) {
+        fail('atividades.json', `${where}: a palavra "${p.palavra}" só pode ter letras e hífen (sem espaço ou número).`);
+      }
+      if (letters.length < MIN_LETTERS || letters.length > MAX_LETTERS) {
+        fail('atividades.json', `${where}: a palavra "${p.palavra}" precisa ter de ${MIN_LETTERS} a ${MAX_LETTERS} letras.`);
+      }
+      const twin = palavras.findIndex((o, j) => j < i && gridWord(o.palavra) === letters);
+      if (twin >= 0) fail('atividades.json', `${where}: a palavra "${p.palavra}" aparece duas vezes.`);
+    });
+    // O jogo monta a grade: cada palavra precisa cruzar com outra numa letra igual, e tudo caber no celular.
+    if (buildCrossword(palavras.map((p) => p.palavra)) === null) {
+      fail(
+        'atividades.json',
+        `${where}: as palavras não formam uma cruzadinha que caiba no celular (até 10 colunas). Cada palavra precisa ter uma letra igual a outra da lista, para as duas se cruzarem, e palavra com mais de 10 letras só cabe em pé. Troque ou tire uma palavra.`,
+      );
+    }
+    return { id: a.id, tipo, titulo, instrucao, palavras: palavras as CrosswordWord[] };
   }
 
   if (tipo === 'chamada') {
