@@ -3,6 +3,12 @@
 /** Nome exibido no título da aba e nas telas do jogo. */
 export const GAME_NAME = 'Resilire — Cidade Resiliente';
 
+/**
+ * Formulário de avaliação do jogo, aberto em nova aba pelo botão "Avaliar o jogo" da tela final.
+ * Só carrega quando o aluno clica: o jogo não faz requisição para ele.
+ */
+export const FEEDBACK_FORM_URL = 'https://forms.gle/NYUztMeM5HKbACui7';
+
 export const RENDER = {
   /** Limite do devicePixelRatio, para não pesar em telas de alta densidade. */
   maxPixelRatio: 2,

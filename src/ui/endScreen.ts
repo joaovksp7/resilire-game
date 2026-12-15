@@ -1,3 +1,4 @@
+import { FEEDBACK_FORM_URL } from '../config';
 import type { GameContent, Mission } from '../missions/content';
 import type { MissionManager } from '../missions/missionManager';
 import { prefersReducedMotion } from '../player/character';
@@ -31,6 +32,8 @@ const TEXT = {
   question: 'Pergunta',
   learnedTitle: 'O que você aprendeu',
   teamLearnedTitle: 'O que a equipe aprendeu',
+  rate: 'Avaliar o jogo',
+  rateHint: '(abre em nova aba)',
   playAgain: 'Jogar de novo',
   close: 'Fechar',
 } as const;
@@ -310,11 +313,18 @@ export class EndScreen {
         learnedBlocks.push(block);
       }
 
+      // Avaliação: um link (leva a outra página), com cara de botão, aberto em nova aba para o jogo seguir aberto.
+      const rate = document.createElement('a');
+      rate.className = 'botao botao--secundario';
+      rate.href = FEEDBACK_FORM_URL;
+      rate.target = '_blank';
+      rate.rel = 'noopener noreferrer';
+      rate.append(TEXT.rate, textEl('span', 'so-leitor', ` ${TEXT.rateHint}`));
       const again = uiButton(TEXT.playAgain, 'botao botao--secundario');
       const close = uiButton(TEXT.close, 'botao botao--primario');
       const footer = document.createElement('div');
       footer.className = 'painel__rodape';
-      footer.append(again, close);
+      footer.append(rate, again, close);
 
       panel.append(
         hero,

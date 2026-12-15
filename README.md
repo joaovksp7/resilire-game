@@ -656,6 +656,8 @@ As seções que estão com "A definir" têm um `todoValidar` dizendo o que falta
 
 O nome do jogo fica em [`src/config.ts`](src/config.ts) (`GAME_NAME`). Ele aparece na aba do navegador, na tela inicial e nos créditos.
 
+O link do formulário de avaliação também fica em [`src/config.ts`](src/config.ts) (`FEEDBACK_FORM_URL`). Ele abre em nova aba pelo botão "Avaliar o jogo" da tela final.
+
 ## Como mexer no mapa da cidade
 
 A cidade é fixa (não muda a cada partida), para o professor saber onde fica cada coisa. O mapa é um desenho em texto no arquivo [`src/world/layout.ts`](src/world/layout.ts), com duas grades do mesmo tamanho (30 × 30):

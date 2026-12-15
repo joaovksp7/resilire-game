@@ -717,6 +717,11 @@ body {
   touch-action: manipulation;
 }
 
+/* Link com cara de botão (ex.: "Avaliar o jogo" na tela final). */
+a.botao {
+  text-decoration: none;
+}
+
 .botao--primario {
   background: var(--cor-destaque);
   color: var(--cor-destaque-texto);
