@@ -1,19 +1,22 @@
-import type { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import type { GameSound } from '../audio/sound';
+import { CLIMATE } from '../config';
+import type { FollowTarget, IsoCamera } from '../core/camera';
 import type { SaveStore } from '../core/save';
 import type { Activities } from '../minigames/activities';
+import { prefersReducedMotion } from '../player/character';
 import { faceYawFor } from '../player/clickToMove';
 import type { DiceTurn } from '../player/diceTurn';
 import type { Pawns } from '../player/pawns';
 import type { Cell } from '../player/pathfinding';
 import type { TeamPlayer } from '../player/team';
-import { showBanner, showCard } from '../ui/cards';
+import { showBanner, showCaption, showCard } from '../ui/cards';
 import type { DialogueBox } from '../ui/dialogue';
 import type { DiceHud } from '../ui/diceHud';
 import type { EdgeArrow } from '../ui/edgeArrow';
 import type { MissionHud } from '../ui/missionHud';
 import type { CityMap, Site } from '../world/cityMap';
-import type { Climate } from '../world/climate';
+import { type Climate, riversidePoint } from '../world/climate';
 import type { PlaceScene } from '../world/decor';
 import type { InstitutionId } from '../world/institutions';
 import { INSTITUTION_STYLES } from '../world/institutions';
@@ -46,6 +49,8 @@ const TEXT = {
   foundBy: (name: string) => `Buscado por ${name}`,
   next: 'Continuar',
   eixoKicker: 'Novo eixo',
+  clearing: 'A chuva está passando…',
+  skip: 'Pular',
   wrongDoor: (here: string, goal: string) => `Você está ${here}. Sua missão agora é ${goal}.`,
   noMissionHere: (name: string, here: string) => `${name} está ${here}. Nenhuma missão em andamento aqui.`,
   helping: (name: string) => `${name} agora ajuda a equipe e pode fazer a missão de um colega.`,
@@ -65,6 +70,8 @@ export interface MissionFlowDeps {
   /** O desenho de cada lugar: a cena da missão só aparece enquanto ela está em andamento. */
   placeScenes: ReadonlyMap<PlaceId, PlaceScene>;
   climate: Climate;
+  /** A câmera: na chuva passando, vai até a beira-rio. */
+  camera: IsoCamera;
   dialogue: DialogueBox;
   /** Abre a atividade das missões que têm "atividade" no lugar da pergunta. */
   activities: Activities;
@@ -80,6 +87,25 @@ export interface MissionFlowDeps {
 }
 
 const sameCell = (a: Cell | null, b: Cell): boolean => !!a && a.col === b.col && a.row === b.row;
+
+/** Espera alguns segundos. */
+const wait = (seconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+
+/**
+ * Alvo para a câmera seguir que desliza de `from` até `to` em `seconds`, suave no começo e no fim
+ * (a câmera, que segue rápido, acompanha o deslize).
+ */
+function glideTo(from: Vector3, to: Vector3, seconds: number): FollowTarget {
+  const start = from.clone();
+  const position = new Vector3();
+  const began = performance.now();
+  return {
+    get position(): Vector3 {
+      const t = MathUtils.smoothstep((performance.now() - began) / (seconds * 1000), 0, 1);
+      return position.lerpVectors(start, to, t);
+    },
+  };
+}
 
 /**
  * O loop das missões: cartão da missão → jogar o dado até a porta → carta do local → banner (se a
@@ -344,8 +370,10 @@ export class MissionFlow {
       if (result.eixoChanged) {
         const eixo = manager.currentEixo;
         if (eixo) {
-          // O clima piora aos poucos atrás do cartão do novo eixo.
-          this.d.climate.set(eixo.id, true);
+          // Na chegada do "Depois", a chuva passa à vista, antes do cartão. Nos outros eixos, o clima
+          // piora aos poucos atrás do cartão do novo eixo.
+          if (eixo.id === 'depois') await this.rainPasses(eixo.id);
+          else this.d.climate.set(eixo.id, true);
           if (this.moveOutOfWater()) this.persist();
           await showCard(uiRoot, { kicker: TEXT.eixoKicker, title: eixo.nome, text: eixo.descricao, button: TEXT.next });
         }
@@ -369,6 +397,32 @@ export class MissionFlow {
     turn.setPaused(true);
     diceHud.setVisible(false);
     await scene.arriveRescue();
+  }
+
+  /**
+   * A chuva passando, na chegada do "Depois": sem cartão, a câmera desliza até a beira-rio e o clima
+   * muda devagar (CLIMATE.clearing): a chuva para, o sol volta, a água baixa e o arco-íris aparece.
+   * O "Pular" termina na hora. Com prefers-reduced-motion, o clima muda na hora, sem cena.
+   */
+  private async rainPasses(eixo: EixoId): Promise<void> {
+    const { climate, camera, map, pawns, turn, diceHud, edgeArrow, uiRoot } = this.d;
+    const riverside = riversidePoint(map);
+    if (prefersReducedMotion() || !riverside) {
+      climate.set(eixo, true);
+      return;
+    }
+    // Como na chegada do caminhão dos bombeiros: o dado fica parado e o rodapé escondido.
+    turn.setPaused(true);
+    diceHud.setVisible(false);
+    edgeArrow.setEnabled(false);
+    camera.follow(glideTo(camera.focus, riverside, CLIMATE.clearing.cameraSeconds));
+    const caption = showCaption(uiRoot, { text: TEXT.clearing, skip: TEXT.skip });
+    const skipped = await Promise.race([climate.clearUp(eixo).then(() => false), caption.skipped.then(() => true)]);
+    if (skipped) climate.finish();
+    else await wait(CLIMATE.clearing.holdSeconds);
+    caption.close();
+    // A câmera volta para o peão da vez atrás do cartão do eixo (com 2 ou mais, vai para o próximo).
+    camera.follow(pawns.active);
   }
 
   /** Cartão da missão do jogador da vez. Em equipe, com o nome em cima. */

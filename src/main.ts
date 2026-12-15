@@ -26,10 +26,11 @@ import { MissionHud } from './ui/missionHud';
 import { PauseMenu } from './ui/pauseMenu';
 import { TitleScreen, type TitleMode } from './ui/titleScreen';
 import { createCity } from './world/city';
-import { Climate, floodedDoorProblem } from './world/climate';
+import { Climate, floodedDoorProblem, riversidePoint } from './world/climate';
 import { MissionMarkers } from './world/markers';
 import { Pedestrians } from './world/pedestrians';
 import { Rain } from './world/rain';
+import { Rainbow } from './world/rainbow';
 import { missionAddressProblem } from './world/streetSigns';
 import { createScene } from './world/scene';
 
@@ -86,7 +87,10 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
   const rain = new Rain();
   scene.add(rain.mesh);
   const initialEixo = manager.currentEixo?.id ?? content.eixos[content.eixos.length - 1].id;
-  const climate = new Climate({ scene, lights, water: city.water, rain, map: city.map }, initialEixo);
+  // Arco-íris por cima do rio, no "Depois" (a força vem do clima).
+  const rainbow = new Rainbow(riversidePoint(city.map));
+  scene.add(rainbow.object);
+  const climate = new Climate({ scene, lights, water: city.water, rain, rainbow, map: city.map }, initialEixo);
   // Moradores andando de um prédio a outro (só enfeite: não seguram o toque nem entram no save).
   const pedestrians = new Pedestrians(city.map, climate);
   scene.add(pedestrians.object);
@@ -191,6 +195,7 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
     placeAnchors: city.placeAnchors,
     placeScenes: city.placeScenes,
     climate,
+    camera: iso,
     dialogue,
     activities: new Activities(hudRoot, content, () => sound.right()),
     diceHud,

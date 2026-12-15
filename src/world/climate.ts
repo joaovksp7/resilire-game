@@ -1,9 +1,10 @@
-import { CanvasTexture, Color, MathUtils, type Scene, SRGBColorSpace } from 'three';
+import { CanvasTexture, Color, MathUtils, type Scene, SRGBColorSpace, Vector3 } from 'three';
 import { CLIMATE, RENDER, WORLD } from '../config';
 import { destinationOf, type EixoId, type GameContent } from '../missions/content';
 import { prefersReducedMotion } from '../player/character';
 import type { CityMap } from './cityMap';
 import type { Rain } from './rain';
+import type { Rainbow } from './rainbow';
 import type { SceneLights } from './scene';
 import type { Water } from './water';
 
@@ -17,10 +18,11 @@ interface ClimateState {
   waterLevel: number;
   readonly waterColor: Color;
   rain: number;
+  rainbow: number;
 }
 
 function newState(): ClimateState {
-  return { sky: new Color(), ambient: 0, sun: 0, waterLevel: 0, waterColor: new Color(), rain: 0 };
+  return { sky: new Color(), ambient: 0, sun: 0, waterLevel: 0, waterColor: new Color(), rain: 0, rainbow: 0 };
 }
 
 function setFromPreset(out: ClimateState, preset: ClimatePreset): void {
@@ -30,6 +32,7 @@ function setFromPreset(out: ClimateState, preset: ClimatePreset): void {
   out.waterLevel = preset.waterLevel;
   out.waterColor.setHex(preset.waterColor);
   out.rain = preset.rain;
+  out.rainbow = preset.rainbow;
 }
 
 function copyState(out: ClimateState, from: ClimateState): void {
@@ -39,6 +42,45 @@ function copyState(out: ClimateState, from: ClimateState): void {
   out.waterLevel = from.waterLevel;
   out.waterColor.copy(from.waterColor);
   out.rain = from.rain;
+  out.rainbow = from.rainbow;
+}
+
+/** Partes do clima que podem mudar cada uma no seu tempo: chuva, céu (com luz e sol), água e arco-íris. */
+const CHANNELS = ['rain', 'sky', 'water', 'rainbow'] as const;
+type Channel = (typeof CHANNELS)[number];
+/** Quando cada parte começa a mudar e quanto dura (segundos). */
+type Timing = Readonly<Record<Channel, { readonly delay: number; readonly seconds: number }>>;
+
+/** A troca de eixo de sempre: tudo muda junto, em CLIMATE.transitionSeconds. */
+const TOGETHER: Timing = {
+  rain: { delay: 0, seconds: CLIMATE.transitionSeconds },
+  sky: { delay: 0, seconds: CLIMATE.transitionSeconds },
+  water: { delay: 0, seconds: CLIMATE.transitionSeconds },
+  rainbow: { delay: 0, seconds: CLIMATE.transitionSeconds },
+};
+
+/** Quanto tempo a mudança leva inteira: até a última parte acabar. */
+function durationOf(timing: Timing): number {
+  return Math.max(...CHANNELS.map((channel) => timing[channel].delay + timing[channel].seconds));
+}
+
+/**
+ * Ponto da beira-rio para mostrar a água baixando: o meio da ponte (que fica embaixo d'água no
+ * "Durante" e aparece de novo no "Depois"), com o rio e as ruas das duas margens em volta. Sem ponte,
+ * o meio do rio. Null se o mapa não tiver rio.
+ */
+export function riversidePoint(map: CityMap): Vector3 | null {
+  const bridge = map.bridges[0];
+  if (bridge) {
+    const x = map.colToX((bridge.minCol + bridge.maxCol) / 2 + 0.5);
+    const z = map.rowToZ((bridge.minRow + bridge.maxRow) / 2 + 0.5);
+    return new Vector3(x, map.walkHeightAt(x, z), z);
+  }
+  const river = map.tiles.filter((tile) => tile.kind === 'river');
+  if (river.length === 0) return null;
+  const col = river.reduce((sum, tile) => sum + tile.col, 0) / river.length;
+  const row = river.reduce((sum, tile) => sum + tile.row, 0) / river.length;
+  return new Vector3(map.colToX(col + 0.5), 0, map.rowToZ(row + 0.5));
 }
 
 /**
@@ -125,20 +167,26 @@ export interface ClimateDeps {
   lights: SceneLights;
   water: Water;
   rain: Rain;
+  rainbow: Rainbow;
   map: CityMap;
 }
 
 /**
  * Clima da cidade por eixo (valores em CLIMATE, no config.ts): cor do céu, luzes, nível e cor
- * do rio e quantidade de chuva. Também diz quais ruas estão alagadas.
+ * do rio, quantidade de chuva e o arco-íris. Também diz quais ruas estão alagadas.
  */
 export class Climate {
   private readonly d: ClimateDeps;
   private readonly from = newState();
   private readonly to = newState();
   private readonly now = newState();
-  /** De 0 a 1 durante a mudança de eixo; 1 = parado no clima do eixo. */
-  private progress = 1;
+  /** Segundos desde o começo da mudança de eixo. */
+  private elapsed = 0;
+  /** Quanto a mudança dura inteira (segundos); 0 = parado no clima do eixo. */
+  private duration = 0;
+  private timing: Timing = TOGETHER;
+  /** Quem espera a mudança lenta acabar (clearUp). */
+  private settle: (() => void) | null = null;
   private currentEixo: EixoId;
   private flooded: Uint8Array;
   private readonly skyGradient = new SkyGradient();
@@ -162,12 +210,47 @@ export class Climate {
    * senão, ou com prefers-reduced-motion, muda na hora. As ruas alagam já no começo da mudança.
    */
   set(eixo: EixoId, animate: boolean): void {
+    this.begin(eixo, animate && !prefersReducedMotion() ? TOGETHER : null);
+  }
+
+  /**
+   * A chuva passando: muda para o clima do eixo devagar, cada parte no seu tempo (CLIMATE.clearing):
+   * a chuva para, o céu clareia e o sol volta, a água baixa e o arco-íris aparece. Resolve quando
+   * acaba (ou com finish()). Com prefers-reduced-motion, muda na hora.
+   */
+  clearUp(eixo: EixoId): Promise<void> {
+    this.begin(eixo, prefersReducedMotion() ? null : CLIMATE.clearing);
+    if (this.duration === 0) return Promise.resolve();
+    return new Promise((resolve) => {
+      this.settle = resolve;
+    });
+  }
+
+  /** Termina na hora a mudança em andamento (o "Pular" da chuva passando). */
+  finish(): void {
+    if (this.duration === 0) return;
+    this.elapsed = this.duration;
+    this.applyProgress();
+  }
+
+  /** Começa a mudança para o clima do eixo; `timing` null = na hora. */
+  private begin(eixo: EixoId, timing: Timing | null): void {
+    // Uma mudança lenta ainda em andamento termina aqui: quem esperava por ela não fica preso.
+    this.resolveSettle();
     this.currentEixo = eixo;
     this.flooded = floodedTiles(this.d.map, eixo);
     copyState(this.from, this.now);
     setFromPreset(this.to, CLIMATE.eixos[eixo]);
-    this.progress = animate && !prefersReducedMotion() ? 0 : 1;
+    this.timing = timing ?? TOGETHER;
+    this.duration = timing ? durationOf(timing) : 0;
+    this.elapsed = 0;
     this.applyProgress();
+  }
+
+  private resolveSettle(): void {
+    const settle = this.settle;
+    this.settle = null;
+    settle?.();
   }
 
   /** true se a casa está alagada no eixo atual: o dado não destaca e não dá para passar. */
@@ -179,24 +262,35 @@ export class Climate {
 
   update(dt: number): void {
     this.d.water.update(dt);
-    if (this.progress >= 1) return;
-    this.progress = Math.min(1, this.progress + dt / CLIMATE.transitionSeconds);
+    if (this.duration === 0) return;
+    this.elapsed = Math.min(this.duration, this.elapsed + dt);
     this.applyProgress();
+  }
+
+  /** De 0 a 1: quanto uma parte do clima já mudou, suavizado no começo e no fim. */
+  private partProgress(channel: Channel): number {
+    const { delay, seconds } = this.timing[channel];
+    if (seconds <= 0) return this.elapsed >= delay ? 1 : 0;
+    return MathUtils.smoothstep((this.elapsed - delay) / seconds, 0, 1);
   }
 
   private applyProgress(): void {
     const { from, to, now } = this;
-    const { lights, water, rain } = this.d;
-    if (this.progress >= 1) {
+    const { lights, water, rain, rainbow } = this.d;
+    const done = this.elapsed >= this.duration;
+    if (done) {
       copyState(now, to);
+      this.duration = 0;
     } else {
-      const t = MathUtils.smoothstep(this.progress, 0, 1);
-      now.sky.lerpColors(from.sky, to.sky, t);
-      now.ambient = MathUtils.lerp(from.ambient, to.ambient, t);
-      now.sun = MathUtils.lerp(from.sun, to.sun, t);
-      now.waterLevel = MathUtils.lerp(from.waterLevel, to.waterLevel, t);
-      now.waterColor.lerpColors(from.waterColor, to.waterColor, t);
-      now.rain = MathUtils.lerp(from.rain, to.rain, t);
+      const sky = this.partProgress('sky');
+      const wet = this.partProgress('water');
+      now.sky.lerpColors(from.sky, to.sky, sky);
+      now.ambient = MathUtils.lerp(from.ambient, to.ambient, sky);
+      now.sun = MathUtils.lerp(from.sun, to.sun, sky);
+      now.waterLevel = MathUtils.lerp(from.waterLevel, to.waterLevel, wet);
+      now.waterColor.lerpColors(from.waterColor, to.waterColor, wet);
+      now.rain = MathUtils.lerp(from.rain, to.rain, this.partProgress('rain'));
+      now.rainbow = MathUtils.lerp(from.rainbow, to.rainbow, this.partProgress('rainbow'));
     }
     this.skyGradient.draw(now.sky);
     lights.hemi.intensity = now.ambient;
@@ -204,5 +298,7 @@ export class Climate {
     water.setLevel(now.waterLevel);
     water.setColor(now.waterColor);
     rain.setAmount(now.rain);
+    rainbow.setAmount(now.rainbow);
+    if (done) this.resolveSettle();
   }
 }

@@ -51,8 +51,8 @@ O modo de teste não entra no `npm run build`: no build publicado, o `?teste` n�
 O personagem anda **por dado**, como num jogo de tabuleiro:
 
 1. Jogue o dado (de 1 a 6). Ele cai rolando ao lado do personagem.
-2. Os lugares que dá para alcançar com até aquele número de passos ganham **pegadas** no chão: um círculo azul-claro com um par de pegadas virado para o caminho. Na porta da missão, o círculo é amarelo.
-3. Escolha uma das pegadas e o personagem anda um passo por vez até lá. Não precisa usar todos os passos.
+2. As casas que dá para alcançar com até aquele número de passos ficam destacadas em azul no chão.
+3. Escolha uma delas e o personagem anda casa por casa até lá. Não precisa usar todos os passos.
 
 Com 2 ou mais jogadores, cada um tem o seu peão e todos começam na porta de casa. Uma vez é uma jogada do dado: ao chegar, a vez passa para o próximo, na ordem da tela inicial. Só o peão da vez anda, e ele tem um anel no chão; a câmera vai até ele e o rodapé mostra de quem é a vez, com o número e a cor do jogador. Peões não bloqueiam o caminho uns dos outros e, na mesma casa, ficam lado a lado.
 
@@ -61,8 +61,8 @@ Cada jogador cuida de uma missão diferente, ao mesmo tempo, na ordem de `missio
 | Ação | Computador | Celular |
 |---|---|---|
 | Jogar o dado | Botão "Jogar dado", `Enter` ou `Espaço` | Tocar em "Jogar dado" |
-| Escolher aonde ir | Clicar numa das pegadas | Tocar numa das pegadas |
-| Ir até uma instituição | Clicar no prédio (se a porta tiver pegadas) | Tocar no prédio |
+| Escolher a casa | Clicar numa casa destacada | Tocar numa casa destacada |
+| Ir até uma instituição | Clicar no prédio (se a porta estiver destacada) | Tocar no prédio |
 | Ir rumo ao objetivo (só teclado) | Depois de jogar o dado, `Tab` até "Ir rumo ao objetivo" e `Enter` | — |
 | Ver os pins | Faixa de pins (embaixo da barra da missão) ou botão de pins no canto de cima | Tocar na faixa ou no botão de pins |
 | Pausar | Botão de pausa (⏸) ou `Esc` | Tocar no botão de pausa |
@@ -71,7 +71,7 @@ Cada jogador cuida de uma missão diferente, ao mesmo tempo, na ordem de `missio
 | Mover a câmera | `W` `A` `S` `D` ou setas | — |
 | Zoom | Roda do mouse | Pinça com dois dedos |
 
-A cada jogada, a câmera volta a seguir o personagem. Toda instituição com missão em andamento tem uma seta flutuando em cima, e a porta dela aparece com pegadas amarelas entre as pegadas do dado. Quando o destino do jogador da vez está fora da tela, uma seta na borda aponta para onde ir.
+A cada jogada, a câmera volta a seguir o personagem. Toda instituição com missão em andamento tem uma seta flutuando em cima, e a porta dela aparece em amarelo entre as casas destacadas. Quando o destino do jogador da vez está fora da tela, uma seta na borda aponta para onde ir.
 
 Telas, menus, diálogos, perguntas, as atividades, cartões e o painel de pins funcionam só com teclado (`Tab`, `Enter`, `Espaço`; `Esc` fecha o painel de pins, a pausa, Como jogar, os créditos e a tela final). No caça-palavras, a grade é uma parada só do `Tab`, e as setas andam pelas letras. Na cruzadinha, o `Tab` passa pelo campo, por "Conferir" e pelas dicas; `Enter` numa dica leva ao campo, e `Enter` no campo confere. Nenhuma atividade precisa de arrastar: toca-se no cartão e depois no lugar.
 
@@ -111,13 +111,13 @@ Toda rua da cidade tem nome, de bicho ou planta do Rio Grande do Sul (`content/r
 | Alerta | Céu nublado, chuva fraca |
 | Preparação | Chuva moderada, o rio sobe um pouco |
 | Durante o evento | Chuva forte, o rio transborda (a água fica barrenta) e alaga a parte baixa da cidade (a beira-rio, onde fica a casa do jogador, a baixada no meio da rua principal, a ponte e o outro lado do rio) |
-| Depois do evento | A chuva para, o céu clareia e a água baixa: as ruas da parte baixa voltam a ficar secas |
+| Depois do evento | A chuva para, o céu clareia e a água baixa: as ruas da parte baixa voltam a ficar secas. Um arco-íris aparece por cima do rio |
 
-Ao passar para um novo eixo, o clima muda aos poucos atrás do cartão do eixo. Em "Durante o evento", as ruas alagadas não ganham pegadas: o caminho tem que ser pela parte alta. Tocar numa rua alagada mostra um aviso. Quem estiver numa rua que alagou vai para a rua seca mais perto.
+Ao passar para um novo eixo, o clima muda aos poucos atrás do cartão do eixo. Na chegada do "Depois do evento", a chuva passa à vista, antes do cartão: o dado some, a câmera desliza até a ponte, a chuva para, o céu clareia e o sol volta, a água baixa (a ponte e as ruas da beira-rio aparecem) e o arco-íris surge. Leva uns 10 segundos, com a frase "A chuva está passando…" e um botão **Pular** no pé da tela; o tempo de cada parte fica em `CLIMATE.clearing`. Em "Durante o evento", as ruas alagadas não aparecem entre as casas destacadas pelo dado: o caminho tem que ser pela parte alta. Tocar numa rua alagada mostra um aviso. Quem estiver numa rua que alagou vai para a rua seca mais perto.
 
 O céu atrás da cidade é um degradê feito com a cor do céu de cada eixo. O sol faz sombra de prédios, casas e árvores; como a cidade não se mexe e o sol não anda, a sombra é desenhada uma vez só e não pesa na máquina fraca (os peões e o dado têm uma sombra redonda própria). A água do rio tem ondinhas que correm devagar, e uma seta na cor do jogador flutua em cima do peão da vez.
 
-Para quem pediu menos animação no sistema (`prefers-reduced-motion`), a chuva é mais calma, o clima muda na hora, as ondinhas do rio e a seta do peão ficam paradas, o guarda-chuva abre e fecha na hora, os moradores ficam parados nas calçadas, o pisca-alerta e as luzes do caminhão ficam acesos sem piscar, a pessoa no carro fica com a mão levantada, o caminhão dos bombeiros já aparece parado, os pins aparecem sem animação, o cartão do pin, o painel de pins e a tela final não têm confete, fogos nem movimento (o placar já mostra o número final e o caminho aparece inteiro) e a cena da tela inicial fica parada. No celular, o confete cai pela metade. No celular, a chuva tem menos gotas, para não pesar. As cores, a luz, o nível e a cor da água e a quantidade de chuva de cada eixo ficam em [`src/config.ts`](src/config.ts) (`CLIMATE` e `RAIN`); o degradê do céu em `RENDER`, a sombra em `SHADOW` e as ondinhas em `WATER`.
+Para quem pediu menos animação no sistema (`prefers-reduced-motion`), a chuva é mais calma, o clima muda na hora (sem a cena da chuva passando nem o arco-íris), as ondinhas do rio e a seta do peão ficam paradas, o guarda-chuva abre e fecha na hora, os moradores ficam parados nas calçadas, o pisca-alerta e as luzes do caminhão ficam acesos sem piscar, a pessoa no carro fica com a mão levantada, o caminhão dos bombeiros já aparece parado, os pins aparecem sem animação, o cartão do pin, o painel de pins e a tela final não têm confete, fogos nem movimento (o placar já mostra o número final e o caminho aparece inteiro) e a cena da tela inicial fica parada. No celular, o confete cai pela metade. No celular, a chuva tem menos gotas, para não pesar. As cores, a luz, o nível e a cor da água e a quantidade de chuva de cada eixo ficam em [`src/config.ts`](src/config.ts) (`CLIMATE` e `RAIN`); o degradê do céu em `RENDER`, a sombra em `SHADOW` e as ondinhas em `WATER`.
 
 ### Som
 
@@ -196,7 +196,7 @@ O que só dá para conferir com aparelho e pessoas de verdade:
 
 **Estimativa do tempo da partida:**
 - Na partida automática com 4 jogadores, foram 69 jogadas de dado e 10 visitas.
-- Contando uns 7 segundos por jogada (jogar, escolher a pegada e andar) e de 1,5 a 2,5 minutos por visita (carta, conversa e atividade), a partida fica entre **23 e 33 minutos**.
+- Contando uns 7 segundos por jogada (jogar, escolher a casa e andar) e de 1,5 a 2,5 minutos por visita (carta, conversa e atividade), a partida fica entre **23 e 33 minutos**.
 - Isso pode passar da meta. A medição com alunos decide se é preciso encurtar alguma coisa.
 
 ## Como editar o conteúdo
@@ -714,7 +714,7 @@ src/
     pathfinding.ts    casas alcançáveis com o dado e caminho na grade de ruas (4 direções)
     dice.ts           dado 3D (pintas desenhadas em código) e a animação de rolar
     diceTurn.ts       a jogada do peão da vez: jogar o dado → escolher casa → andar
-    reachHighlight.ts pegadas no chão nos lugares alcançáveis com o dado (viradas para o caminho)
+    reachHighlight.ts destaques azuis das casas alcançáveis
     clickToMove.ts    descobre o que foi tocado na tela (chão ou prédio)
   ui/
     diceHud.ts        botão "Jogar dado", "Ir rumo ao objetivo", avisos e de quem é a vez
@@ -736,7 +736,8 @@ src/
     city.ts           monta a cidade inteira
     terrain.ts        terreno e laterais da maquete
     water.ts          água do rio (nível e cor)
-    climate.ts        clima de cada eixo (céu, luzes, rio, chuva) e ruas alagadas
+    climate.ts        clima de cada eixo (céu, luzes, rio, chuva, arco-íris), a chuva passando e ruas alagadas
+    rainbow.ts        arco-íris por cima do rio, no "Depois do evento"
     rain.ts           chuva (riscos que acompanham a câmera)
     buildings.ts      prédios das instituições e placas com ícone
     institutions.ts   cor, ícone e formato de cada instituição

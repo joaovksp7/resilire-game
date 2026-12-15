@@ -234,6 +234,38 @@ export function showCard(root: HTMLElement, opts: CardOptions): Promise<void> {
   });
 }
 
+export interface CaptionHandle {
+  /** Resolve quando o jogador toca em "Pular". */
+  readonly skipped: Promise<void>;
+  close(): void;
+}
+
+/**
+ * Faixa no pé da tela durante uma cena sem cartão (a chuva passando): uma frase, lida pelo leitor
+ * de tela, e o botão de pular, que recebe o foco. Não é janela: a cidade continua à vista.
+ */
+export function showCaption(root: HTMLElement, opts: { text: string; skip: string }): CaptionHandle {
+  const bar = document.createElement('div');
+  bar.className = 'legenda-cena';
+  const text = textEl('p', 'legenda-cena__texto', opts.text);
+  text.setAttribute('role', 'status');
+  const button = textEl('button', 'botao legenda-cena__pular', opts.skip);
+  button.type = 'button';
+  bar.append(text, button);
+  root.append(bar);
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  button.focus({ preventScroll: true });
+  const skipped = new Promise<void>((resolve) => button.addEventListener('click', () => resolve(), { once: true }));
+  return {
+    skipped,
+    close: () => {
+      const hadFocus = bar.contains(document.activeElement);
+      bar.remove();
+      if (hadFocus && previous?.isConnected) previous.focus({ preventScroll: true });
+    },
+  };
+}
+
 export interface BannerOptions {
   /** Título da tela, só para leitor de tela (o título já está escrito na imagem). */
   title: string;

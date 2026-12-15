@@ -109,12 +109,7 @@ export class DiceTurn {
         this.setState('waiting', 'nothing-in-reach');
         return;
       }
-      const reach = this.reach;
-      // As pegadas apontam para o caminho: de onde o peão chega em cada lugar.
-      highlight.show(reach.cells, this.opts.isSpecial, (cell) => {
-        const path = reach.pathTo(cell.col, cell.row);
-        return path && path.length > 1 ? path[path.length - 2] : null;
-      });
+      highlight.show(this.reach.cells, this.opts.isSpecial);
       this.setState('choosing');
     });
   }

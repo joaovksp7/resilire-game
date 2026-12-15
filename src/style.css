@@ -51,11 +51,9 @@
   --mapa-alagamento-fundo: rgba(47, 127, 224, 0.3);
   --mapa-deslizamento: #9a4a12;
   --mapa-deslizamento-fundo: rgba(181, 83, 15, 0.25);
-  /* Lugar ao alcance do dado: o círculo claro e as pegadas, com as mesmas cores de reachHighlight.ts
-     (desenho do "Como jogar"). Na porta da missão, as pegadas ficam sobre o amarelo de destaque. */
+  /* Casa ao alcance do dado, com a mesma cor de reachHighlight.ts (desenho do "Como jogar").
+     Na porta da missão, a casa fica com o amarelo de destaque. */
   --cor-casa-alcance: #a8e6ff;
-  --cor-pegada: #1565c0;
-  --cor-pegada-porta: #8a4b00;
   /* Mochila de emergência desenhada (atividade da mochila): o corpo, os bolsos e o nível de cheio. */
   --cor-mochila: #f08a24;
   --cor-mochila-escura: #b8472a;
@@ -138,6 +136,35 @@ body {
   font-weight: 600;
   text-align: center;
   pointer-events: auto;
+}
+
+/* Faixa de uma cena sem cartão (a chuva passando, cards.ts): no lugar do rodapé do dado, que fica escondido. */
+.legenda-cena {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--espaco), env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(28rem, calc(100% - 2 * var(--espaco)));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra);
+  pointer-events: auto;
+}
+
+.legenda-cena__texto {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.legenda-cena__pular {
+  flex: none;
 }
 
 /* Com 2 ou mais jogadores: número e cor do peão da vez. --cor-peao vem do diceHud.ts. */
@@ -2708,14 +2735,6 @@ body {
 
 .guia svg .guia-alcance {
   fill: var(--cor-casa-alcance);
-}
-
-.guia svg .guia-pegada {
-  fill: var(--cor-pegada);
-}
-
-.guia svg .guia-pegada-porta {
-  fill: var(--cor-pegada-porta);
 }
 
 .guia svg .guia-predio {

@@ -8,14 +8,14 @@ const TEXT = {
   goal: 'Cumpra as missões visitando os lugares da cidade. Em cada visita, você lê uma carta sobre o que aquele lugar faz, conversa com quem trabalha lá, faz uma atividade (ou responde a uma pergunta) e ganha um pin. Junte todos os pins para completar o jogo.',
   diceTitle: 'Ande com o dado',
   dice: [
-    'Jogue o dado. Ele mostra até quantos passos você pode andar.',
-    'As pegadas no chão mostram até onde dá para ir. Na porta da missão, as pegadas são amarelas.',
-    'Escolha uma das pegadas. Não precisa usar todos os passos.',
+    'Jogue o dado. Ele mostra até quantas casas você pode andar.',
+    'As casas que dá para alcançar ficam destacadas no chão. A porta da missão aparece em amarelo.',
+    'Escolha uma casa destacada. Não precisa usar todos os passos.',
     'Pare na porta da instituição da missão para começar a visita.',
   ],
   cityTitle: 'A cidade muda',
   city: (eixos: string) =>
-    `O jogo é dividido em eixos: ${eixos}. A cada eixo, o tempo muda: a chuva aumenta e o rio sobe, até a chuva parar e a água baixar. Ruas alagadas não ganham pegadas: o caminho é pela parte alta da cidade.`,
+    `O jogo é dividido em eixos: ${eixos}. A cada eixo, o tempo muda: a chuva aumenta e o rio sobe, até a chuva parar e a água baixar. Ruas alagadas não aparecem entre as casas destacadas: o caminho é pela parte alta da cidade.`,
   groupTitle: 'Jogando em grupo',
   group: [
     'De 1 a 4 pessoas jogam no mesmo aparelho, passando a vez. Cada uma tem um peão com uma cor e um número, e o peão da vez tem um anel no chão.',
@@ -37,7 +37,7 @@ const TEXT = {
   computerTitle: 'No computador',
   computer: [
     'Jogar o dado: botão “Jogar dado”, Enter ou Espaço.',
-    'Escolher aonde ir: clique numa das pegadas ou no prédio da missão.',
+    'Escolher a casa: clique numa casa destacada ou no prédio da missão.',
     'Mover a câmera: W, A, S, D ou as setas.',
     'Zoom: roda do mouse.',
     'Só com o teclado: depois de jogar o dado, aperte Tab até “Ir rumo ao objetivo”.',
@@ -46,7 +46,7 @@ const TEXT = {
   ],
   phoneTitle: 'No celular',
   phone: [
-    'Toque em “Jogar dado” e depois numa das pegadas ou no prédio da missão.',
+    'Toque em “Jogar dado” e depois numa casa destacada ou no prédio da missão.',
     'Zoom: pinça com dois dedos.',
     'Pausar: botão de pausa, no alto da tela.',
     'Ligar ou desligar o som: botão de som (alto-falante), no alto da tela.',
@@ -55,15 +55,15 @@ const TEXT = {
 } as const;
 
 // Textos do painel "Como jogar" da tela inicial: o mesmo da janela acima, resumido em desenhos.
-type StepArt = 'dado' | 'pegadas' | 'porta' | 'visita' | 'pin';
+type StepArt = 'dado' | 'casas' | 'porta' | 'visita' | 'pin';
 
 const CARD_TEXT = {
   title: 'Como jogar',
   stepsTitle: 'Passo a passo',
   steps: [
-    { art: 'dado', label: 'Jogue o dado', detail: 'Ele mostra até quantos passos você pode andar.' },
-    { art: 'pegadas', label: 'Escolha uma pegada', detail: 'As pegadas no chão mostram até onde dá para ir. Não precisa usar todos os passos.' },
-    { art: 'porta', label: 'Pare na porta amarela', detail: 'Na porta da missão, as pegadas são amarelas. Parando nela, começa a visita.' },
+    { art: 'dado', label: 'Jogue o dado', detail: 'Ele mostra até quantas casas você pode andar.' },
+    { art: 'casas', label: 'Escolha uma casa', detail: 'As casas destacadas no chão mostram até onde dá para ir. Não precisa usar todos os passos.' },
+    { art: 'porta', label: 'Pare na porta amarela', detail: 'Na porta da missão, a casa fica amarela. Parando nela, começa a visita.' },
     { art: 'visita', label: 'Faça a visita', detail: 'Leia a carta do lugar, converse com quem trabalha lá e faça a atividade.' },
     { art: 'pin', label: 'Ganhe o pin', detail: 'O pin é da equipe. Depois vem a próxima missão.' },
   ] as { art: StepArt; label: string; detail: string }[],
@@ -93,14 +93,11 @@ const svg = (viewBox: string, body: string): string =>
   `<svg viewBox="${viewBox}" aria-hidden="true" focusable="false">${body}</svg>`;
 
 /**
- * Um lugar ao alcance do dado, como no chão da cidade: o círculo claro com um par de pegadas
- * (pé esquerdo atrás, direito à frente) andando para cima e para a direita.
+ * Uma casa destacada pelo dado, como no chão da cidade: um quadrado claro, girado como na vista
+ * da câmera (a cidade aparece girada 45°).
  */
-function footStep(x: number, y: number, disc: string, feet: string): string {
-  const foot = (dx: number, dy: number): string =>
-    `<ellipse cx="${dx}" cy="${dy - 1.3}" rx="1.55" ry="2.25"/><ellipse cx="${dx}" cy="${dy + 2.3}" rx="1.1" ry="1.25"/>`;
-  return `<circle class="${disc} guia-contorno-fino" cx="${x}" cy="${y}" r="7.6"/>
-    <g class="${feet}" transform="translate(${x} ${y}) rotate(45) scale(1.4)">${foot(-1.8, 0.9)}${foot(1.8, -1.3)}</g>`;
+function boardTile(x: number, y: number, fill: string): string {
+  return `<rect class="${fill} guia-contorno-fino" x="${x - 5.5}" y="${y - 5.5}" width="11" height="11" rx="1.5" transform="rotate(45 ${x} ${y})"/>`;
 }
 
 const STEP_ART: Record<StepArt, string> = {
@@ -114,10 +111,10 @@ const STEP_ART: Record<StepArt, string> = {
       <circle class="guia-escuro" cx="17" cy="31" r="2.6"/><circle class="guia-escuro" cx="31" cy="31" r="2.6"/>
     </g>`,
   ),
-  // O peão e um rastro de pegadas no chão, como na cidade; as da porta da missão em amarelo.
-  pegadas: svg(
+  // O peão e as casas destacadas no chão, como na cidade; a da porta da missão em amarelo.
+  casas: svg(
     '0 0 48 48',
-    `${footStep(19.5, 31.5, 'guia-alcance', 'guia-pegada')}${footStep(30.5, 20.5, 'guia-alcance', 'guia-pegada')}${footStep(40, 9, 'guia-destaque', 'guia-pegada-porta')}
+    `${boardTile(19.5, 31.5, 'guia-alcance')}${boardTile(30.5, 20.5, 'guia-alcance')}${boardTile(40, 9, 'guia-destaque')}
       <circle class="guia-peao guia-contorno-fino" cx="9" cy="33.5" r="2.8"/>
       <path class="guia-peao guia-contorno-fino" d="M4.5 42 Q9 32 13.5 42 Z"/>`,
   ),

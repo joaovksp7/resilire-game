@@ -80,6 +80,24 @@ export const WATER = {
 export const CLIMATE = {
   /** Duração da mudança de clima ao trocar de eixo (segundos). Com prefers-reduced-motion, muda na hora. */
   transitionSeconds: 3,
+  /**
+   * A chuva passando, na chegada do "Depois" (src/missions/missionFlow.ts): cada parte do clima
+   * começa (`delay`) e dura (`seconds`) no seu tempo, em segundos. Com prefers-reduced-motion, não tem cena.
+   */
+  clearing: {
+    /** A chuva diminui até parar. */
+    rain: { delay: 0, seconds: 3.5 },
+    /** O céu clareia e o sol volta (luz e sombra). */
+    sky: { delay: 1.5, seconds: 5 },
+    /** A água baixa no rio e nas ruas, e a ponte aparece. */
+    water: { delay: 2, seconds: 7 },
+    /** O arco-íris aparece por cima do rio. */
+    rainbow: { delay: 6, seconds: 3 },
+    /** Quanto a cena fica parada no fim, antes do cartão do eixo. */
+    holdSeconds: 1.5,
+    /** Quanto a câmera leva para deslizar até a beira-rio. */
+    cameraSeconds: 2.5,
+  },
   eixos: {
     // Céu nublado, chuva fraca.
     alerta: {
@@ -94,6 +112,8 @@ export const CLIMATE = {
       waterColor: 0x4aa3df,
       /** Quantidade de chuva, de 0 (nada) a 1 (o máximo de RAIN). */
       rain: 0.25,
+      /** Arco-íris por cima do rio, de 0 (sem) a 1 (src/world/rainbow.ts). */
+      rainbow: 0,
     },
     // Chuva moderada, rio subindo um pouco.
     preparacao: {
@@ -103,6 +123,7 @@ export const CLIMATE = {
       waterLevel: 0.85,
       waterColor: 0x5490b4,
       rain: 0.55,
+      rainbow: 0,
     },
     // Chuva forte, rio transbordando: a parte baixa (nível 1) e a ponte ficam embaixo d'água.
     durante: {
@@ -113,6 +134,7 @@ export const CLIMATE = {
       // Água barrenta, como a enchente de verdade.
       waterColor: 0x8f8561,
       rain: 1,
+      rainbow: 0,
     },
     // A chuva parou e a água está baixando: o rio ainda está cheio, mas as ruas já secaram.
     depois: {
@@ -123,6 +145,8 @@ export const CLIMATE = {
       waterLevel: 0.95,
       waterColor: 0x6e98a6,
       rain: 0,
+      // Depois da chuva, o arco-íris.
+      rainbow: 1,
     },
   },
 } as const;

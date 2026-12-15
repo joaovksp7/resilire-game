@@ -12,15 +12,15 @@ const TEXT = {
   turnOf: (player: TeamPlayer) => `Vez ${player.typedName ? 'de' : 'do'} ${player.name}`,
   waitingOf: (turn: string) => `${turn}! Jogue o dado.`,
   rolling: 'Rolando o dado…',
-  choosing: (n: number) => `Você tirou ${n}. Escolha uma das pegadas no chão.`,
-  choosingOf: (name: string, n: number) => `${name} tirou ${n}. Escolha uma das pegadas no chão.`,
+  choosing: (n: number) => `Você tirou ${n}. Escolha uma das casas destacadas.`,
+  choosingOf: (name: string, n: number) => `${name} tirou ${n}. Escolha uma das casas destacadas.`,
   walking: 'Andando…',
-  nothingInReachOf: (name: string) => `Não há pegadas ao alcance. ${name}, jogue o dado de novo.`,
+  nothingInReachOf: (name: string) => `Nenhuma casa ao alcance. ${name}, jogue o dado de novo.`,
   hints: {
-    'pick-highlighted': 'Escolha uma das pegadas no chão.',
-    'door-too-far': 'Essa porta ainda está longe. Escolha uma das pegadas no chão.',
-    'nothing-in-reach': 'Não há pegadas ao alcance. Jogue o dado de novo.',
-    flooded: 'Essa rua está alagada. Escolha uma das pegadas no chão.',
+    'pick-highlighted': 'Escolha uma das casas destacadas.',
+    'door-too-far': 'Essa porta ainda está longe. Escolha uma das casas destacadas.',
+    'nothing-in-reach': 'Nenhuma casa ao alcance. Jogue o dado de novo.',
+    flooded: 'Essa rua está alagada. Escolha uma das casas destacadas.',
   } satisfies Record<TurnHint, string>,
 } as const;
 
