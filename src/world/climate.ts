@@ -4,7 +4,6 @@ import { destinationOf, type EixoId, type GameContent } from '../missions/conten
 import { prefersReducedMotion } from '../player/character';
 import type { CityMap } from './cityMap';
 import type { Rain } from './rain';
-import type { Rainbow } from './rainbow';
 import type { SceneLights } from './scene';
 import type { Water } from './water';
 
@@ -18,11 +17,10 @@ interface ClimateState {
   waterLevel: number;
   readonly waterColor: Color;
   rain: number;
-  rainbow: number;
 }
 
 function newState(): ClimateState {
-  return { sky: new Color(), ambient: 0, sun: 0, waterLevel: 0, waterColor: new Color(), rain: 0, rainbow: 0 };
+  return { sky: new Color(), ambient: 0, sun: 0, waterLevel: 0, waterColor: new Color(), rain: 0 };
 }
 
 function setFromPreset(out: ClimateState, preset: ClimatePreset): void {
@@ -32,7 +30,6 @@ function setFromPreset(out: ClimateState, preset: ClimatePreset): void {
   out.waterLevel = preset.waterLevel;
   out.waterColor.setHex(preset.waterColor);
   out.rain = preset.rain;
-  out.rainbow = preset.rainbow;
 }
 
 function copyState(out: ClimateState, from: ClimateState): void {
@@ -42,11 +39,10 @@ function copyState(out: ClimateState, from: ClimateState): void {
   out.waterLevel = from.waterLevel;
   out.waterColor.copy(from.waterColor);
   out.rain = from.rain;
-  out.rainbow = from.rainbow;
 }
 
-/** Partes do clima que podem mudar cada uma no seu tempo: chuva, céu (com luz e sol), água e arco-íris. */
-const CHANNELS = ['rain', 'sky', 'water', 'rainbow'] as const;
+/** Partes do clima que podem mudar cada uma no seu tempo: chuva, céu (com luz e sol) e água. */
+const CHANNELS = ['rain', 'sky', 'water'] as const;
 type Channel = (typeof CHANNELS)[number];
 /** Quando cada parte começa a mudar e quanto dura (segundos). */
 type Timing = Readonly<Record<Channel, { readonly delay: number; readonly seconds: number }>>;
@@ -56,7 +52,6 @@ const TOGETHER: Timing = {
   rain: { delay: 0, seconds: CLIMATE.transitionSeconds },
   sky: { delay: 0, seconds: CLIMATE.transitionSeconds },
   water: { delay: 0, seconds: CLIMATE.transitionSeconds },
-  rainbow: { delay: 0, seconds: CLIMATE.transitionSeconds },
 };
 
 /** Quanto tempo a mudança leva inteira: até a última parte acabar. */
@@ -167,13 +162,12 @@ export interface ClimateDeps {
   lights: SceneLights;
   water: Water;
   rain: Rain;
-  rainbow: Rainbow;
   map: CityMap;
 }
 
 /**
  * Clima da cidade por eixo (valores em CLIMATE, no config.ts): cor do céu, luzes, nível e cor
- * do rio, quantidade de chuva e o arco-íris. Também diz quais ruas estão alagadas.
+ * do rio e quantidade de chuva. Também diz quais ruas estão alagadas.
  */
 export class Climate {
   private readonly d: ClimateDeps;
@@ -215,7 +209,7 @@ export class Climate {
 
   /**
    * A chuva passando: muda para o clima do eixo devagar, cada parte no seu tempo (CLIMATE.clearing):
-   * a chuva para, o céu clareia e o sol volta, a água baixa e o arco-íris aparece. Resolve quando
+   * a chuva para, o céu clareia e o sol volta e a água baixa. Resolve quando
    * acaba (ou com finish()). Com prefers-reduced-motion, muda na hora.
    */
   clearUp(eixo: EixoId): Promise<void> {
@@ -276,7 +270,7 @@ export class Climate {
 
   private applyProgress(): void {
     const { from, to, now } = this;
-    const { lights, water, rain, rainbow } = this.d;
+    const { lights, water, rain } = this.d;
     const done = this.elapsed >= this.duration;
     if (done) {
       copyState(now, to);
@@ -290,7 +284,6 @@ export class Climate {
       now.waterLevel = MathUtils.lerp(from.waterLevel, to.waterLevel, wet);
       now.waterColor.lerpColors(from.waterColor, to.waterColor, wet);
       now.rain = MathUtils.lerp(from.rain, to.rain, this.partProgress('rain'));
-      now.rainbow = MathUtils.lerp(from.rainbow, to.rainbow, this.partProgress('rainbow'));
     }
     this.skyGradient.draw(now.sky);
     lights.hemi.intensity = now.ambient;
@@ -298,7 +291,6 @@ export class Climate {
     water.setLevel(now.waterLevel);
     water.setColor(now.waterColor);
     rain.setAmount(now.rain);
-    rainbow.setAmount(now.rainbow);
     if (done) this.resolveSettle();
   }
 }

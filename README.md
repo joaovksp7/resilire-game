@@ -73,7 +73,7 @@ Cada jogador cuida de uma missão diferente, ao mesmo tempo, na ordem de `missio
 
 A cada jogada, a câmera volta a seguir o personagem. Toda instituição com missão em andamento tem uma seta flutuando em cima, e a porta dela aparece em amarelo entre as casas destacadas. Quando o destino do jogador da vez está fora da tela, uma seta na borda aponta para onde ir.
 
-Telas, menus, diálogos, perguntas, as atividades, cartões e o painel de pins funcionam só com teclado (`Tab`, `Enter`, `Espaço`; `Esc` fecha o painel de pins, a pausa, Como jogar, os créditos e a tela final). No caça-palavras, a grade é uma parada só do `Tab`, e as setas andam pelas letras. Na cruzadinha, o `Tab` passa pelo campo, por "Conferir" e pelas dicas; `Enter` numa dica leva ao campo, e `Enter` no campo confere. Nenhuma atividade precisa de arrastar: toca-se no cartão e depois no lugar.
+Telas, menus, diálogos, perguntas, as atividades, cartões e o painel de pins funcionam só com teclado (`Tab`, `Enter`, `Espaço`; `Esc` fecha o painel de pins, a pausa, Como jogar, os créditos e a tela final). No caça-palavras, a grade é uma parada só do `Tab`, e as setas andam pelas letras. Na cruzadinha, o `Tab` passa pelo campo, por "Conferir", por "Mostrar uma letra" e pelas dicas; `Enter` numa dica leva ao campo, e `Enter` no campo confere. Nenhuma atividade precisa de arrastar: toca-se no cartão e depois no lugar.
 
 ### As missões
 
@@ -111,19 +111,20 @@ Toda rua da cidade tem nome, de bicho ou planta do Rio Grande do Sul (`content/r
 | Alerta | Céu nublado, chuva fraca |
 | Preparação | Chuva moderada, o rio sobe um pouco |
 | Durante o evento | Chuva forte, o rio transborda (a água fica barrenta) e alaga a parte baixa da cidade (a beira-rio, onde fica a casa do jogador, a baixada no meio da rua principal, a ponte e o outro lado do rio) |
-| Depois do evento | A chuva para, o céu clareia e a água baixa: as ruas da parte baixa voltam a ficar secas. Um arco-íris aparece por cima do rio |
+| Depois do evento | A chuva para, o céu clareia e a água baixa: as ruas da parte baixa voltam a ficar secas |
 
-Ao passar para um novo eixo, o clima muda aos poucos atrás do cartão do eixo. Na chegada do "Depois do evento", a chuva passa à vista, antes do cartão: o dado some, a câmera desliza até a ponte, a chuva para, o céu clareia e o sol volta, a água baixa (a ponte e as ruas da beira-rio aparecem) e o arco-íris surge. Leva uns 10 segundos, com a frase "A chuva está passando…" e um botão **Pular** no pé da tela; o tempo de cada parte fica em `CLIMATE.clearing`. Em "Durante o evento", as ruas alagadas não aparecem entre as casas destacadas pelo dado: o caminho tem que ser pela parte alta. Tocar numa rua alagada mostra um aviso. Quem estiver numa rua que alagou vai para a rua seca mais perto.
+Ao passar para um novo eixo, o clima muda aos poucos atrás do cartão do eixo. Na chegada do "Depois do evento", a chuva passa à vista, antes do cartão: o dado some, a câmera desliza até a ponte, a chuva para, o céu clareia e o sol volta, e a água baixa (a ponte e as ruas da beira-rio aparecem). Leva uns 10 segundos, com a frase "A chuva está passando…" e um botão **Pular** no pé da tela; o tempo de cada parte fica em `CLIMATE.clearing`. Em "Durante o evento", as ruas alagadas não aparecem entre as casas destacadas pelo dado: o caminho tem que ser pela parte alta. Tocar numa rua alagada mostra um aviso. Quem estiver numa rua que alagou vai para a rua seca mais perto.
 
 O céu atrás da cidade é um degradê feito com a cor do céu de cada eixo. O sol faz sombra de prédios, casas e árvores; como a cidade não se mexe e o sol não anda, a sombra é desenhada uma vez só e não pesa na máquina fraca (os peões e o dado têm uma sombra redonda própria). A água do rio tem ondinhas que correm devagar, e uma seta na cor do jogador flutua em cima do peão da vez.
 
-Para quem pediu menos animação no sistema (`prefers-reduced-motion`), a chuva é mais calma, o clima muda na hora (sem a cena da chuva passando nem o arco-íris), as ondinhas do rio e a seta do peão ficam paradas, o guarda-chuva abre e fecha na hora, os moradores ficam parados nas calçadas, o pisca-alerta e as luzes do caminhão ficam acesos sem piscar, a pessoa no carro fica com a mão levantada, o caminhão dos bombeiros já aparece parado, os pins aparecem sem animação, o cartão do pin, o painel de pins e a tela final não têm confete, fogos nem movimento (o placar já mostra o número final e o caminho aparece inteiro) e a cena da tela inicial fica parada. No celular, o confete cai pela metade. No celular, a chuva tem menos gotas, para não pesar. As cores, a luz, o nível e a cor da água e a quantidade de chuva de cada eixo ficam em [`src/config.ts`](src/config.ts) (`CLIMATE` e `RAIN`); o degradê do céu em `RENDER`, a sombra em `SHADOW` e as ondinhas em `WATER`.
+Para quem pediu menos animação no sistema (`prefers-reduced-motion`), a chuva é mais calma, o clima muda na hora (sem a cena da chuva passando), as ondinhas do rio e a seta do peão ficam paradas, o guarda-chuva abre e fecha na hora, os moradores ficam parados nas calçadas, o pisca-alerta e as luzes do caminhão ficam acesos sem piscar, a pessoa no carro fica com a mão levantada, o caminhão dos bombeiros já aparece parado, os pins aparecem sem animação, o cartão do pin, o painel de pins e a tela final não têm confete, fogos nem movimento (o placar já mostra o número final e o caminho aparece inteiro) e a cena da tela inicial fica parada. No celular, o confete cai pela metade. No celular, a chuva tem menos gotas, para não pesar. As cores, a luz, o nível e a cor da água e a quantidade de chuva de cada eixo ficam em [`src/config.ts`](src/config.ts) (`CLIMATE` e `RAIN`); o degradê do céu em `RENDER`, a sombra em `SHADOW` e as ondinhas em `WATER`.
 
 ### Som
 
 Todo o som é gerado por código (Web Audio API), sem nenhum arquivo de áudio:
 
-- **Chuva:** acompanha a chuva de cada eixo — mais baixa em "Alerta", mais forte em "Durante o evento".
+- **Música de fundo:** uma melodia alegre e calma em loop (16 compassos, em dó maior), com baixo e acordes curtos, tocando baixinho o jogo todo. Na fanfarra da tela final, ela abaixa por alguns segundos.
+- **Chuva:** uma chuvinha baixa e abafada ao fundo enquanto chove, no mesmo volume em qualquer eixo; some quando a chuva para.
 - **Pin conquistado:** quatro notas subindo.
 - **Tela final:** uma fanfarra ao abrir, uma nota mais aguda a cada pin carimbado no caminho e o som do pin na chegada (e ao tocar na medalha).
 - **Dado:** batidinhas ao jogar e quando ele para no chão.
@@ -131,7 +132,7 @@ Todo o som é gerado por código (Web Audio API), sem nenhum arquivo de áudio:
 
 O som começa **ligado**, mas só toca depois do primeiro clique, toque ou tecla (regra dos navegadores). Para ligar ou desligar: o botão de som no alto da tela (ao lado dos pins e da pausa), a tecla `M`, ou o botão **Som** na tela inicial e no menu de pausa. A escolha fica guardada no navegador, à parte do progresso: "Começar de novo" não muda o som. Com a aba escondida, o som para.
 
-No iPhone, a chave de silencioso do aparelho também corta o som do jogo. Os volumes (geral, chuva e efeitos) ficam em [`src/config.ts`](src/config.ts) (`AUDIO`).
+No iPhone, a chave de silencioso do aparelho também corta o som do jogo. Os volumes (geral, chuva, efeitos e música) e o andamento da música ficam em [`src/config.ts`](src/config.ts) (`AUDIO`). As notas da música ficam em [`src/audio/sound.ts`](src/audio/sound.ts).
 
 ### Progresso salvo
 
@@ -532,7 +533,7 @@ Se as palavras não couberem num dos dois formatos, o jogo avisa ao abrir.
 
 **`cruzadinha`** — cruzadinha. O jogo monta a grade sozinho: cada palavra cruza outra numa letra igual, uma na horizontal e a outra na vertical, e as palavras não encostam de lado. Fica a grade mais compacta, com no máximo 10 colunas, para caber no celular. A grade sai sempre igual para as mesmas palavras. Os números da grade vão na ordem de leitura, e as dicas aparecem em dois grupos, "Horizontais" e "Verticais".
 
-O aluno toca numa dica ou numa palavra da grade, escreve a palavra num campo e toca em "Conferir" (ou aperta `Enter`). A grade se completa enquanto ele escreve, e acento, cedilha, hífen e maiúscula não contam: "imobilizacao" vale IMOBILIZAÇÃO. Em cima do campo, quadradinhos mostram as letras da palavra, e as que já estão na grade aparecem em verde, como ajuda. A palavra certa fica verde e mostra a sua `explicacao`. A palavra errada mostra uma dica para tentar de novo. Com letras a menos ou a mais, o jogo só avisa o tamanho, e isso não conta como tentativa. Conta como acerto de primeira quando nenhuma palavra conferida estava errada.
+O aluno toca numa dica ou numa palavra da grade, escreve a palavra num campo e toca em "Conferir" (ou aperta `Enter`). A grade se completa enquanto ele escreve, e acento, cedilha, hífen e maiúscula não contam: "imobilizacao" vale IMOBILIZAÇÃO. Em cima do campo, quadradinhos mostram as letras da palavra, e as que já estão na grade aparecem em verde, como ajuda. A palavra certa fica verde e mostra a sua `explicacao`. A palavra errada mostra uma dica para tentar de novo. Com letras a menos ou a mais, o jogo só avisa o tamanho, e isso não conta como tentativa. Embaixo do campo, o botão "Mostrar uma letra" põe nos quadradinhos, em verde, a próxima letra que falta na palavra escolhida; ele some quando falta só uma letra, para o aluno ainda escrever a palavra. Usar essa ajuda não conta como erro. Conta como acerto de primeira quando nenhuma palavra conferida estava errada.
 
 | Campo | O que é |
 |---|---|
@@ -683,7 +684,7 @@ src/
   style.css           cores e fontes (variáveis CSS) e estilos da interface
   core/               loop, entrada (teclado/mouse/toque), câmera, renderer, save (progresso da equipe, escolha do som e última equipe)
   audio/
-    sound.ts          som gerado por código: chuva, pin, dado, acerto, a fanfarra e as notas da tela final e o liga/desliga
+    sound.ts          som gerado por código: música de fundo, chuva, pin, dado, acerto, a fanfarra e as notas da tela final e o liga/desliga
   missions/
     content.ts        lê content/*.json (e os créditos) e confere as ligações por id
     missionManager.ts missões em andamento e de quem é cada uma, pins e acertos de primeira
@@ -736,8 +737,7 @@ src/
     city.ts           monta a cidade inteira
     terrain.ts        terreno e laterais da maquete
     water.ts          água do rio (nível e cor)
-    climate.ts        clima de cada eixo (céu, luzes, rio, chuva, arco-íris), a chuva passando e ruas alagadas
-    rainbow.ts        arco-íris por cima do rio, no "Depois do evento"
+    climate.ts        clima de cada eixo (céu, luzes, rio, chuva), a chuva passando e ruas alagadas
     rain.ts           chuva (riscos que acompanham a câmera)
     buildings.ts      prédios das instituições e placas com ícone
     institutions.ts   cor, ícone e formato de cada instituição

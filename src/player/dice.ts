@@ -121,9 +121,17 @@ export class Dice3D {
     this.mesh.add(this.shadow);
   }
 
-  /** Sorteia um número de 1 a DICE.sides. */
+  /** Sorteia um número de 1 a DICE.sides, com a chance de cada face dada por DICE.weights. */
   static draw(): number {
-    return 1 + Math.floor(Math.random() * DICE.sides);
+    const weights = DICE.weights;
+    let total = 0;
+    for (let i = 0; i < DICE.sides; i++) total += weights[i] ?? 0;
+    let r = Math.random() * total;
+    for (let i = 0; i < DICE.sides; i++) {
+      r -= weights[i] ?? 0;
+      if (r < 0) return i + 1;
+    }
+    return DICE.sides;
   }
 
   /** Joga o dado ao lado de `at` (posição do personagem) mostrando `value`. Resolve quando ele para. */

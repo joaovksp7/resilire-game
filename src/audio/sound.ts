@@ -7,11 +7,57 @@ type SoundListener = (on: boolean) => void;
 const NOISE_SECONDS = 4;
 /** Trecho (segundos) misturado na emenda do loop, para não estalar a cada volta. */
 const NOISE_CROSSFADE = 0.05;
-/** Faixa de frequências da chuva: chuva fraca soa mais abafada, chuva forte mais chiada. */
-const RAIN_CUTOFF_MIN = 1400;
-const RAIN_CUTOFF_MAX = 3800;
-/** Tempo (segundos) para o volume e o chiado da chuva acompanharem uma mudança. */
+/** Corte dos agudos da chuva (Hz): baixo, para soar como uma chuvinha abafada ao fundo. */
+const RAIN_CUTOFF = 1100;
+/** Quantidade de chuva (de 0 a 1) a partir da qual a chuvinha já toca no volume cheio. */
+const RAIN_FULL_AT = 0.2;
+/** Tempo (segundos) para o volume da chuva acompanhar uma mudança. */
 const RAIN_SMOOTHING = 0.25;
+
+/**
+ * Música de fundo: 16 compassos em loop (parte A e parte B, 8 compassos cada), em dó maior,
+ * com melodia, baixo e acordes curtos nos contratempos. Tudo contado em colcheias (8 por compasso).
+ * Notas em MIDI (60 = dó central).
+ */
+const EIGHTHS_PER_BAR = 8;
+/** Acorde de cada compasso: tônica do baixo e as três notas do acorde. */
+const C = { bass: 48, chord: [60, 64, 67] };
+const AM = { bass: 45, chord: [57, 60, 64] };
+const F = { bass: 41, chord: [57, 60, 65] };
+const G = { bass: 43, chord: [55, 59, 62] };
+const EM = { bass: 40, chord: [55, 59, 64] };
+const MUSIC_CHORDS = [C, AM, F, G, C, AM, F, G, F, G, EM, AM, F, G, C, G] as const;
+/** Melodia de cada compasso: [colcheia em que começa, nota, duração em colcheias]. */
+const MUSIC_MELODY: readonly (readonly (readonly [number, number, number])[])[] = [
+  // Parte A
+  [[0, 76, 2], [2, 79, 2], [4, 81, 1], [5, 79, 1], [6, 76, 2]],
+  [[0, 72, 2], [2, 74, 1], [3, 76, 1], [4, 69, 4]],
+  [[0, 69, 1], [1, 72, 1], [2, 74, 2], [4, 72, 2], [6, 69, 2]],
+  [[0, 67, 2], [2, 69, 1], [3, 72, 1], [4, 74, 4]],
+  [[0, 76, 2], [2, 79, 2], [4, 84, 2], [6, 81, 2]],
+  [[0, 79, 2], [2, 76, 1], [3, 74, 1], [4, 72, 2], [6, 76, 2]],
+  [[0, 74, 2], [2, 72, 2], [4, 69, 2], [6, 74, 2]],
+  [[0, 74, 3], [3, 76, 1], [4, 74, 4]],
+  // Parte B
+  [[0, 81, 2], [2, 79, 2], [4, 76, 2], [6, 74, 2]],
+  [[0, 74, 3], [3, 76, 1], [4, 79, 4]],
+  [[0, 79, 1], [1, 81, 1], [2, 79, 2], [4, 76, 4]],
+  [[0, 76, 2], [2, 74, 2], [4, 72, 2], [6, 69, 2]],
+  [[0, 72, 2], [2, 74, 2], [4, 76, 2], [6, 79, 2]],
+  [[0, 81, 2], [2, 79, 2], [4, 74, 4]],
+  [[0, 76, 2], [2, 74, 1], [3, 76, 1], [4, 72, 4]],
+  [[0, 67, 2], [2, 69, 2], [4, 72, 2], [6, 74, 2]],
+];
+/** De quanto em quanto tempo (ms) o agendador da música acorda, e quanto à frente (s) ele agenda. */
+const MUSIC_TICK_MS = 100;
+const MUSIC_LOOKAHEAD = 0.35;
+/** Na fanfarra da tela final, a música abaixa para esta fração do volume e volta depois de alguns segundos. */
+const MUSIC_DUCK = 0.25;
+const MUSIC_DUCK_SECONDS = 3.5;
+
+function midiToHz(note: number): number {
+  return 440 * Math.pow(2, (note - 69) / 12);
+}
 
 /** Som do pin: dó, mi, sol e dó, subindo (Hz). */
 const PIN_NOTES = [523.25, 659.25, 783.99, 1046.5] as const;
@@ -71,8 +117,8 @@ function pinkNoise(ctx: BaseAudioContext, seconds: number): AudioBuffer {
 
 /**
  * Som do jogo, todo gerado por código com a Web Audio API (nenhum arquivo de som):
- * a chuva, que acompanha a chuva de cada eixo, e efeitos curtos (pin, dado, acerto, a fanfarra
- * e as notas do caminho da tela final).
+ * a música de fundo em loop, uma chuvinha baixa quando chove e efeitos curtos (pin, dado,
+ * acerto, a fanfarra e as notas do caminho da tela final).
  * O navegador só deixa tocar som depois de um gesto (clique, toque ou tecla), então o áudio
  * é criado no primeiro gesto. Sem Web Audio, o jogo segue normal, só sem som.
  */
@@ -81,7 +127,11 @@ export class GameSound {
   private master: GainNode | null = null;
   private effects: GainNode | null = null;
   private rainGain: GainNode | null = null;
-  private rainFilter: BiquadFilterNode | null = null;
+  private music: GainNode | null = null;
+  /** Próxima colcheia da música a agendar (posição no loop) e o horário dela no relógio do áudio. */
+  private musicStep = 0;
+  private musicTime = 0;
+  private musicTimer = 0;
   private failed = false;
   private enabled: boolean;
   private rainLevel = 0;
@@ -144,6 +194,12 @@ export class GameSound {
     const ctx = this.ready();
     if (!ctx) return;
     const t = ctx.currentTime + 0.02;
+    // A música abaixa durante a fanfarra, para os sons não embolarem, e volta devagar.
+    if (this.music) {
+      this.music.gain.cancelScheduledValues(t);
+      this.music.gain.setTargetAtTime(AUDIO.music * MUSIC_DUCK, t, 0.08);
+      this.music.gain.setTargetAtTime(AUDIO.music, t + MUSIC_DUCK_SECONDS, 0.6);
+    }
     FANFARE_NOTES.forEach((freq, i) => this.tone(freq, t + i * 0.11, 0.35, 0.3));
     const chord = t + FANFARE_NOTES.length * 0.11 + 0.05;
     FANFARE_CHORD.forEach((freq) => this.tone(freq, chord, 1.4, 0.15));
@@ -215,7 +271,7 @@ export class GameSound {
     effects.gain.value = AUDIO.effects;
     effects.connect(master);
 
-    // Chuva: ruído rosa em loop, sem os graves (ronco) e com os agudos controlados pelo filtro.
+    // Chuva: ruído rosa em loop, sem os graves (ronco) e sem os agudos (chiado), bem baixinho.
     const source = ctx.createBufferSource();
     source.buffer = pinkNoise(ctx, NOISE_SECONDS);
     source.loop = true;
@@ -224,19 +280,78 @@ export class GameSound {
     highpass.frequency.value = 350;
     const lowpass = ctx.createBiquadFilter();
     lowpass.type = 'lowpass';
-    lowpass.frequency.value = RAIN_CUTOFF_MIN;
+    lowpass.frequency.value = RAIN_CUTOFF;
     const rainGain = ctx.createGain();
     rainGain.gain.value = 0;
     source.connect(highpass).connect(lowpass).connect(rainGain).connect(master);
     source.start();
 
+    // Música: um volume próprio, que passa pelo geral (o liga/desliga vale para ela também).
+    const music = ctx.createGain();
+    music.gain.value = AUDIO.music;
+    music.connect(master);
+
     this.ctx = ctx;
     this.master = master;
     this.effects = effects;
     this.rainGain = rainGain;
-    this.rainFilter = lowpass;
+    this.music = music;
     this.applyRain();
     this.syncRunning();
+    this.musicTime = ctx.currentTime + 0.3;
+    this.musicTimer = window.setInterval(() => this.scheduleMusic(), MUSIC_TICK_MS);
+  }
+
+  /** Agenda as notas da música que caem nos próximos instantes (só com o áudio rodando). */
+  private scheduleMusic(): void {
+    const { ctx, music } = this;
+    if (!ctx || !music) return;
+    if (ctx.state !== 'running') {
+      if (ctx.state === 'closed') window.clearInterval(this.musicTimer);
+      return;
+    }
+    const eighth = 60 / AUDIO.musicTempo / 2;
+    // Se o agendador atrasou (aba em segundo plano), retoma a partir de agora, sem tocar notas atrasadas.
+    if (this.musicTime < ctx.currentTime) this.musicTime = ctx.currentTime + 0.05;
+    const loop = MUSIC_CHORDS.length * EIGHTHS_PER_BAR;
+    while (this.musicTime < ctx.currentTime + MUSIC_LOOKAHEAD) {
+      this.musicNotes(this.musicStep, this.musicTime, eighth);
+      this.musicStep = (this.musicStep + 1) % loop;
+      this.musicTime += eighth;
+    }
+  }
+
+  /** As notas de uma colcheia da música: melodia, baixo e o acorde curto nos contratempos. */
+  private musicNotes(step: number, t: number, eighth: number): void {
+    const bar = Math.floor(step / EIGHTHS_PER_BAR);
+    const pos = step % EIGHTHS_PER_BAR;
+    const chord = MUSIC_CHORDS[bar];
+    for (const [start, note, length] of MUSIC_MELODY[bar]) {
+      if (start === pos) this.musicTone(midiToHz(note), t, length * eighth + 0.12, 0.42, 'triangle', 0.02);
+    }
+    // Baixo: a tônica no 1º tempo e a quinta no 3º.
+    if (pos === 0) this.musicTone(midiToHz(chord.bass), t, eighth * 3.5, 0.55, 'triangle', 0.015);
+    else if (pos === 4) this.musicTone(midiToHz(chord.bass + 7), t, eighth * 3.5, 0.45, 'triangle', 0.015);
+    // Acorde curtinho nos contratempos, dando o balanço.
+    if (pos === 2 || pos === 6) {
+      for (const note of chord.chord) this.musicTone(midiToHz(note), t, eighth * 0.9, 0.1, 'sine', 0.01);
+    }
+  }
+
+  /** Uma nota da música: entrada suave e final que some devagar. */
+  private musicTone(freq: number, start: number, duration: number, peak: number, type: OscillatorType, attack: number): void {
+    const { ctx, music } = this;
+    if (!ctx || !music) return;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.value = freq;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, start);
+    env.gain.linearRampToValueAtTime(peak, start + attack);
+    env.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    osc.connect(env).connect(music);
+    osc.start(start);
+    osc.stop(start + duration + 0.05);
   }
 
   /** Com o som desligado ou a aba escondida, o áudio fica suspenso (não gasta processamento). */
@@ -255,13 +370,11 @@ export class GameSound {
   }
 
   private applyRain(): void {
-    const { ctx, rainGain, rainFilter } = this;
-    if (!ctx || !rainGain || !rainFilter) return;
-    const level = this.rainLevel;
-    const t = ctx.currentTime;
-    // Raiz quadrada: a chuva fraca ainda se ouve (metade do volume com um quarto da chuva).
-    rainGain.gain.setTargetAtTime(AUDIO.rain * Math.sqrt(level), t, RAIN_SMOOTHING);
-    rainFilter.frequency.setTargetAtTime(RAIN_CUTOFF_MIN + (RAIN_CUTOFF_MAX - RAIN_CUTOFF_MIN) * level, t, RAIN_SMOOTHING);
+    const { ctx, rainGain } = this;
+    if (!ctx || !rainGain) return;
+    // Chuvinha de fundo: o mesmo volume baixo com qualquer chuva; só some quando a chuva vai parando.
+    const volume = AUDIO.rain * Math.min(1, this.rainLevel / RAIN_FULL_AT);
+    rainGain.gain.setTargetAtTime(volume, ctx.currentTime, RAIN_SMOOTHING);
   }
 
   /** Contexto pronto para tocar um efeito agora (som ligado e áudio rodando), ou null. */

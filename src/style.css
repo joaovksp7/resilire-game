@@ -2136,7 +2136,12 @@ body {
   padding: 0;
 }
 
+/* --cena-palco: a faixa de baixo que o conteúdo deixa livre para os peões (margem do rio, peão de
+   44×64, pulo e folga). Acompanha o tamanho do peão. */
 .abertura {
+  --peao-largura: clamp(2.5rem, 7vmin, 3.5rem);
+  --peao-pulo: calc(var(--peao-largura) * 0.4);
+  --cena-palco: calc(3.1rem + var(--peao-largura) * 64 / 44 + var(--peao-pulo) + 0.5rem);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -2150,7 +2155,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 0.75rem;
-  padding: var(--espaco) var(--espaco) 7rem;
+  padding: var(--espaco) var(--espaco) var(--cena-palco);
   overflow-y: auto;
 }
 
@@ -2406,6 +2411,53 @@ body {
     font-weight: 900;
   }
 
+}
+
+/* Tela larga, mas não muito alta (notebook): título e "Como jogar" mais compactos, para o menu e o
+   painel caberem acima dos peões sem rolar. O "Como jogar" é o que dá a altura dos dois. */
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .abertura__conteudo {
+    gap: 0.5rem;
+  }
+
+  .inicio__nome {
+    font-size: 3rem;
+  }
+
+  .inicio__subtitulo {
+    font-size: 1rem;
+  }
+
+  .guia .guia__tecla,
+  .guia .guia__cruz > .guia__tecla {
+    height: 1.5rem;
+  }
+
+  .guia .guia__figura {
+    height: 1.8rem;
+  }
+
+  .inicio__linha > .guia {
+    gap: 0.4rem;
+    padding-block: 0.6rem 0.75rem;
+  }
+
+  .guia .guia__passo {
+    padding-block: 0.45rem 0.35rem;
+  }
+
+  .guia .guia__desenho {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .guia__controles {
+    gap: 0.4rem;
+  }
+
+  .guia__lista {
+    row-gap: 0.4rem;
+  }
 }
 
 /* ---------- Painel "Como jogar" da tela inicial (howToPlay.ts) ---------- */
@@ -2918,18 +2970,50 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 0.5rem;
+  gap: calc(var(--peao-largura) * 0.3);
 }
 
+/* Cada peão com a sua sombra no chão: o desenho pula e a sombra fica. Ao trocar a quantidade de
+   jogadores, o peão que aparece entra com um pulinho (sair do display: none recomeça as animações). */
 .cena__peao {
-  width: 2.25rem;
+  position: relative;
+  width: var(--peao-largura);
+  transform-origin: bottom;
+  animation: cena-peao-entra 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cena__peao::before {
+  content: '';
+  position: absolute;
+  bottom: -0.3rem;
+  left: 10%;
+  width: 80%;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: rgba(27, 42, 53, 0.28);
+}
+
+/* position: relative põe o desenho na frente da sombra. */
+.cena__peao > svg {
+  position: relative;
   transform-origin: bottom;
   animation: cena-pulo 1.6s ease-in-out infinite;
-  animation-delay: calc(var(--ordem, 0) * 0.2s);
+  animation-delay: calc(0.45s + var(--ordem, 0) * 0.2s);
 }
 
 .cena__peao[hidden] {
   display: none;
+}
+
+@keyframes cena-peao-entra {
+  from {
+    transform: translateY(var(--peao-pulo)) scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 @keyframes cena-pulo {
@@ -2942,13 +3026,13 @@ body {
     transform: scale(1.06, 0.92);
   }
   25% {
-    transform: translateY(-0.9rem);
+    transform: translateY(calc(-1 * var(--peao-pulo)));
   }
 }
 
 .cena__dado {
-  width: 1.75rem;
-  margin-left: 0.5rem;
+  width: calc(var(--peao-largura) * 0.75);
+  margin-left: calc(var(--peao-largura) * 0.2);
   animation: cena-dado 4.5s ease-in-out infinite;
 }
 
@@ -3037,8 +3121,14 @@ body {
     flex: 1 1 22rem;
   }
 
+  /* Peões do tamanho de antes: os 4 e o dado cabem embaixo do título, sem entrar por baixo do menu. */
+  .abertura {
+    --peao-largura: 2.25rem;
+  }
+
   .cena__peoes {
     justify-content: flex-start;
+    gap: 0.5rem;
     padding-left: 4%;
   }
 }
@@ -6109,6 +6199,80 @@ button.fim__medalha:active svg {
   flex-basis: 100%;
 }
 
+/*
+ * Mapa da casa na tela larga (a partir de 40rem, escolhido ao abrir): o mapa à esquerda e, ao lado,
+ * a instrução, as legendas, o retorno e "Continuar", sem rodapé fixo. O mapa encolhe com a altura da tela
+ * para caber sem rolar: 9.5rem é o que sobra em volta dele (como no caça-palavras).
+ */
+.mapa__layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.mapa__layout .mapa {
+  flex: none;
+  width: min(34rem, calc(100vh - 9.5rem));
+  width: min(34rem, calc(100dvh - 9.5rem));
+  min-width: 18rem;
+  max-width: none;
+  margin: 0;
+}
+
+/* A coluna tem a altura do mapa (ou mais), para "Continuar" cair no pé da janela. */
+.mapa__lado {
+  flex: 1 1 18rem;
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Mais justo que o padrão, para a legenda inteira (e o retorno) caber ao lado do mapa sem rolar. */
+.mapa__lado .mapa__retorno {
+  padding: 0.55rem 0.85rem;
+  line-height: 1.35;
+}
+
+.mapa__lado .atividade__secao {
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+}
+
+/* Áreas de risco numa linha só: o título e as duas amostras. */
+.mapa__lado .mapa__secao-areas {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+}
+
+/* As casas em duas colunas. */
+.mapa__lado .mapa__legenda {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 1rem;
+}
+
+.mapa__lado .mapa__legenda-nome {
+  font-size: 0.95rem;
+}
+
+.mapa__lado .mapa__legenda-estado {
+  font-size: 0.85rem;
+}
+
+.mapa__lado .mapa__legenda-texto {
+  line-height: 1.2;
+}
+
+/* "Continuar" no pé da coluna, à direita, como no rodapé das outras atividades. */
+.mapa__lado > .botao {
+  margin-top: auto;
+  align-self: flex-end;
+}
+
 /* Carta ou letra que recebe o foco (teclado) rola até ficar acima do rodapé fixo, sem ficar escondida. */
 .memoria__carta,
 .caca__letra {
@@ -6516,21 +6680,20 @@ button.fim__medalha:active svg {
   gap: 1.25rem;
 }
 
+/* A coluna tem a altura da grade (ou mais), para "Continuar" cair no pé da janela. */
 .caca__lado {
   flex: 1 1 18rem;
+  align-self: stretch;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
 
-/* O contador e, no fim, o botão "Continuar" na mesma linha. */
-.caca__topo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+/* "Continuar" no pé da coluna, à direita, como no rodapé das outras atividades. */
+.caca__lado > .botao {
+  margin-top: auto;
+  align-self: flex-end;
 }
 
 .caca__layout .caca {
@@ -6724,6 +6887,11 @@ button.fim__medalha:active svg {
   padding-inline: 1rem;
 }
 
+/* A ajuda fica embaixo do campo, do tamanho do texto. */
+.cruz__mostrar {
+  align-self: flex-start;
+}
+
 .cruz__lista {
   display: flex;
   flex-direction: column;
@@ -6798,21 +6966,20 @@ button.fim__medalha:active svg {
   gap: 1.25rem;
 }
 
+/* A coluna tem a altura da grade (ou mais), para "Continuar" cair no pé da janela. */
 .cruz__lado {
   flex: 1 1 18rem;
+  align-self: stretch;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
 }
 
-/* O contador e, no fim, o botão "Continuar" na mesma linha. */
-.cruz__topo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+/* "Continuar" no pé da coluna, à direita, como no rodapé das outras atividades. */
+.cruz__lado > .botao {
+  margin-top: auto;
+  align-self: flex-end;
 }
 
 .cruz__layout .cruz {
@@ -6907,6 +7074,7 @@ button.fim__medalha:active svg {
   .cena__garoa,
   .cena__onda,
   .cena__peao,
+  .cena__peao > svg,
   .cena__dado,
   .avatar--fala,
   .faixa-pins__pin--andamento,

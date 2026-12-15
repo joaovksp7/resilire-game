@@ -22,6 +22,17 @@ const TEXT = {
   next: 'Continuar',
 } as const;
 
+/** Tela larga: o mapa à esquerda e a legenda ao lado, como no caça-palavras. */
+const WIDE_QUERY = '(min-width: 40rem)';
+
+function isWideScreen(): boolean {
+  try {
+    return typeof window.matchMedia === 'function' && window.matchMedia(WIDE_QUERY).matches;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Atividade `mapa-casa`: o mapa da cidade do jogo com as áreas de risco marcadas e algumas casas
  * numeradas (cada casa é um botão, então funciona só com teclado). O aluno toca na casa dele. Casa
@@ -44,13 +55,15 @@ export class HomeMapMinigame {
     return new Promise((resolve) => {
       const { choices } = homeMap();
       const areaText = new Map<string, RiskArea>(activity.areas.map((a) => [a.id, a]));
-      const panel = openActivityPanel(this.root, theme, activity.titulo, activity.instrucao);
+      const wide = isWideScreen();
+      const panel = openActivityPanel(this.root, theme, activity.titulo, activity.instrucao, { wide });
       /** Casas já tocadas (índices em `choices`). */
       const tried = new Set<number>();
       let found = false;
       let missed = false;
 
-      const nameOf = (c: HomeChoice): string => TEXT.houseName(this.streets.get(c.street) ?? c.street);
+      const streetOf = (c: HomeChoice): string => this.streets.get(c.street) ?? c.street;
+      const nameOf = (c: HomeChoice): string => TEXT.houseName(streetOf(c));
       const areaName = (c: HomeChoice): string => (c.area ? (areaText.get(c.area)?.nome ?? '') : TEXT.outside);
       const areaExplanation = (c: HomeChoice): string =>
         c.area ? (areaText.get(c.area)?.explicacao ?? '') : activity.foraDeRisco;
@@ -68,7 +81,7 @@ export class HomeMapMinigame {
       });
 
       // Legenda das áreas: a amostra listrada (igual à do mapa) e o nome de cada área.
-      const areasSection = el('section', 'atividade__secao');
+      const areasSection = el('section', 'atividade__secao mapa__secao-areas');
       const areasTitle = textEl('h3', 'atividade__secao-titulo', TEXT.areasLegend);
       areasTitle.id = uid('mapa-areas');
       areasSection.setAttribute('aria-labelledby', areasTitle.id);
@@ -82,7 +95,8 @@ export class HomeMapMinigame {
       }
       areasSection.append(areasTitle, areasList);
 
-      // Legenda das casas (não é clicável): número, nome e o que já se sabe de cada uma.
+      // Legenda das casas (não é clicável): número, rua e o que já se sabe de cada uma. Texto curto, para
+      // caber sem rolar (o título já diz que são casas); o botão no mapa leva o texto completo.
       const housesSection = el('section', 'atividade__secao');
       const housesTitle = textEl('h3', 'atividade__secao-titulo', TEXT.housesLegend);
       housesTitle.id = uid('mapa-casas');
@@ -92,7 +106,7 @@ export class HomeMapMinigame {
         const li = document.createElement('li');
         const state = textEl('span', 'mapa__legenda-estado', TEXT.notTried);
         const texts = el('span', 'mapa__legenda-texto');
-        texts.append(textEl('span', 'mapa__legenda-nome', nameOf(choice)), state);
+        texts.append(textEl('span', 'mapa__legenda-nome', streetOf(choice)), state);
         li.append(textEl('span', 'mapa__legenda-numero', String(i + 1)), texts);
         housesList.append(li);
         return { li, state };
@@ -108,12 +122,16 @@ export class HomeMapMinigame {
       const action = button(TEXT.next, 'botao botao--primario');
       action.hidden = true;
       action.addEventListener('click', () => finish());
-      const footer = panel.footer(feedback, action, panel.notice);
+      /** Na tela larga, troca a instrução pelo retorno no primeiro toque (no celular, o retorno já está no rodapé). */
+      let showFeedback = (): void => {};
 
       const stateOf = (i: number): string => {
         if (!tried.has(i)) return TEXT.notTried;
         return TEXT.stateWithArea(choices[i].isHome ? TEXT.home : TEXT.notHome, areaName(choices[i]));
       };
+      /** Na legenda, a casa que não é a do jogador mostra só a área (o número já fica apagado). */
+      const legendStateOf = (i: number): string =>
+        tried.has(i) && !choices[i].isHome ? areaName(choices[i]) : stateOf(i);
 
       const render = (): void => {
         choices.forEach((choice, i) => {
@@ -123,7 +141,7 @@ export class HomeMapMinigame {
           b.classList.toggle('mapa__ponto--visto', known && !choice.isHome);
           b.setAttribute('aria-label', TEXT.houseLabel(i + 1, nameOf(choice), stateOf(i)));
           const { li, state } = legendStates[i];
-          state.textContent = stateOf(i);
+          state.textContent = legendStateOf(i);
           li.className = !known ? '' : choice.isHome ? 'mapa__legenda--casa' : 'mapa__legenda--visto';
         });
         action.hidden = !found;
@@ -141,6 +159,7 @@ export class HomeMapMinigame {
         feedbackTitle.hidden = false;
         feedbackTitle.textContent = `${title} ${areaName(choice)}.`;
         feedbackText.textContent = text;
+        showFeedback();
         render();
         panel.say(TEXT.said(`${title} ${areaName(choice)}.`, nameOf(choice), text));
         // Achou a casa: o foco vai para "Continuar" (a explicação continua à vista).
@@ -158,7 +177,22 @@ export class HomeMapMinigame {
       };
 
       render();
-      panel.show(panel.instruction, map, areasSection, housesSection, footer);
+      if (wide) {
+        // Sem rodapé fixo: a legenda, o retorno e "Continuar" ficam na coluna ao lado do mapa, sem rolar.
+        // O retorno toma o lugar da instrução no primeiro toque; "Continuar" fica no pé da coluna.
+        const side = el('div', 'mapa__lado');
+        feedback.hidden = true;
+        showFeedback = () => {
+          panel.instruction.hidden = true;
+          feedback.hidden = false;
+        };
+        side.append(panel.instruction, feedback, areasSection, housesSection, panel.notice, action);
+        const layout = el('div', 'mapa__layout');
+        layout.append(map, side);
+        panel.show(layout);
+      } else {
+        panel.show(panel.instruction, map, areasSection, housesSection, panel.footer(feedback, action, panel.notice));
+      }
       houseButtons[0]?.focus();
     });
   }

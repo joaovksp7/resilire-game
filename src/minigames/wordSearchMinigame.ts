@@ -341,11 +341,9 @@ export class WordSearchMinigame {
       render();
       showFeedback('dica', '', TEXT.pickFirst);
       if (wide) {
-        // "Continuar" na linha do contador ("10 de 10"), para a coluna não passar da altura da grade.
-        const top = el('div', 'caca__topo');
-        top.append(counter, action);
+        // "Continuar" no pé da coluna, à direita, como no rodapé das outras atividades.
         const side = el('div', 'caca__lado');
-        side.append(panel.instruction, top, listSection, feedback, panel.notice);
+        side.append(panel.instruction, counter, listSection, feedback, panel.notice, action);
         const layout = el('div', 'caca__layout');
         layout.append(side, gridBox);
         panel.show(layout);

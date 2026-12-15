@@ -15,6 +15,8 @@ const TEXT = {
   spokenClue: (number: number, dir: string, n: number, dica: string) => `${number} ${dir}, ${n} letras: ${dica}`,
   answer: 'Sua resposta',
   check: 'Conferir',
+  reveal: 'Mostrar uma letra',
+  revealed: (position: number, letter: string) => `Letra ${position}: ${letter}.`,
   solved: 'completa',
   known: (items: string) => `Letras que já estão na grade: ${items}.`,
   knownItem: (position: number, letter: string) => `letra ${position}, ${letter}`,
@@ -275,7 +277,8 @@ function indexIn(p: CrosswordPlace, row: number, col: number): number {
  * conta. A grade se completa enquanto ele escreve, e a palavra certa fica verde e mostra a explicação.
  * Errar não reprova: explica e deixa tentar de novo. Conta como acerto de primeira quando nenhuma
  * palavra conferida estava errada (escrever com letras a menos ou a mais só avisa o tamanho).
- * Teclado: Tab passa pelo campo, "Conferir" e as dicas; Enter no campo confere. A grade é só para o
+ * "Mostrar uma letra" dá a próxima letra que falta (até sobrar uma) e não conta como erro.
+ * Teclado: Tab passa pelo campo, "Conferir", "Mostrar uma letra" e as dicas; Enter no campo confere. A grade é só para o
  * toque e o mouse: as dicas fazem o mesmo, com botão e leitor de tela.
  */
 export class CrosswordMinigame {
@@ -323,6 +326,18 @@ export class CrosswordMinigame {
       /** A letra desse quadradinho, se ele já está numa palavra certa. */
       const solvedLetter = (row: number, col: number): string | null =>
         [...solved].some((i) => covers(places[i], row, col)) ? grid.letters[row][col] : null;
+      /** Quadradinhos ("linha,coluna") cuja letra o aluno pediu em "Mostrar uma letra" (vale para as duas palavras do cruzamento). */
+      const revealed = new Set<string>();
+      /** A letra que o aluno já tem de ajuda nesse quadradinho: de uma palavra certa ou de "Mostrar uma letra". */
+      const hintLetter = (row: number, col: number): string | null =>
+        solvedLetter(row, col) ?? (revealed.has(`${row},${col}`) ? grid.letters[row][col] : null);
+      /** Posições (0 é a primeira letra) da palavra que o aluno ainda não tem de ajuda. */
+      const missing = (i: number): number[] => {
+        const p = places[i];
+        return Array.from({ length: p.length }, (_, k) => k).filter(
+          (k) => hintLetter(p.vertical ? p.row + k : p.row, p.vertical ? p.col : p.col + k) === null,
+        );
+      };
 
       const counter = textEl('p', 'atividade__dica', '');
 
@@ -394,7 +409,9 @@ export class CrosswordMinigame {
       const check = button(TEXT.check, 'botao botao--primario cruz__conferir');
       const field = el('div', 'cruz__campo');
       field.append(input, check);
-      answer.append(answerHead, answerClue, known, mold, label, field);
+      // Ajuda: mostra a próxima letra que falta (para quando falta uma só, para o aluno ainda escrever).
+      const reveal = button(TEXT.reveal, 'botao cruz__mostrar');
+      answer.append(answerHead, answerClue, known, mold, label, field, reveal);
 
       // O retorno da última conferida: fica em cima do campo, para o teclado da tela não cobrir.
       const feedback = el('div', 'dialogo__retorno cruz__retorno');
@@ -413,6 +430,9 @@ export class CrosswordMinigame {
       const action = button(TEXT.next, 'botao botao--primario');
       action.hidden = true;
       action.addEventListener('click', () => finish());
+      // Celular: "Continuar" no rodapé fixo, embaixo à direita; vazio (sem borda) até a cruzadinha acabar.
+      const footer = panel.footer(action);
+      footer.classList.add('atividade__rodape--vazio');
 
       // As dicas, em botões: escolher uma leva para o campo.
       const clues = el('section', 'atividade__secao cruz__dicas');
@@ -474,8 +494,9 @@ export class CrosswordMinigame {
         const boxes = Array.from({ length: place.length }, (_, k) => {
           const row = place.vertical ? place.row + k : place.row;
           const col = place.vertical ? place.col : place.col + k;
-          return { hint: solvedLetter(row, col), letter: typed[k] ?? '' };
+          return { hint: hintLetter(row, col), letter: typed[k] ?? '' };
         });
+        reveal.hidden = done || solved.has(selected) || missing(selected).length <= 1;
         mold.style.setProperty('--letras', String(place.length));
         mold.replaceChildren(
           ...boxes.map((box, k) => {
@@ -551,6 +572,7 @@ export class CrosswordMinigame {
           done = true;
           answer.hidden = true;
           action.hidden = false;
+          footer.classList.remove('atividade__rodape--vazio');
           fresh = i;
           render();
           showFeedback('certo', title, text);
@@ -578,6 +600,23 @@ export class CrosswordMinigame {
         confer();
       });
       check.addEventListener('click', () => confer());
+      // A ajuda não conta como erro: não mexe no acerto de primeira.
+      reveal.addEventListener('click', () => {
+        const i = selected;
+        const left = missing(i);
+        if (done || solved.has(i) || left.length <= 1) return;
+        const k = left[0];
+        const p = places[i];
+        const row = p.vertical ? p.row + k : p.row;
+        const col = p.vertical ? p.col : p.col + k;
+        revealed.add(`${row},${col}`);
+        render();
+        const said = TEXT.revealed(k + 1, grid.letters[row][col] as string);
+        showFeedback('dica', '', said);
+        panel.say(said);
+        // Era a última letra que dava para mostrar: o botão some, e o foco vai para o campo.
+        if (reveal.hidden) input.focus({ preventScroll: true });
+      });
 
       const finish = (): void => {
         this.onRight();
@@ -590,16 +629,14 @@ export class CrosswordMinigame {
 
       render();
       if (wide) {
-        // "Continuar" na linha do contador, como no caça-palavras.
-        const top = el('div', 'cruz__topo');
-        top.append(counter, action);
+        // "Continuar" no pé da coluna, à direita, como no caça-palavras.
         const side = el('div', 'cruz__lado');
-        side.append(panel.instruction, top, feedback, answer, clues, panel.notice);
+        side.append(panel.instruction, counter, feedback, answer, clues, panel.notice, action);
         const layout = el('div', 'cruz__layout');
         layout.append(side, gridBox);
         panel.show(layout);
       } else {
-        panel.show(panel.instruction, counter, gridBox, feedback, answer, action, clues, panel.notice);
+        panel.show(panel.instruction, counter, gridBox, feedback, answer, clues, panel.notice, footer);
       }
       // No toque, o foco vai para a primeira dica (o teclado da tela só abre quando o aluno toca no campo).
       if (matches(TOUCH_QUERY)) clueEls.get(selected)?.b.focus({ preventScroll: true });

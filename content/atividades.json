@@ -628,29 +628,49 @@
     "id": "a10-cruzadinha",
     "tipo": "cruzadinha",
     "titulo": "Cruzadinha: primeiros socorros",
-    "instrucao": "Toque numa palavra da grade ou numa dica, escreva a palavra e confira. As letras que se cruzam ajudam a descobrir as outras palavras.",
+    "instrucao": "Toque numa palavra da grade ou numa dica, escreva a palavra e confira. As letras que se cruzam ajudam a descobrir as outras palavras. Se travar, toque em \"Mostrar uma letra\".",
     "palavras": [
       {
         "palavra": "SOCORRO",
-        "dica": "O que o SAMU, no telefone 192, leva até a pessoa machucada.",
+        "dica": "Quando alguém se machuca com gravidade, ligue 192 e peça ___.",
         "explicacao": "Quando alguém se machuca com gravidade, peça socorro: ligue para o SAMU no 192."
       },
       {
-        "palavra": "PRESSÃO",
-        "dica": "Palavra ligada a conter um sangramento até o socorro chegar.",
-        "explicacao": "Tem a ver com conter um sangramento até o socorro chegar. Como fazer se aprende num curso de primeiros socorros."
+        "palavra": "URGÊNCIA",
+        "dica": "O SAMU atende casos de ___ e emergência.",
+        "explicacao": "O SAMU 192 atende casos de urgência e emergência, como acidentes, quedas graves, desmaios e dificuldade para respirar."
       },
       {
         "palavra": "IMOBILIZAÇÃO",
-        "dica": "Palavra ligada a não mexer em quem pode ter uma fratura.",
+        "dica": "Quem pode ter uma fratura precisa ficar parado, sem ser movimentado. Isso é a ___.",
         "explicacao": "Tem a ver com não mexer em quem pode ter uma fratura até o socorro chegar."
       },
       {
         "palavra": "PROTEÇÃO",
-        "dica": "O que a vítima e o local precisam enquanto o SAMU não chega.",
+        "dica": "Proteger a vítima e o local é dar ___ até o SAMU chegar.",
         "explicacao": "Os primeiros socorros protegem quem se machucou até o SAMU chegar."
+      },
+      {
+        "palavra": "SAMU",
+        "dica": "O serviço de urgência que atende no telefone 192.",
+        "explicacao": "O SAMU 192 é um serviço gratuito que atende urgências e emergências e, quando precisa, manda uma ambulância."
+      },
+      {
+        "palavra": "CALMA",
+        "dica": "Numa emergência, a primeira atitude é manter a ___.",
+        "explicacao": "A primeira atitude é manter a calma, proteger a vítima e ligar para o SAMU no 192."
+      },
+      {
+        "palavra": "VÍTIMA",
+        "dica": "A pessoa que se machucou e precisa de ajuda.",
+        "explicacao": "Proteja a vítima e o local, e siga as orientações do SAMU pelo telefone até a equipe chegar."
+      },
+      {
+        "palavra": "FRATURA",
+        "dica": "Quando um osso se quebra, a pessoa tem uma ___.",
+        "explicacao": "Se a pessoa pode ter uma fratura, não a movimente: espere a equipe do SAMU."
       }
     ],
-    "todoValidar": "Palavras da cena 9 do roteiro, as mesmas do caça-palavras a10-caca-palavras (trocado pela cruzadinha para não ter dois caça-palavras seguidos, pedido do teste com a turma). As dicas são rascunho, escritas só com o que o jogo já diz: a carta do Hospital (SOCORRO), o diálogo d10 (PRESSÃO e IMOBILIZAÇÃO) e o banner da m10, \"proteger a vítima\" e \"proteger o local\" (PROTEÇÃO). As explicações são as do caça-palavras, genéricas de propósito. A dica e a explicação de cada palavra e as orientações de primeiros socorros são da equipe (plano-parte-3, seção 4.3) e precisam de revisão da área da saúde."
+    "todoValidar": "SOCORRO, IMOBILIZAÇÃO e PROTEÇÃO são palavras da cena 9 do roteiro, as mesmas do caça-palavras a10-caca-palavras (trocado pela cruzadinha para não ter dois caça-palavras seguidos, pedido do teste com a turma). PRESSÃO, a quarta palavra do roteiro, saiu a pedido da equipe e deu lugar a URGÊNCIA: a cruzadinha não fala mais em conter sangramento (o diálogo d10 continua falando). URGÊNCIA, SAMU, CALMA, VÍTIMA e FRATURA são rascunho tirado só do texto do banner da m10 (\"situações de urgência e emergência, como acidentes, quedas graves, desmaios e dificuldades para respirar\", \"manter a calma, proteger a vítima e ligar para o SAMU\", \"não movimente em caso de suspeita de fratura\", \"serviço gratuito\", \"envia uma ambulância\"). As dicas são rascunho, escritas só com o que o jogo já diz: a carta do Hospital e o diálogo d10 (SOCORRO e IMOBILIZAÇÃO) e o banner da m10 (as outras). As explicações de SOCORRO, IMOBILIZAÇÃO e PROTEÇÃO são as do caça-palavras, genéricas de propósito. A dica e a explicação de cada palavra e as orientações de primeiros socorros são da equipe (plano-parte-3, seção 4.3) e precisam de revisão da área da saúde."
   }
 ]

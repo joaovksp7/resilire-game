@@ -401,7 +401,7 @@ export class MissionFlow {
 
   /**
    * A chuva passando, na chegada do "Depois": sem cartão, a câmera desliza até a beira-rio e o clima
-   * muda devagar (CLIMATE.clearing): a chuva para, o sol volta, a água baixa e o arco-íris aparece.
+   * muda devagar (CLIMATE.clearing): a chuva para, o sol volta e a água baixa.
    * O "Pular" termina na hora. Com prefers-reduced-motion, o clima muda na hora, sem cena.
    */
   private async rainPasses(eixo: EixoId): Promise<void> {

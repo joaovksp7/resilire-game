@@ -91,8 +91,6 @@ export const CLIMATE = {
     sky: { delay: 1.5, seconds: 5 },
     /** A água baixa no rio e nas ruas, e a ponte aparece. */
     water: { delay: 2, seconds: 7 },
-    /** O arco-íris aparece por cima do rio. */
-    rainbow: { delay: 6, seconds: 3 },
     /** Quanto a cena fica parada no fim, antes do cartão do eixo. */
     holdSeconds: 1.5,
     /** Quanto a câmera leva para deslizar até a beira-rio. */
@@ -112,8 +110,6 @@ export const CLIMATE = {
       waterColor: 0x4aa3df,
       /** Quantidade de chuva, de 0 (nada) a 1 (o máximo de RAIN). */
       rain: 0.25,
-      /** Arco-íris por cima do rio, de 0 (sem) a 1 (src/world/rainbow.ts). */
-      rainbow: 0,
     },
     // Chuva moderada, rio subindo um pouco.
     preparacao: {
@@ -123,7 +119,6 @@ export const CLIMATE = {
       waterLevel: 0.85,
       waterColor: 0x5490b4,
       rain: 0.55,
-      rainbow: 0,
     },
     // Chuva forte, rio transbordando: a parte baixa (nível 1) e a ponte ficam embaixo d'água.
     durante: {
@@ -134,7 +129,6 @@ export const CLIMATE = {
       // Água barrenta, como a enchente de verdade.
       waterColor: 0x8f8561,
       rain: 1,
-      rainbow: 0,
     },
     // A chuva parou e a água está baixando: o rio ainda está cheio, mas as ruas já secaram.
     depois: {
@@ -145,8 +139,6 @@ export const CLIMATE = {
       waterLevel: 0.95,
       waterColor: 0x6e98a6,
       rain: 0,
-      // Depois da chuva, o arco-íris.
-      rainbow: 1,
     },
   },
 } as const;
@@ -177,10 +169,14 @@ export const RAIN = {
 export const AUDIO = {
   /** Volume geral. */
   master: 0.8,
-  /** Volume da chuva com chuva forte (com chuva fraca fica mais baixo). */
-  rain: 0.35,
+  /** Volume da chuvinha de fundo (baixo e igual em qualquer chuva; sem chuva, silêncio). */
+  rain: 0.06,
   /** Volume dos efeitos (pin, dado, acerto). */
   effects: 0.6,
+  /** Volume da música de fundo (fica abaixo dos efeitos). */
+  music: 0.16,
+  /** Andamento da música (batidas por minuto). */
+  musicTempo: 95,
 } as const;
 
 /** Equipe: até 4 pessoas no mesmo aparelho, cada uma na sua vez. */
@@ -276,6 +272,11 @@ export const ACCIDENT = {
 export const DICE = {
   /** Faces do dado (1 a 6). */
   sides: 6,
+  /**
+   * Peso de cada face (1 a 6, nesta ordem): a chance de uma face é o peso dela dividido pela soma.
+   * 1 e 2 com metade do peso: saem 10% das vezes cada, e 3 a 6 saem 20% cada.
+   */
+  weights: [0.5, 0.5, 1, 1, 1, 1],
   /** Lado do dado 3D (unidades do mundo). */
   size: 0.8,
   /** Duração da queda rolando (segundos). Com prefers-reduced-motion fica bem mais curta. */
