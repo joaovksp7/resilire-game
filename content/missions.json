@@ -192,6 +192,7 @@
       "titulo": "Cuidar também é prevenir",
       "descricao": "Uma pessoa do abrigo teve contato com a água da enchente e não está se sentindo bem. Ajude a levá-la até a UBS.",
       "instituicao": "ubs",
+      "acompanhante": "pessoa",
       "dialogo": "d08-posto-saude",
       "atividade": "a08-memoria-saude",
       "aprendizado": "Depois da enchente: evitar a água contaminada, cuidar da higiene e buscar atendimento se não estiver bem. Remédios de uso contínuo e cópias das receitas ficam separados para levar.",
@@ -211,8 +212,15 @@
       "id": "m09-animal-perdido",
       "eixo": "durante",
       "titulo": "Animal perdido",
-      "descricao": "Passando pela rua, você encontrou um animal perdido, sem identificação. Vá até o abrigo de animais e descubra o que fazer.",
+      "descricao": "Um animal perdido, sem identificação, está sozinho na praça. Vá até lá, pegue ele no colo e leve até o abrigo de animais.",
       "instituicao": "abrigo-animais",
+      "acompanhante": "animal",
+      "buscarEm": {
+        "id": "praca",
+        "nome": "Praça",
+        "nomeComPreposicao": "na praça",
+        "aviso": "Animal no colo! Agora leve ele até o abrigo de animais."
+      },
       "dialogo": "d09-animal-perdido",
       "atividade": "a09-caca-palavras-animais",
       "aprendizado": "Animal perdido sem identificação vai para o abrigo de animais. Animal silvestre na cidade é caso para os órgãos ambientais, como o IBAMA e a SEMA.",
@@ -237,7 +245,7 @@
           ]
         }
       },
-      "todoValidar": "Título é rascunho (o roteiro não dá título a esta parada). As orientações escritas na imagem do banner e o texto ao lado dele (Canva, cena 8) precisam de validação da Defesa Civil. O último item da lista do texto (\"Promover o bem-estar animal\") está cortado no Canva (\"...cuidados durante o período\"): completar com a equipe. A frase \"Local onde os animais desabrigados, perdidos ou separados de seus tutores ficam durante as inundações\", que repete o subtítulo do banner, ficou fora do texto."
+      "todoValidar": "Título é rascunho (o roteiro não dá título a esta parada). As orientações escritas na imagem do banner e o texto ao lado dele (Canva, cena 8) precisam de validação da Defesa Civil. O último item da lista do texto (\"Promover o bem-estar animal\") está cortado no Canva (\"...cuidados durante o período\"): completar com a equipe. A frase \"Local onde os animais desabrigados, perdidos ou separados de seus tutores ficam durante as inundações\", que repete o subtítulo do banner, ficou fora do texto. A missão mostra o jogador pegando no colo um animal perdido durante a enchente: validar com a Defesa Civil (e com um veterinário) se essa é a atitude certa ou se há cuidado a ensinar antes de encostar num animal desconhecido (mordida, animal molhado pela água da enchente)."
     },
     {
       "id": "m10-primeiros-socorros",

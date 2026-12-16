@@ -228,6 +228,42 @@ export const PLAYER = {
   tapTolerance: 0.9,
 } as const;
 
+/**
+ * Quem vai junto com o peão até o lugar da missão (campo "acompanhante" do missions.json), como a
+ * pessoa do abrigo levada até a UBS. Só enfeite: não segura o toque, não barra ninguém e não entra no save.
+ */
+export const COMPANION = {
+  /** Cor da roupa: tom calmo, diferente das cores dos jogadores, para não ser confundida com um peão. */
+  pessoaColor: 0x8e6c8a,
+  /** Quanto fica atrás do peão, pelo caminho que ele fez (unidades do mundo; 1 tile = 2). */
+  followDistance: 1.1,
+  /** Ao aparecer (ou quando o peão muda de lugar de uma vez), fica ao lado dele, a esta distância na tela. */
+  sideDistance: 0.8,
+  /** Um salto maior que isto num quadro não é caminhada: o peão foi posto em outro lugar. */
+  jumpDistance: 2.5,
+  /** Rapidez para virar na direção em que anda (maior = mais rápido). */
+  turnSharpness: 10,
+} as const;
+
+/**
+ * O animal perdido (acompanhante "animal" do missions.json): espera na praça e vai no colo do peão
+ * até o abrigo de animais. Só enfeite, como o COMPANION.
+ */
+export const ANIMAL = {
+  /** Pelo caramelo e o tom mais escuro das orelhas e do rabo. Sem coleira: ele está sem identificação. */
+  furColor: 0xc98b4f,
+  darkColor: 0x8a5a2e,
+  /** Tamanho no chão e no colo (1 = cerca de 0,55 de altura). */
+  scale: 1,
+  carriedScale: 0.8,
+  /** Abanadas de rabo por segundo (parado com prefers-reduced-motion). */
+  wagRate: 2.5,
+  /** Para onde fica virado enquanto espera: de frente para a câmera (radianos). */
+  waitYaw: Math.PI / 4,
+  /** Quanto tempo leva o "pulinho" para o colo (segundos). Com movimento reduzido, na hora. */
+  pickupSeconds: 0.3,
+} as const;
+
 /** Guarda-chuva dos peões e dos moradores: abre com chuva e fecha quando ela para (no "Depois"). */
 export const UMBRELLA = {
   /** Com menos chuva que isso (de 0 a 1, como em CLIMATE), o guarda-chuva fecha. */

@@ -28,6 +28,11 @@ export class MissionManager {
   /** Pins conquistados, na ordem em que foram buscados: id da missão → quem buscou (posição na ordem da vez). */
   private readonly completed = new Map<string, number>();
   private readonly firstTry = new Set<string>();
+  /**
+   * Missões com "buscarEm" cujo acompanhante já foi buscado. Fica só em memória (não entra no save):
+   * ao recarregar a página, ele volta a esperar no lugar.
+   */
+  private readonly pickedUp = new Set<string>();
   private teamSize: number;
   /** A missão de cada jogador, na ordem da vez (null = está ajudando a equipe: não sobrou missão livre). */
   private assigned: (Mission | null)[] = [];
@@ -91,6 +96,18 @@ export class MissionManager {
     return this.completed.get(missionId) ?? null;
   }
 
+  /** A missão ainda espera alguém ser buscado (no "buscarEm") antes da parada dela. */
+  needsPickup(mission: Mission): boolean {
+    return !!mission.buscarEm && !this.pickedUp.has(mission.id) && !this.completed.has(mission.id);
+  }
+
+  /** Quem esperava no "buscarEm" foi buscado: a missão passa a levar até a parada dela. */
+  pickUp(mission: Mission): void {
+    if (!mission.buscarEm || this.pickedUp.has(mission.id)) return;
+    this.pickedUp.add(mission.id);
+    this.emit();
+  }
+
   wasFirstTry(missionId: string): boolean {
     return this.firstTry.has(missionId);
   }
@@ -110,6 +127,7 @@ export class MissionManager {
   /** Troca o tamanho da equipe e distribui as missões de novo, a partir do Jogador 1. */
   setTeamSize(teamSize: number): void {
     this.teamSize = teamSize;
+    this.pickedUp.clear();
     this.deal(0);
     this.emit();
   }
@@ -135,6 +153,7 @@ export class MissionManager {
   reset(): void {
     this.completed.clear();
     this.firstTry.clear();
+    this.pickedUp.clear();
     this.deal(0);
     this.emit();
   }

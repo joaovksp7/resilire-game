@@ -70,6 +70,16 @@ export class Player implements FollowTarget {
     this.syncObject();
   }
 
+  /** Ponto do colo, na frente do peito: quem é carregado vai preso aqui. */
+  get hold(): Group {
+    return this.character.hold;
+  }
+
+  /** Segurando alguém no colo (o animal perdido) ou não: muda a pose do braço. */
+  setCarrying(carrying: boolean): void {
+    this.character.setCarrying(carrying);
+  }
+
   /** Para onde o boneco desliza em relação ao centro da casa (x e z do mundo). */
   setSpread(x: number, z: number): void {
     this.spreadTarget.set(x, 0, z);

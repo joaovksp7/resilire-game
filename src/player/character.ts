@@ -38,6 +38,9 @@ const UMBRELLA_SHAPE = {
   tiltZ: 0.19,
 } as const;
 
+/** Braço esquerdo segurando alguém no colo: para a frente, na altura do peito (radianos). */
+const CARRY_ARM = -1.25;
+
 const reducedMotionQuery =
   typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -64,6 +67,8 @@ function limb(w: number, h: number, d: number, material: MeshLambertMaterial, x:
  */
 export class Character {
   readonly root = new Group();
+  /** Ponto do colo, no lado esquerdo do corpo (sobe e desce com ele): onde fica quem é carregado. */
+  readonly hold = new Group();
   private readonly body = new Group();
   private readonly legs: Group[];
   private readonly arms: Group[];
@@ -74,6 +79,8 @@ export class Character {
   private readonly canopy: Mesh;
   private phase = 0;
   private swing = 0;
+  /** Segurando alguém no colo (o animal perdido): o braço esquerdo fica dobrado na frente do peito. */
+  private carrying = false;
   /** O guarda-chuva agora (0 = fechado, 1 = aberto) e para onde vai. */
   private open = 1;
   private openTarget = 1;
@@ -121,7 +128,9 @@ export class Character {
     this.umbrella.position.set(0, -0.4, 0.02);
     this.arms[1].add(this.umbrella);
 
-    this.body.add(torso, head, hairCap, this.hood, this.hoodDown, ...this.legs, ...this.arms);
+    this.hold.name = 'colo';
+    this.hold.position.set(-0.27, 0.46, 0.16);
+    this.body.add(torso, head, hairCap, this.hood, this.hoodDown, ...this.legs, ...this.arms, this.hold);
     for (const leg of this.legs) {
       const shoe = new Mesh(new BoxGeometry(0.17, 0.08, 0.22), mat(COLORS.shoes));
       shoe.position.set(0, -0.46, 0.03);
@@ -150,6 +159,11 @@ export class Character {
     if (instant || prefersReducedMotion()) this.open = this.openTarget;
   }
 
+  /** Liga ou desliga o braço esquerdo dobrado, segurando alguém no colo. */
+  setCarrying(carrying: boolean): void {
+    this.carrying = carrying;
+  }
+
   /**
    * Anima braços e pernas. `walking` liga o balanço; ao parar, volta suave para a posição de pé.
    * `hop` levanta o corpo (pulinho de casa em casa); a sombra continua no chão.
@@ -162,7 +176,7 @@ export class Character {
     const s = Math.sin(this.phase) * this.swing;
     this.legs[0].rotation.x = s * 0.6;
     this.legs[1].rotation.x = -s * 0.6;
-    this.arms[0].rotation.x = -s * 0.5;
+    this.arms[0].rotation.x = this.carrying ? CARRY_ARM : -s * 0.5;
     // Balanço do corpo, desligado para quem pediu menos animação.
     const calm = prefersReducedMotion();
     const bob = calm ? 0 : Math.abs(Math.cos(this.phase)) * 0.04 * this.swing;

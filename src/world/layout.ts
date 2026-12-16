@@ -14,6 +14,8 @@
 //   M  Mercado          H  Hospital          N  Abrigo de animais
 //   J  casa do jogador
 //   X  lugar do acidente (parada de missão fora de instituição: poste caído em cima de um carro)
+//   a  praça onde o animal perdido espera para ser buscado (campo "buscarEm" de content/missions.json).
+//      É chão de praça como o "+": caminhável, sem porta. Precisa aparecer uma vez só.
 //
 //   Cada bloco de instituição (e cada lugar, como o X) precisa ser um retângulo e ter exatamente
 //   um "*" encostado (a porta). Só rua (#, *), praça (+) e ponte (=) são caminháveis.
@@ -31,6 +33,13 @@ import type { InstitutionId } from './institutions';
  */
 export const PLACE_IDS = ['acidente'] as const;
 export type PlaceId = (typeof PLACE_IDS)[number];
+
+/**
+ * Casas do mapa onde alguém espera para ser buscado antes da parada da missão (campo "buscarEm" em
+ * content/missions.json), como o animal perdido na praça. São casas caminháveis: o peão para em cima.
+ */
+export const PICKUP_IDS = ['praca'] as const;
+export type PickupId = (typeof PICKUP_IDS)[number];
 
 export type TileKind =
   | 'grass'
@@ -52,6 +61,8 @@ export interface LegendEntry {
   door?: boolean;
   institution?: InstitutionId;
   place?: PlaceId;
+  /** Casa onde alguém espera para ser buscado (o animal perdido na praça). */
+  pickup?: PickupId;
 }
 
 export const LEGEND: Readonly<Record<string, LegendEntry>> = {
@@ -59,6 +70,7 @@ export const LEGEND: Readonly<Record<string, LegendEntry>> = {
   '#': { kind: 'street' },
   '*': { kind: 'street', door: true },
   '+': { kind: 'plaza' },
+  a: { kind: 'plaza', pickup: 'praca' },
   '~': { kind: 'river' },
   '=': { kind: 'bridge' },
   ':': { kind: 'bank' },
@@ -96,7 +108,7 @@ export const LAYOUT_TYPES: readonly string[] = [
   '.#.HHHHt.EEE.h.hh#.BBh.hhRR.h.', // 10
   '.#.HHHHt.EEE..t.h#.BBhh.hRRth.', // 11
   '.###*#####*########*#*###*###.', // 12  rua principal (corta a baixada)
-  '.#h.tt.hhp.phh#hh#+++X+#hh.hh.', // 13  X = acidente da missão dos Bombeiros (ao lado da árvore do canto da praça, perto da Rádio)
+  '.#h.tt.hhp.phh#hh#a++X+#hh.hh.', // 13  a = onde o animal perdido espera (missão do abrigo de animais). X = acidente da missão dos Bombeiros (ao lado da árvore do canto da praça, perto da Rádio)
   '.#t.h.tth.t.ht#th#++F++#UU.th.', // 14  F = fonte da praça
   '.#tt.h.th.h.th#hh#+++++#UU.hh.', // 15
   '.#t.hh.th.t.ht#t.#######*####.', // 16

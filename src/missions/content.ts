@@ -15,7 +15,7 @@ import { buildCrossword } from '../minigames/crosswordMinigame';
 import { SPOT_IDS, type SpotId } from '../minigames/spotScenes';
 import { buildWordGrid, gridWord } from '../minigames/wordSearchMinigame';
 import { INSTITUTION_IDS, type InstitutionId } from '../world/institutions';
-import { PLACE_IDS, type PlaceId, STREETS } from '../world/layout';
+import { PICKUP_IDS, type PickupId, PLACE_IDS, type PlaceId, STREETS } from '../world/layout';
 
 /** Eixos em ordem fixa. */
 export const EIXO_IDS = ['alerta', 'preparacao', 'durante', 'depois'] as const;
@@ -23,6 +23,9 @@ export type EixoId = (typeof EIXO_IDS)[number];
 
 export const QUESTION_TYPES = ['multipla-escolha', 'acao'] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
+/** Quem pode ir junto com o peão até o lugar da missão (campo "acompanhante" do missions.json). */
+export const COMPANION_KINDS = ['pessoa', 'animal'] as const;
+export type CompanionKind = (typeof COMPANION_KINDS)[number];
 
 /**
  * Tipos de atividade que uma missão pode ter no lugar da pergunta (content/atividades.json).
@@ -75,7 +78,19 @@ interface RawMission {
   banner?: RawBanner;
   /** Parada fora da instituição (opcional), como o lugar do acidente. */
   local?: RawLocal;
+  /** Quem vai junto com o peão até o lugar da missão (opcional), como a pessoa levada até a UBS. */
+  acompanhante?: string;
+  /** Onde o acompanhante espera para ser buscado antes da parada da missão (obrigatório com "animal"). */
+  buscarEm?: RawPickup;
   todoValidar?: string;
+}
+/** A casa do mapa onde o acompanhante espera, o nome que aparece no jogo e o aviso de quando é buscado. */
+interface RawPickup {
+  id: string;
+  nome: string;
+  nomeComPreposicao: string;
+  /** Aparece no rodapé quando o peão busca o acompanhante. */
+  aviso: string;
 }
 /** O lugar de uma missão que não acontece na instituição: o id no mapa e o nome que aparece no jogo. */
 interface RawLocal {
@@ -209,11 +224,16 @@ export interface MissionBanner extends RawBanner {
 export interface MissionLocal extends RawLocal {
   id: PlaceId;
 }
+export interface MissionPickup extends RawPickup {
+  id: PickupId;
+}
 export interface Mission extends RawMission {
   eixo: EixoId;
   instituicao: InstitutionId;
   banner?: MissionBanner;
   local?: MissionLocal;
+  acompanhante?: CompanionKind;
+  buscarEm?: MissionPickup;
 }
 
 /**
@@ -434,8 +454,16 @@ export interface GameContent {
   readonly streets: ReadonlyMap<string, string>;
 }
 
-/** Para onde a missão leva o jogador: o `local`, se tiver, ou a instituição (nome e nome com preposição). */
-export function destinationOf(content: GameContent, mission: Mission): { nome: string; nomeComPreposicao: string } | undefined {
+/**
+ * Para onde a missão leva o jogador: o `local`, se tiver, ou a instituição (nome e nome com preposição).
+ * Com `pickedUp` false, a missão ainda espera alguém ser buscado: o destino é o `buscarEm`.
+ */
+export function destinationOf(
+  content: GameContent,
+  mission: Mission,
+  pickedUp = true,
+): { nome: string; nomeComPreposicao: string } | undefined {
+  if (!pickedUp && mission.buscarEm) return mission.buscarEm;
   return mission.local ?? content.institutions.get(mission.instituicao);
 }
 
@@ -922,6 +950,22 @@ export function loadContent(
       for (const field of ['id', 'nome', 'nomeComPreposicao'] as const) requireText('missions.json', where, `local.${field}`, m.local[field]);
       if (!(PLACE_IDS as readonly string[]).includes(m.local.id)) {
         fail('missions.json', `${where}: o lugar "${m.local.id}" não existe no mapa. Lugares que existem: ${PLACE_IDS.join(', ')}.`);
+      }
+    }
+    if (m.acompanhante !== undefined && !(COMPANION_KINDS as readonly string[]).includes(m.acompanhante)) {
+      fail('missions.json', `${where}: "acompanhante" precisa ser ${COMPANION_KINDS.join(' ou ')}.`);
+    }
+    // O animal espera num lugar do mapa até ser buscado; a pessoa já sai junto com o peão.
+    if (m.acompanhante === 'animal' && m.buscarEm === undefined) {
+      fail('missions.json', `${where}: com "acompanhante": "animal", diga onde ele espera em "buscarEm".`);
+    }
+    if (m.buscarEm !== undefined) {
+      if (m.acompanhante !== 'animal') fail('missions.json', `${where}: "buscarEm" só vale com "acompanhante": "animal".`);
+      for (const field of ['id', 'nome', 'nomeComPreposicao', 'aviso'] as const) {
+        requireText('missions.json', where, `buscarEm.${field}`, m.buscarEm[field]);
+      }
+      if (!(PICKUP_IDS as readonly string[]).includes(m.buscarEm.id)) {
+        fail('missions.json', `${where}: o lugar "${m.buscarEm.id}" de "buscarEm" não existe no mapa. Lugares que existem: ${PICKUP_IDS.join(', ')}.`);
       }
     }
   }

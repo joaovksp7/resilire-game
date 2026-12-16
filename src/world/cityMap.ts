@@ -5,6 +5,8 @@ import {
   LAYOUT_LEVELS,
   LAYOUT_TYPES,
   LEGEND,
+  PICKUP_IDS,
+  type PickupId,
   PLACE_IDS,
   type PlaceId,
   STREETS,
@@ -24,6 +26,8 @@ export interface Tile {
   readonly walkable: boolean;
   readonly institution?: InstitutionId;
   readonly place?: PlaceId;
+  /** Casa onde alguém espera para ser buscado (src/world/layout.ts, PICKUP_IDS). */
+  readonly pickup?: PickupId;
 }
 
 /** Um bloco do mapa com porta: o prédio de uma instituição ou um lugar (como o do acidente). */
@@ -95,6 +99,8 @@ export class CityMap {
   readonly sites: ReadonlyMap<InstitutionId, InstitutionSite>;
   /** Lugares que não são instituição (src/world/layout.ts, PLACE_IDS). */
   readonly places: ReadonlyMap<PlaceId, PlaceSite>;
+  /** Casas onde alguém espera para ser buscado (src/world/layout.ts, PICKUP_IDS). */
+  readonly pickups: ReadonlyMap<PickupId, { readonly col: number; readonly row: number }>;
   readonly bridges: readonly Bridge[];
   /** Altura (mundo) de cada canto de tile: (cols + 1) × (rows + 1). */
   private readonly corners: Float32Array;
@@ -106,12 +112,14 @@ export class CityMap {
     rows: number,
     sites: Map<InstitutionId, InstitutionSite>,
     places: Map<PlaceId, PlaceSite>,
+    pickups: Map<PickupId, { col: number; row: number }>,
   ) {
     this.tiles = tiles;
     this.cols = cols;
     this.rows = rows;
     this.sites = sites;
     this.places = places;
+    this.pickups = pickups;
     this.corners = this.computeCorners();
     this.bridges = this.computeBridges();
   }
@@ -395,6 +403,7 @@ export function parseCityMap(types: readonly string[] = LAYOUT_TYPES, levels: re
         walkable: WALKABLE.has(entry.kind),
         institution: entry.institution,
         place: entry.place,
+        pickup: entry.pickup,
       });
       if (entry.door) doors.push({ col, row });
     }
@@ -446,6 +455,14 @@ export function parseCityMap(types: readonly string[] = LAYOUT_TYPES, levels: re
     }
   }
 
+  // Cada casa de busca aparece uma vez só (é uma casa, não um bloco).
+  const pickups = new Map<PickupId, { col: number; row: number }>();
+  for (const id of PICKUP_IDS) {
+    const own = tiles.filter((t) => t.pickup === id);
+    if (own.length !== 1) fail(`a casa de busca "${id}" precisa aparecer exatamente uma vez no mapa (encontrei ${own.length}).`);
+    pickups.set(id, { col: own[0].col, row: own[0].row });
+  }
+
   checkStreets(tiles, cols, rows);
-  return new CityMap(tiles, cols, rows, sites, places);
+  return new CityMap(tiles, cols, rows, sites, places, pickups);
 }

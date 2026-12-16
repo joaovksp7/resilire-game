@@ -5,9 +5,12 @@ import type { FollowTarget, IsoCamera } from '../core/camera';
 import type { SaveStore } from '../core/save';
 import type { Activities } from '../minigames/activities';
 import { prefersReducedMotion } from '../player/character';
+import type { LostAnimal } from '../player/animal';
+import type { Companion } from '../player/companion';
 import { faceYawFor } from '../player/clickToMove';
 import type { DiceTurn } from '../player/diceTurn';
 import type { Pawns } from '../player/pawns';
+import type { Player } from '../player/player';
 import type { Cell } from '../player/pathfinding';
 import type { TeamPlayer } from '../player/team';
 import { showBanner, showCaption, showCard } from '../ui/cards';
@@ -28,6 +31,9 @@ import type { MissionManager } from './missionManager';
 
 /** Até quantas casas em volta procurar uma rua seca, se a água cobrir a casa de um peão. */
 const DRY_SEARCH_RADIUS = 10;
+
+/** Altura da seta da missão acima de uma casa de busca (o animal na praça), como acima do acidente. */
+const PICKUP_ANCHOR_HEIGHT = 3.2;
 
 /** No registro do que cada jogador já sabe: está ajudando a equipe (nos outros casos, o id da missão). */
 const HELPING = 'ajudando';
@@ -62,6 +68,10 @@ export interface MissionFlowDeps {
   save: SaveStore;
   map: CityMap;
   pawns: Pawns;
+  /** Quem vai junto com o peão nas missões com "acompanhante": "pessoa" (a pessoa levada até a UBS). */
+  companion: Companion;
+  /** O animal perdido das missões com "acompanhante": "animal": espera no "buscarEm" e vai no colo. */
+  animal: LostAnimal;
   turn: DiceTurn;
   markers: MissionMarkers;
   markerAnchors: ReadonlyMap<InstitutionId, Vector3>;
@@ -123,6 +133,8 @@ export class MissionFlow {
   private begun = false;
   /** O que cada jogador já sabe: a missão do último cartão que viu, ou que está ajudando. */
   private told: string[] = [];
+  /** Quem buscou o animal e está com ele no colo (null = ainda não foi buscado, ou já foi entregue). */
+  private animalCarrier: Player | null = null;
 
   constructor(deps: MissionFlowDeps) {
     this.d = deps;
@@ -154,6 +166,7 @@ export class MissionFlow {
     const { manager, save, pawns, turn, climate } = this.d;
     this.begun = false;
     this.told = [];
+    this.animalCarrier = null;
     manager.reset();
     save.clear();
     climate.set(this.climateEixo(), false);
@@ -191,9 +204,33 @@ export class MissionFlow {
     this.persist();
     if (this.visitAtDoor(cell)) return;
     // O aviso fala de quem acabou de chegar, então é montado antes de a vez passar.
-    const notice = this.wrongDoorNotice(cell);
+    const notice = this.pickupAt(cell) ?? this.wrongDoorNotice(cell);
     this.d.pawns.nextTurn();
     void this.beginTurn(notice);
+  }
+
+  /** Missão em andamento que espera alguém ser buscado nesta casa (o animal na praça), ou null. */
+  private missionToPickUpAt(cell: Cell | null): Mission | null {
+    const { manager } = this.d;
+    return (
+      manager.active.find(({ mission }) => {
+        const spot = this.pickupCellOf(mission);
+        return !!spot && manager.needsPickup(mission) && sameCell(cell, spot);
+      })?.mission ?? null
+    );
+  }
+
+  /**
+   * Se o peão da vez parou onde alguém espera ser buscado, pega no colo: a missão passa a levar até
+   * a parada dela. Devolve o aviso para o rodapé, ou null se não havia ninguém esperando ali.
+   */
+  private pickupAt(cell: Cell | null): string | null {
+    const mission = this.missionToPickUpAt(cell);
+    if (!mission?.buscarEm) return null;
+    this.animalCarrier = this.d.pawns.active;
+    this.d.manager.pickUp(mission);
+    this.refreshTarget();
+    return mission.buscarEm.aviso;
   }
 
   /**
@@ -212,8 +249,10 @@ export class MissionFlow {
     if (isNews) this.told[player] = situation;
     if (isNews && mission) await this.showMissionCard(mission);
     if (this.visitAtDoor(pawns.active.cell)) return;
+    // Começou a vez em cima de onde alguém espera ser buscado: pega no colo sem jogar o dado.
+    const picked = this.pickupAt(pawns.active.cell);
     const helping = isNews && !mission ? TEXT.helping(pawns.activeMember.name) : null;
-    const text = [notice, helping].filter((line) => line !== null).join(' ');
+    const text = [notice, picked, helping].filter((line) => line !== null).join(' ');
     if (text) diceHud.say(text);
   }
 
@@ -222,9 +261,29 @@ export class MissionFlow {
     return this.d.map.siteFor(mission)?.door ?? null;
   }
 
-  /** Ponto onde fica o marcador da missão: acima do `local`, se tiver, ou da placa da instituição. */
+  /** Casa onde alguém espera ser buscado antes da parada da missão (o "buscarEm"), ou null. */
+  private pickupCellOf(mission: Mission): Cell | null {
+    return mission.buscarEm ? (this.d.map.pickups.get(mission.buscarEm.id) ?? null) : null;
+  }
+
+  /** Aonde a missão leva agora: a casa de busca, enquanto ninguém foi buscado; depois, a porta. */
+  private stopOf(mission: Mission): Cell | null {
+    return this.d.manager.needsPickup(mission) ? this.pickupCellOf(mission) : this.doorOf(mission);
+  }
+
+  /** true se a casa é uma parada de missão em andamento (porta ou casa de busca): fica amarela no dado. */
+  isStop(cell: Cell): boolean {
+    return this.d.manager.active.some(({ mission }) => sameCell(this.stopOf(mission), cell));
+  }
+
+  /**
+   * Ponto onde fica o marcador da missão: acima da casa de busca, enquanto ninguém foi buscado;
+   * depois, acima do `local`, se tiver, ou da placa da instituição.
+   */
   private anchorOf(mission: Mission): Vector3 | undefined {
-    const { placeAnchors, markerAnchors } = this.d;
+    const { placeAnchors, markerAnchors, manager, map } = this.d;
+    const spot = manager.needsPickup(mission) ? this.pickupCellOf(mission) : null;
+    if (spot) return map.tileCenter(spot.col, spot.row).add(new Vector3(0, PICKUP_ANCHOR_HEIGHT, 0));
     return mission.local ? placeAnchors.get(mission.local.id) : markerAnchors.get(mission.instituicao);
   }
 
@@ -234,12 +293,15 @@ export class MissionFlow {
     return address ? TEXT.address(addressText(this.d.content.streets, address)) : null;
   }
 
-  /** Missão em andamento nesta porta: a do jogador da vez, se for uma delas; senão, a primeira de missions.json. */
+  /**
+   * Missão em andamento nesta porta: a do jogador da vez, se for uma delas; senão, a primeira de missions.json.
+   * A que ainda espera alguém ser buscado não abre a visita: primeiro, buscar.
+   */
   private missionAtDoor(cell: Cell | null): Mission | null {
     const { manager, pawns } = this.d;
     const here = manager.active.filter(({ mission }) => {
       const door = this.doorOf(mission);
-      return !!door && sameCell(cell, door);
+      return !!door && sameCell(cell, door) && !manager.needsPickup(mission);
     });
     return (here.find(({ owner }) => owner === pawns.activeIndex) ?? here[0])?.mission ?? null;
   }
@@ -262,7 +324,7 @@ export class MissionFlow {
       if (!here) return null;
       if (pawns.team.length > 1) return TEXT.noMissionHere(pawns.activeMember.name, here.nomeComPreposicao);
       const mission = manager.missionOf(pawns.activeIndex);
-      const goal = mission && destinationOf(content, mission);
+      const goal = mission && destinationOf(content, mission, !manager.needsPickup(mission));
       return goal ? TEXT.wrongDoor(here.nomeComPreposicao, goal.nomeComPreposicao) : null;
     }
     return null;
@@ -283,6 +345,13 @@ export class MissionFlow {
       // De frente para o prédio (ou o lugar) durante a conversa.
       const site = map.siteFor(mission);
       if (site) pawns.active.placeAt(site.door.col, site.door.row, faceYawFor(map, site));
+      // Quem veio junto fica ao lado (ou no colo) de quem faz a visita (que pode não ser o dono da missão).
+      if (mission.acompanhante === 'pessoa') this.d.companion.setLeader(pawns.active);
+      if (mission.acompanhante === 'animal') {
+        manager.pickUp(mission);
+        this.animalCarrier = pawns.active;
+        this.refreshAnimal();
+      }
 
       // A carta do local abre a visita: o que esse lugar faz pela cidade. Na porta da instituição,
       // com o endereço dela (fora dela, como no acidente, o endereço está nas placas da rua).
@@ -341,6 +410,10 @@ export class MissionFlow {
       const visitor = pawns.activeMember;
       const result = manager.complete(mission, firstTry, pawns.activeIndex);
       this.persist();
+      // Quem veio junto fica no lugar (na UBS, sendo atendido; o animal, no abrigo): some junto com a missão.
+      if (mission.acompanhante === 'animal') this.animalCarrier = null;
+      this.refreshCompanion();
+      this.refreshAnimal();
       this.d.sound.pin();
       const inTeam = pawns.team.length > 1;
       // O acerto de primeira vira um carimbo com estrela, e a barra mostra os pins da equipe enchendo.
@@ -429,7 +502,7 @@ export class MissionFlow {
   private async showMissionCard(mission: Mission): Promise<void> {
     const { manager, content, pawns, uiRoot } = this.d;
     const eixo = manager.eixoOf(mission);
-    const destination = destinationOf(content, mission);
+    const destination = destinationOf(content, mission, !manager.needsPickup(mission));
     const style = INSTITUTION_STYLES[mission.instituicao];
     await showCard(uiRoot, {
       kicker:
@@ -453,7 +526,7 @@ export class MissionFlow {
     let nearest: Mission | null = null;
     let nearestSteps = Infinity;
     for (const { mission } of manager.active) {
-      const door = this.doorOf(mission);
+      const door = this.stopOf(mission);
       const steps = door ? turn.stepsTo(door) : Infinity;
       if (steps < nearestSteps) {
         nearest = mission;
@@ -463,14 +536,45 @@ export class MissionFlow {
     return nearest;
   }
 
-  /** Atualiza as setas das missões, a barra do topo, a seta da borda e o "Ir rumo ao objetivo". */
+  /** Quem vai junto segue o peão do dono da missão com "acompanhante" em andamento; sem ela, some. */
+  private refreshCompanion(): void {
+    const { manager, pawns, companion } = this.d;
+    const owner = manager.active.find(({ mission }) => mission.acompanhante === 'pessoa')?.owner;
+    companion.setLeader(owner === undefined ? null : (pawns.all[owner] ?? null));
+  }
+
+  /**
+   * O animal perdido: espera na casa de busca enquanto a missão dele está em andamento e ninguém o
+   * buscou; depois, fica no colo de quem buscou (ou do dono da missão). Sem a missão, some.
+   */
+  private refreshAnimal(): void {
+    const { manager, pawns, animal } = this.d;
+    const active = manager.active.find(({ mission }) => mission.acompanhante === 'animal');
+    if (!active) {
+      this.animalCarrier = null;
+      animal.setState(null);
+      return;
+    }
+    const spot = this.pickupCellOf(active.mission);
+    if (manager.needsPickup(active.mission)) {
+      this.animalCarrier = null;
+      animal.setState(spot ? { wait: spot } : null);
+      return;
+    }
+    const carrier = this.animalCarrier && pawns.all.includes(this.animalCarrier) ? this.animalCarrier : pawns.all[active.owner];
+    animal.setState(carrier ? { carrier } : null);
+  }
+
+  /** Atualiza as setas das missões, a barra do topo, a seta da borda, o "Ir rumo ao objetivo" e quem vai junto. */
   private refreshTarget(): void {
     const { manager, map, markers, placeScenes, edgeArrow, diceHud, missionHud, pawns } = this.d;
+    this.refreshCompanion();
+    this.refreshAnimal();
     // O acidente só aparece enquanto a missão dele está em andamento; fora dela, o poste fica em pé.
     for (const [id, scene] of placeScenes) scene.setActive(manager.active.some(({ mission }) => mission.local?.id === id));
     markers.setTargets(
       manager.active.flatMap(({ mission }) => {
-        const door = this.doorOf(mission);
+        const door = this.stopOf(mission);
         const anchor = this.anchorOf(mission);
         if (!door || !anchor) return [];
         return [{ anchor, door: map.tileCenter(door.col, door.row), color: INSTITUTION_STYLES[mission.instituicao].color }];
@@ -493,7 +597,14 @@ export class MissionFlow {
   private goTowardsMission(): void {
     const { map, turn } = this.d;
     const mission = this.targetMission();
-    const site = mission ? map.siteFor(mission) : undefined;
+    if (!mission) return;
+    // Primeiro, buscar quem espera (o animal na praça); depois, a porta.
+    const spot = this.d.manager.needsPickup(mission) ? this.pickupCellOf(mission) : null;
+    if (spot) {
+      turn.goTowards(spot);
+      return;
+    }
+    const site = map.siteFor(mission);
     if (site) turn.goTowards(site.door, faceYawFor(map, site));
   }
 

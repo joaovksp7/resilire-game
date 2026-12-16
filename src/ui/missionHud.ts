@@ -160,7 +160,7 @@ export class MissionHud {
 
   /** Linha do destino: selo da instituição e o texto. */
   private destinationLine(mission: Mission, label: (name: string) => string): HTMLElement {
-    const place = destinationOf(this.content, mission);
+    const place = destinationOf(this.content, mission, !this.manager.needsPickup(mission));
     const style = INSTITUTION_STYLES[mission.instituicao];
     const dest = document.createElement('p');
     dest.className = 'hud-missao__destino';
@@ -275,7 +275,7 @@ export class MissionHud {
     list.className = 'pins-andamento';
     for (const [index, player] of team.entries()) {
       const mission = manager.missionOf(index);
-      const place = mission ? (destinationOf(content, mission)?.nome ?? '') : '';
+      const place = mission ? (destinationOf(content, mission, !manager.needsPickup(mission))?.nome ?? '') : '';
       // A bolinha na cor do peão, com o número do jogador (a cor nunca é a única pista).
       const dot = textEl('span', 'pins-andamento__peao', String(player.number));
       dot.style.setProperty('--cor-peao', cssColor(player.color));

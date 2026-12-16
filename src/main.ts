@@ -12,6 +12,8 @@ import { Activities } from './minigames/activities';
 import { MissionManager } from './missions/missionManager';
 import { prefersReducedMotion } from './player/character';
 import { TapPicker } from './player/clickToMove';
+import { LostAnimal } from './player/animal';
+import { Companion } from './player/companion';
 import { Dice3D } from './player/dice';
 import { DiceTurn } from './player/diceTurn';
 import { Pawns } from './player/pawns';
@@ -117,6 +119,12 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
   iso.centerOn(pawns.active.position.x, pawns.active.position.z, pawns.active.position.y);
   iso.follow(pawns.active);
   // A câmera vai até o peão da vez. Com prefers-reduced-motion, chega direto, sem deslizar.
+  // Quem vai junto com o peão nas missões com "acompanhante" (a pessoa levada até a UBS). Só enfeite.
+  const companion = new Companion(city.map);
+  scene.add(companion.object);
+  // O animal perdido: espera na praça e vai no colo do peão até o abrigo de animais. Só enfeite.
+  const animal = new LostAnimal(city.map);
+  scene.add(animal.object);
   pawns.onTurnChange((pawn) => {
     if (prefersReducedMotion()) iso.centerOn(pawn.position.x, pawn.position.z, pawn.position.y);
     iso.follow(pawn);
@@ -137,12 +145,9 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
     picker: new TapPicker({ map: city.map, camera: iso.camera, canvas: gameRenderer.canvas, pickRoot: city.root }),
     // Ruas alagadas não entram nas casas destacadas: o caminho tem que ser pela parte alta.
     isBlocked: (col, row) => climate.isFlooded(col, row),
-    // As portas das missões em andamento aparecem em amarelo entre as casas destacadas.
-    isSpecial: (cell) =>
-      manager.active.some(({ mission }) => {
-        const door = city.map.siteFor(mission)?.door;
-        return !!door && door.col === cell.col && door.row === cell.row;
-      }),
+    // As paradas das missões em andamento (a porta ou, antes, onde alguém espera ser buscado)
+    // aparecem em amarelo entre as casas destacadas. Só é chamado durante o jogo, depois do `flow` existir.
+    isSpecial: (cell) => flow.isStop(cell),
   });
   // A cada jogada a câmera volta a seguir o peão da vez (WASD solta a câmera).
   turn.onChange((e) => {
@@ -185,6 +190,8 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
     save,
     map: city.map,
     pawns,
+    companion,
+    animal,
     turn,
     markers,
     markerAnchors: city.markerAnchors,
@@ -250,9 +257,12 @@ function start(container: HTMLElement, hudRoot: HTMLElement, content: GameConten
     iso.zoomBy(input.consumeZoom());
     // Guarda-chuvas abertos com chuva e fechados no "Depois" (na tela inicial, sem animar).
     pawns.setRain(rain.intensity, title.isOpen);
+    companion.setRain(rain.intensity, title.isOpen);
     // Na tela inicial e na pausa, o jogo para; na pausa, a chuva e o rio continuam.
     if (!title.isOpen && !pause.isOpen) {
       pawns.update(dt);
+      companion.update(dt);
+      animal.update(dt);
       dice.update(dt);
     }
     // A cidade continua viva atrás das falas e dos cartões (a tela inicial cobre tudo).

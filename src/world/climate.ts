@@ -101,15 +101,21 @@ export function floodedTiles(map: CityMap, eixo: EixoId): Uint8Array {
 export function floodedDoorProblem(map: CityMap, content: GameContent): string | null {
   const byEixo = new Map<EixoId, Uint8Array>();
   for (const mission of content.missions) {
-    const door = map.siteFor(mission)?.door;
-    if (!door) continue;
     let flooded = byEixo.get(mission.eixo);
     if (!flooded) {
       flooded = floodedTiles(map, mission.eixo);
       byEixo.set(mission.eixo, flooded);
     }
-    if (flooded[door.row * map.cols + door.col] !== 1) continue;
-    const place = destinationOf(content, mission)?.nome ?? mission.instituicao;
+    // A porta e, se a missão tiver "buscarEm", a casa onde alguém espera ser buscado.
+    const door = map.siteFor(mission)?.door;
+    const pickup = mission.buscarEm ? map.pickups.get(mission.buscarEm.id) : undefined;
+    const stops = [
+      { cell: pickup, pickedUp: false },
+      { cell: door, pickedUp: true },
+    ];
+    const wet = stops.find(({ cell }) => cell && flooded[cell.row * map.cols + cell.col] === 1);
+    if (!wet) continue;
+    const place = destinationOf(content, mission, wet.pickedUp)?.nome ?? mission.instituicao;
     const eixo = content.eixos.find((e) => e.id === mission.eixo)?.nome ?? mission.eixo;
     return (
       `content/missions.json: missão "${mission.id}": no eixo "${eixo}" a porta de "${place}" ` +

@@ -88,7 +88,7 @@ São 10 missões, uma em cada instituição, entregues nesta ordem:
 | 5 | Informação e prevenção | Durante o evento | Defesa Civil (atividade "Onde fica a sua casa?": achar a casa no mapa da cidade, com as áreas de risco marcadas) |
 | 6 | Um lugar seguro | Durante o evento | Abrigo (atividade "Verdadeiro ou falso?": frases sobre o abrigo comunitário) |
 | 7 | Cuidar também é prevenir | Depois do evento | UBS (atividade "Jogo da memória": formar pares de situação e cuidado) |
-| 8 | Animal perdido | Depois do evento | Abrigo de animais (atividade "Caça-palavras": achar as palavras dos cuidados com os animais) |
+| 8 | Animal perdido | Depois do evento | Abrigo de animais, depois de buscar o animal na praça e levar no colo (atividade "Caça-palavras": achar as palavras dos cuidados com os animais) |
 | 9 | Primeiros socorros | Depois do evento | Hospital (atividade "Cruzadinha": escrever as palavras dos primeiros socorros a partir das dicas) |
 | 10 | Conhecimento que protege | Depois do evento | Escola (atividade "Seguro ou perigoso?": separar atitudes em colunas) |
 
@@ -248,6 +248,8 @@ Tem duas listas:
 | `aprendizado` | Um tópico curto com o que foi aprendido, para o resumo da tela final |
 | `banner` | Opcional. Uma imagem que aparece na visita logo depois da carta do local, antes da conversa. Veja "Banners" logo abaixo |
 | `local` | Opcional. Faz a missão acontecer num lugar do mapa que não é a instituição (hoje, só o `acidente`). Tem `id` (o lugar no mapa), `nome` (aparece em "Destino:") e `nomeComPreposicao` (ex.: `"no local do acidente"`). A carta, o personagem e o pin continuam sendo da `instituicao`. Com `local` e `atividade`, a atividade vem antes da conversa |
+| `acompanhante` | Opcional. Alguém que vai junto com o peão até o lugar da missão: `"pessoa"` ou `"animal"`. **`"pessoa"`** (usado na UBS, `m08`: a pessoa do abrigo que não está bem) aparece ao lado do peão de quem recebe a missão, anda pelo mesmo caminho, um pouco atrás, fica ao lado de quem faz a visita (em equipe, pode ser outro jogador) e some quando sai o pin. **`"animal"`** (usado no abrigo de animais, `m09`: um cachorrinho sem coleira, porque está sem identificação) espera no lugar do `buscarEm`, que é obrigatório com ele. Não fala nada |
+| `buscarEm` | Só com `"acompanhante": "animal"`. Onde o animal espera antes de a missão levar até a instituição. Tem `id` (a casa no mapa: hoje só `praca`, a letra `a` do mapa), `nome` (aparece em "Destino:" até ele ser buscado), `nomeComPreposicao` (ex.: `"na praça"`) e `aviso` (aparece no rodapé quando o peão para na casa e pega o animal no colo). Até ele ser buscado, a seta, a casa amarela e o "Ir rumo ao objetivo" apontam para essa casa, e a porta da instituição não abre a visita. Em equipe, qualquer peão pode buscar; na porta, o animal fica no colo de quem faz a visita. Isso não entra no save: se a página for recarregada, o animal volta a esperar no lugar |
 
 **Atenção no eixo `durante`:** a parte baixa da cidade fica alagada, então as missões desse eixo precisam ir para instituições da parte alta. Hoje, a Casa e a Loja ficam na parte alagada. Se uma missão de `durante` apontar para uma delas, o jogo avisa qual missão corrigir. No eixo `depois` a água baixa, e a cidade toda volta a ficar seca.
 
@@ -662,7 +664,7 @@ O link do formulário de avaliação também fica em [`src/config.ts`](src/confi
 
 A cidade é fixa (não muda a cada partida), para o professor saber onde fica cada coisa. O mapa é um desenho em texto no arquivo [`src/world/layout.ts`](src/world/layout.ts), com duas grades do mesmo tamanho (30 × 30):
 
-- **`LAYOUT_TYPES`**: o que tem em cada quadradinho. Cada letra ou símbolo tem um significado, listado no começo do arquivo: rua, casa, árvore, rio e assim por diante. Cada instituição é um retângulo de letras iguais, por exemplo `A` para o Abrigo, e precisa de exatamente um `*` encostado nele. O `*` marca a rua em frente à porta. O `X` é o local do acidente (missão dos Bombeiros), com o seu `*` também.
+- **`LAYOUT_TYPES`**: o que tem em cada quadradinho. Cada letra ou símbolo tem um significado, listado no começo do arquivo: rua, casa, árvore, rio e assim por diante. Cada instituição é um retângulo de letras iguais, por exemplo `A` para o Abrigo, e precisa de exatamente um `*` encostado nele. O `*` marca a rua em frente à porta. O `X` é o local do acidente (missão dos Bombeiros), com o seu `*` também. O `a` é a casa da praça onde o animal perdido espera (campo `buscarEm`): é chão de praça como o `+`, sem porta, e aparece uma vez só.
 - **`STREETS`**: os trechos retos de rua, cada um com o `id` do nome (de `content/ruas.json`), a linha ou coluna, de onde até onde, e onde o nome aparece escrito no chão (`signs`: o ponto preferido; o nome anda até 4 casas para cada lado, para onde prédios e casas menos o tapam na tela). Toda rua e ponte do mapa precisa estar em algum trecho. O número de cada lugar sai da posição na rua (regra no próprio arquivo).
 - **`LAYOUT_LEVELS`**: a altura do terreno em cada quadradinho, de `0` (fundo do rio) a `9` (topo do morro). O nível `1` é a parte baixa (onde ficam a casa do jogador e a Loja), que alaga na fase "Durante o evento". A ponte fica na altura das ruas das pontas, então também alaga. Rua de nível `2` ou mais fica seca.
 
@@ -714,6 +716,8 @@ src/
     player.ts         movimento casa por casa (com pulinho), altura do chão e da ponte
     team.ts           a equipe: nomes, números e cores dos jogadores
     pawns.ts          os peões da equipe: de quem é a vez, o anel e quem fica lado a lado na mesma casa
+    companion.ts      quem vai junto com o peão nas missões com "acompanhante" (a pessoa levada até a UBS)
+    animal.ts         o animal perdido: espera na praça (o "buscarEm") e vai no colo do peão até o abrigo de animais
     pathfinding.ts    casas alcançáveis com o dado e caminho na grade de ruas (4 direções)
     dice.ts           dado 3D (pintas desenhadas em código) e a animação de rolar
     diceTurn.ts       a jogada do peão da vez: jogar o dado → escolher casa → andar
