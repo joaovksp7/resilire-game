@@ -3,14 +3,14 @@
     {
       "id": "alerta",
       "nome": "Alerta",
-      "descricao": "O céu está nublado e começou a chover. Vêm aí temporais e risco de alagamento. É hora de combinar em casa o plano de emergência da família.",
-      "todoValidar": "Texto do eixo é rascunho. Revisar: depois da nova divisão, o Alerta tem Casa, Loja e Rádio, e o texto só fala do plano da família."
+      "descricao": "O céu está nublado e começou a chover. Vêm aí temporais e risco de alagamento. É hora de combinar o plano de emergência da família, montar a mochila e saber onde buscar informação confiável.",
+      "todoValidar": "Texto do eixo é rascunho. Reescrito para combinar com as missões do eixo (Casa, Loja e Rádio): precisa da revisão da equipe."
     },
     {
       "id": "preparacao",
       "nome": "Preparação",
-      "descricao": "A chuva aumentou e o rio está subindo um pouco. É hora de passar na loja e montar a mochila de emergência só com o que é útil de verdade.",
-      "todoValidar": "Texto do eixo é rascunho. Revisar: depois da nova divisão, a Preparação tem Bombeiros e Defesa Civil, mas o texto ainda fala de passar na loja e montar a mochila."
+      "descricao": "A chuva aumentou e o rio está subindo um pouco. O temporal já causa estragos pela cidade. É hora de saber a quem pedir ajuda e conhecer os riscos do lugar onde você mora.",
+      "todoValidar": "Texto do eixo é rascunho. Reescrito para combinar com as missões do eixo (Bombeiros e Defesa Civil): precisa da revisão da equipe."
     },
     {
       "id": "durante",
@@ -21,8 +21,8 @@
     {
       "id": "depois",
       "nome": "Depois do evento",
-      "descricao": "A chuva parou e a água está baixando aos poucos. É hora de cuidar da saúde, dos animais e de quem se machucou, e de começar a reconstruir.",
-      "todoValidar": "Texto do eixo é rascunho. Revisar: depois da nova divisão, o Depois tem só a Escola, mas o texto ainda fala de cuidar da saúde, dos animais e de quem se machucou."
+      "descricao": "A chuva parou e a água está baixando aos poucos. É hora de aprender com o que aconteceu e de se preparar para as próximas chuvas.",
+      "todoValidar": "Texto do eixo é rascunho. Reescrito para combinar com a missão do eixo (Escola): precisa da revisão da equipe."
     }
   ],
   "missoes": [
